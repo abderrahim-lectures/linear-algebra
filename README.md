@@ -1,5 +1,7 @@
 # Linear Algebra: A Geometric Approach — An Undergraduate Rewrite
 
+![Front cover](https://github.com/abderrahim-lectures/linear-algebra/raw/main/paper/cover/cover.png)
+
 **An undergraduate rewrite of Ted Shifrin's *Linear Algebra: A Geometric Approach* (W. H. Freeman, 2010), in the style and rigor of Rotman's *An Introduction to Homological Algebra*, with a Lean 4 companion.**
 
 Author: Abderrahim Adrabi, Faculty of Sciences and Faculty of Educational Sciences, Mohammed V University in Rabat, Morocco.  
