@@ -1,0 +1,1990 @@
+\chapter{Projections and Linear Transformations}
+\label{chap:4}
+
+An inconsistent system $Ax=b$ has no solution. We can still look for the
+vector $p$ in the column space of $A$ that is closest to $b$, and then
+solve $Ax=p$. This idea leads to projections onto subspaces. Projection
+is our main example of a linear transformation. In this chapter we show
+that a linear transformation can be represented by different matrices in
+different bases. A good choice of basis can make the matrix simple and
+can reveal the geometry of the map. This chapter follows
+\cite[Chapter 4]{linear-algebra}.
+
+\section{Inconsistent Systems and Projection}
+\label{sec:4.1}
+
+Suppose we are given the system $Ax=b$, where
+\[
+  A=\begin{bmatrix}2&1\\1&1\\0&1\\1&-1\end{bmatrix},
+  \qquad
+  b=\begin{bmatrix}2\\1\\1\\-1\end{bmatrix}.
+\]
+The vector $b$ does not lie in $\operatorname{C}(A)$, so the system is
+inconsistent. It is reasonable to solve $Ax=p$ instead, where $p$ is the
+vector in $\operatorname{C}(A)$ closest to $b$. The next lemma describes
+such a closest point.
+
+\begin{lemma}[Closest point]
+\label{lem:4.1}
+Suppose $V\subset\mathbb{R}^m$ is a subspace, $b\in\mathbb{R}^m$, and
+$p\in V$ satisfies $b-p\in V^\perp$. Then
+\[
+  \|b-p\|<\|b-q\|
+\]
+for every vector $q\in V$ with $q\ne p$.
+\end{lemma}
+
+\begin{proof}
+Since $b-p\in V^\perp$ and $q-p\in V$, the vectors $b-p$ and $q-p$ are
+orthogonal. Also,
+\[
+  b-q=(b-p)+(q-p).
+\]
+By the Pythagorean theorem,
+\[
+  \|b-q\|^2=\|b-p\|^2+\|q-p\|^2.
+\]
+Because $q\ne p$, we have $\|q-p\|>0$. Hence
+$\|b-q\|^2>\|b-p\|^2$, and so $\|b-q\|>\|b-p\|$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.norm_sub_lt_norm_sub_of_orthogonal}
+\leancaption{Lean proof: the orthogonal point is strictly closer than every other point of the subspace}
+\begin{leancode}
+-- Lean proof: the orthogonal point is strictly closer than every other point of the subspace.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem norm_sub_lt_norm_sub_of_orthogonal {m : ℕ} {V : Submodule ℝ (Vec m)}
+    {b p q : Vec m} (hp : p ∈ V) (horth : b - p ∈ Vᗮ) (hq : q ∈ V) (hne : q ≠ p) :
+    ‖b - p‖ < ‖b - q‖ := by
+  have hpq : p - q ∈ V := V.sub_mem hp hq
+  have hinner : ⟪b - p, p - q⟫_ℝ = 0 :=
+    (Submodule.mem_orthogonal' (K := V) (b - p)).mp horth (p - q) hpq
+  have hbq : b - q = (b - p) + (p - q) := by abel
+  have hsq : ‖b - q‖ ^ 2 = ‖b - p‖ ^ 2 + ‖p - q‖ ^ 2 := by
+    rw [hbq]
+    simpa only [sq] using norm_add_sq_eq_norm_sq_add_norm_sq_real hinner
+  have hpos : 0 < ‖p - q‖ ^ 2 := by
+    have hne' : p - q ≠ 0 := sub_ne_zero.mpr (Ne.symm hne)
+    exact sq_pos_of_pos (norm_pos_iff.mpr hne')
+  have hsq_lt : ‖b - p‖ ^ 2 < ‖b - q‖ ^ 2 := by
+    rw [hsq]
+    exact lt_add_of_pos_right _ hpos
+  have habs : |‖b - p‖| < |‖b - q‖| := sq_lt_sq.mp hsq_lt
+  rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg (norm_nonneg _)] at habs
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+By Theorem~\ref{thm:3.64} of Chapter~3, every vector $b\in\mathbb{R}^m$
+has a unique expression $b=p+(b-p)$ with $p\in V$ and $b-p\in V^\perp$.
+This gives the definition of projection.
+
+\begin{definition}[Projection]
+\label{def:4.2}
+Let $V\subset\mathbb{R}^m$ be a subspace and let $b\in\mathbb{R}^m$. The
+\emph{projection} of $b$ onto $V$ is the unique vector $p\in V$ with
+$b-p\in V^\perp$. We write $p=\operatorname{proj}_V b$.
+\end{definition}
+
+Since $(V^\perp)^\perp=V$, we have
+$\operatorname{proj}_{V^\perp} b=b-\operatorname{proj}_V b$, and hence
+\[
+  b=\operatorname{proj}_V b+\operatorname{proj}_{V^\perp} b.
+\]
+
+\lean{LinearAlgebraBook.Chapter4.existsUnique_projection}
+\leancaption{Lean proof: the projection of a vector onto a subspace exists and is unique}
+\begin{leancode}
+-- Lean proof: the projection of a vector onto a subspace exists and is unique.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem existsUnique_projection {m : ℕ} (V : Submodule ℝ (Vec m)) (b : Vec m) :
+    ∃! p : Vec m, p ∈ V ∧ b - p ∈ Vᗮ := by
+  refine ⟨V.starProjection b,
+    ⟨V.starProjection_apply_mem b, V.sub_starProjection_mem_orthogonal b⟩, ?_⟩
+  intro p hp
+  exact (V.eq_starProjection_of_mem_orthogonal hp.1 hp.2).symm
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{lemma}[Projection facts]
+\label{lem:4.3}
+Let $V\subset\mathbb{R}^m$ be a subspace.
+\begin{enumerate}[label=(\roman*)]
+  \item If $b\in V$, then $\operatorname{proj}_V b=b$.
+  \item If $b\in V^\perp$, then $\operatorname{proj}_V b=0$.
+  \item The projection is idempotent:
+        $\operatorname{proj}_V(\operatorname{proj}_V b)
+        =\operatorname{proj}_V b$.
+  \item The projection is symmetric:
+        $\langle\operatorname{proj}_V x,y\rangle
+        =\langle x,\operatorname{proj}_V y\rangle$ for all $x,y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Parts (i) and (ii) follow from
+$\operatorname{proj}_V b=b$ when $b\in V$ and from $V\cap V^\perp=\{0\}$
+when $b\in V^\perp$. For (iii), write $b=p+q$ with $p\in V$ and
+$q\in V^\perp$. Then $\operatorname{proj}_V b=p$, and
+$\operatorname{proj}_V p=p$, so the two sides agree. Part (iv) follows
+from writing $x=p_1+q_1$ and $y=p_2+q_2$ with $p_i\in V$ and
+$q_i\in V^\perp$. Then both inner products equal $\langle p_1,p_2\rangle$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.starProjection_idempotent}
+\leancaption{Lean proof: the orthogonal projection is idempotent}
+\begin{leancode}
+-- Lean proof: the orthogonal projection is idempotent.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem starProjection_idempotent {m : ℕ} (V : Submodule ℝ (Vec m)) (x : Vec m) :
+    V.starProjection (V.starProjection x) = V.starProjection x := by
+  have h := Submodule.isIdempotentElem_starProjection V
+  exact congrFun (congrArg (fun f : Vec m →L[ℝ] Vec m => (f : Vec m → Vec m)) h) x
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\lean{LinearAlgebraBook.Chapter4.inner_starProjection_comm}
+\leancaption{Lean proof: the orthogonal projection is symmetric}
+\begin{leancode}
+-- Lean proof: the orthogonal projection is symmetric.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem inner_starProjection_comm {m : ℕ} (V : Submodule ℝ (Vec m)) (x y : Vec m) :
+    ⟪V.starProjection x, y⟫_ℝ = ⟪x, V.starProjection y⟫_ℝ :=
+  (Submodule.starProjection_isSymmetric V) x y
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+To compute a projection, choose a basis $v_1,\dots,v_n$ of $V$, and let
+$A$ be the $m\times n$ matrix whose columns are these vectors. We want
+$Ax=p$ with $b-p\in\operatorname{C}(A)^\perp$. By
+Theorem~\ref{thm:3.28}, $\operatorname{C}(A)^\perp=
+\operatorname{N}(A^\top)$. Thus
+\[
+  Ax=p,\qquad A^\top(b-p)=0.
+\]
+Substituting the first equation into the second gives
+\[
+  A^\top(b-Ax)=0,\qquad\text{that is,}\qquad A^\top Ax=A^\top b.
+\]
+These are the \emph{normal equations}. They have at least one solution
+because $p$ exists. We claim that $A^\top A$ is nonsingular when $A$ has
+rank $n$. Suppose $x\in\operatorname{N}(A^\top A)$. Then
+$A^\top(Ax)=0$. Taking the dot product with $x$ gives
+\[
+  A^\top(Ax)\cdot x=Ax\cdot Ax=\|Ax\|^2=0.
+\]
+Hence $Ax=0$. Since $A$ has rank $n$, its columns are independent, so
+$x=0$. Thus $A^\top A$ is nonsingular.
+
+\begin{definition}[Least squares solution]
+\label{def:4.4}
+Let $A$ be an $m\times n$ matrix of rank $n$. The \emph{least squares
+solution} of the equation $Ax=b$ is the unique solution of the normal
+equations
+\[
+  (A^\top A)x=A^\top b.
+\]
+\end{definition}
+
+\begin{remark}
+When $\operatorname{rank}(A)<n$, the normal equations still have
+solutions, but there are infinitely many of them. They all give the same
+projection $Ax=p$. One defines the least squares solution as the unique
+solution in $\operatorname{R}(A)$, which has least length among all
+solutions. This leads to the generalized inverse used in numerical analysis.
+\end{remark}
+
+\begin{proposition}
+\label{prop:4.5}
+Suppose $V\subset\mathbb{R}^m$ is an $n$-dimensional subspace with basis
+$v_1,\dots,v_n$, and let $A$ be the $m\times n$ matrix with these
+vectors as columns. For every $b\in\mathbb{R}^m$, the projection of $b$
+onto $V$ is
+\[
+  p=\operatorname{proj}_V b=Ax=A(A^\top A)^{-1}A^\top b,
+\]
+where $x$ is the least squares solution of $Ax=b$.
+\end{proposition}
+
+\begin{proof}
+By the derivation above, the least squares solution $x$ satisfies
+$A^\top(b-Ax)=0$, so $b-Ax\in\operatorname{N}(A^\top)=
+\operatorname{C}(A)^\perp$. Since $Ax\in\operatorname{C}(A)=V$, the
+uniqueness in Definition~\ref{def:4.2} gives
+$\operatorname{proj}_V b=Ax$. Solving the normal equations for $x$ gives
+$x=(A^\top A)^{-1}A^\top b$, so
+$p=A(A^\top A)^{-1}A^\top b$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.normal_equations_existsUnique}
+\leancaption{Lean proof: the normal equations have a unique solution when the columns are independent}
+\begin{leancode}
+-- Lean proof: the normal equations have a unique solution when the columns are independent.
+import Mathlib
+
+open scoped Matrix
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+theorem normal_equations_existsUnique {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) (hA : Function.Injective A.mulVec)
+    (b : Fin m → ℝ) :
+    ∃! x : Fin n → ℝ, (Aᵀ * A) *ᵥ x = Aᵀ *ᵥ b := by
+  have hker : (Aᵀ * A).mulVecLin.ker = ⊥ := by
+    rw [ker_mulVecLin_transpose_mul_self A]
+    exact LinearMap.ker_eq_bot_of_injective hA
+  have hinj : Function.Injective (Aᵀ * A).mulVecLin :=
+    LinearMap.ker_eq_bot.mp hker
+  have hsurj : Function.Surjective (Aᵀ * A).mulVecLin :=
+    LinearMap.injective_iff_surjective.mp hinj
+  obtain ⟨x, hx⟩ := hsurj (Aᵀ *ᵥ b)
+  have hx' : (Aᵀ * A) *ᵥ x = Aᵀ *ᵥ b := by
+    simpa only [Matrix.mulVecLin_apply] using hx
+  refine ⟨x, hx', ?_⟩
+  intro y hy
+  apply hinj
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hy, hx']
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+The normal equations also characterize the closest point. Let
+$L\colon\mathbb{R}^n\to\mathbb{R}^m$ be linear. Define $L^*$ by the rule
+$\langle Lx,y\rangle=\langle x,L^*y\rangle$. Suppose $x_0$ satisfies
+$L^*(Lx_0-b)=0$. Then $x_0$ minimizes $\|Lx-b\|$.
+Indeed, write $Lx-b=(Lx_0-b)+L(x-x_0)$. The two vectors are
+orthogonal because
+\[
+  \langle Lx_0-b,L(x-x_0)\rangle
+  =\langle L^*(Lx_0-b),x-x_0\rangle=0.
+\]
+The Pythagorean theorem gives
+$\|Lx-b\|^2=\|Lx_0-b\|^2+\|L(x-x_0)\|^2\ge\|Lx_0-b\|^2$.
+
+\lean{LinearAlgebraBook.Chapter4.least_squares_minimizes}
+\leancaption{Lean proof: a solution of the normal equations minimizes the error norm}
+\begin{leancode}
+-- Lean proof: a solution of the normal equations minimizes the error norm.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem least_squares_minimizes {n m : ℕ} (L : Vec n →ₗ[ℝ] Vec m)
+    (x₀ : Vec n) (b : Vec m)
+    (hnormal : L.adjoint (L x₀ - b) = 0) (x : Vec n) :
+    ‖L x₀ - b‖ ≤ ‖L x - b‖ := by
+  have hdecomp : L x - b = (L x₀ - b) + L (x - x₀) := by
+    rw [map_sub]
+    abel
+  have hinner : ⟪L x₀ - b, L (x - x₀)⟫_ℝ = 0 := by
+    rw [← LinearMap.adjoint_inner_left L (x - x₀) (L x₀ - b), hnormal,
+      inner_zero_left]
+  have hsq : ‖L x - b‖ ^ 2 = ‖L x₀ - b‖ ^ 2 + ‖L (x - x₀)‖ ^ 2 := by
+    rw [hdecomp]
+    simpa only [sq] using norm_add_sq_eq_norm_sq_add_norm_sq_real hinner
+  have hle_sq : ‖L x₀ - b‖ ^ 2 ≤ ‖L x - b‖ ^ 2 := by
+    rw [hsq]
+    exact le_add_of_nonneg_right (sq_nonneg _)
+  have habs : |‖L x₀ - b‖| ≤ |‖L x - b‖| := sq_le_sq.mp hle_sq
+  simpa only [abs_of_nonneg (norm_nonneg _)] using habs
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{example}
+\label{ex:4.6}
+We solve the problem from the start of the section. Here
+\[
+  A^\top A=\begin{bmatrix}6&2\\2&4\end{bmatrix},\qquad
+  A^\top b=\begin{bmatrix}4\\5\end{bmatrix}.
+\]
+Using the formula for the inverse of a $2\times2$ matrix,
+\[
+  x=(A^\top A)^{-1}A^\top b
+  =\frac{1}{20}\begin{bmatrix}4&-2\\-2&6\end{bmatrix}
+  \begin{bmatrix}4\\5\end{bmatrix}
+  =\begin{bmatrix}3/10\\11/10\end{bmatrix}.
+\]
+The projection of $b$ onto $\operatorname{C}(A)$ is
+\[
+  Ax=\frac{1}{10}\begin{bmatrix}17\\14\\11\\-8\end{bmatrix}.
+\]
+\end{example}
+
+For every $b\in\mathbb{R}^m$, Proposition~\ref{prop:4.5} gives
+$p=Pb$ with
+\[
+  P_V=A(A^\top A)^{-1}A^\top.
+\]
+Thus multiplication by the matrix $P_V$ is the projection onto $V$.
+
+\begin{example}
+\label{ex:4.7}
+If $b\in\operatorname{C}(A)$, then $b=Ax$ for some $x$, and
+\[
+  P_Vb=A(A^\top A)^{-1}(A^\top A)x=Ax=b.
+\]
+If $b\in\operatorname{C}(A)^\perp$, then $A^\top b=0$, so
+\[
+  P_Vb=A(A^\top A)^{-1}(A^\top b)=0.
+\]
+This agrees with Lemma~\ref{lem:4.3}.
+\end{example}
+
+\begin{example}[Projection onto a line]
+\label{ex:4.8}
+When $\dim V=1$ with nonzero vector $a\in V$, the matrix $A$ is the
+column vector $a$. The formula becomes
+\[
+  P_V=\frac{1}{\|a\|^2}aa^\top.
+\]
+Thus $P_Vb=\frac{a\cdot b}{\|a\|^2}a$, as in Chapter~1. For example, if
+$a=(2,1,0)$, then
+\[
+  P_V=\frac{1}{5}\begin{bmatrix}4&2&0\\2&1&0\\0&0&0\end{bmatrix}.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:4.9}
+Let $V\subset\mathbb{R}^3$ be the plane $x_1-2x_2+x_3=0$. A basis is
+$v_1=(2,1,0)$ and $v_2=(-1,0,1)$. Put
+\[
+  A=\begin{bmatrix}2&-1\\1&0\\0&1\end{bmatrix}.
+\]
+Then
+\[
+  A^\top A=\begin{bmatrix}5&-2\\-2&2\end{bmatrix},\qquad
+  (A^\top A)^{-1}=\frac{1}{6}\begin{bmatrix}2&2\\2&5\end{bmatrix},
+\]
+and
+\[
+  P_V=A(A^\top A)^{-1}A^\top
+  =\frac{1}{6}\begin{bmatrix}5&2&-1\\2&2&2\\-1&2&5\end{bmatrix}.
+\]
+There is a quicker way. A normal vector to the plane is
+$a=(1,-2,1)$. The projection onto $V$ equals $I-P_{V^\perp}$, and
+$V^\perp=\operatorname{span}(a)$. Hence
+\[
+  P_V=I_3-\frac{1}{\|a\|^2}aa^\top.
+\]
+This again gives the same matrix. It is often easier to project onto the
+space of smaller dimension.
+\end{example}
+
+\subsection*{Data fitting}
+
+A common source of inconsistent systems is fitting a line to data points.
+We look for the line $y=ax+b$ that is closest to the points
+$(x_1,y_1),\dots,(x_m,y_m)$. This means we solve
+\[
+  A\begin{bmatrix}a\\b\end{bmatrix}=y,
+  \qquad
+  A=\begin{bmatrix}x_1&1\\x_2&1\\\vdots&\vdots\\x_m&1\end{bmatrix},
+  \qquad
+  y=\begin{bmatrix}y_1\\y_2\\\vdots\\y_m\end{bmatrix}
+\]
+in the least squares sense.
+
+\begin{example}
+\label{ex:4.10}
+Find the least squares line $y=ax+b$ through the points $(-1,0)$, $(1,1)$,
+and $(2,3)$. We solve
+\[
+  \begin{bmatrix}-1&1\\1&1\\2&1\end{bmatrix}
+  \begin{bmatrix}a\\b\end{bmatrix}
+  =\begin{bmatrix}0\\1\\3\end{bmatrix}.
+\]
+The normal equations have matrix
+\[
+  A^\top A=\begin{bmatrix}6&2\\2&3\end{bmatrix},\qquad
+  A^\top y=\begin{bmatrix}7\\4\end{bmatrix}.
+\]
+Thus
+\[
+  \begin{bmatrix}a\\b\end{bmatrix}
+  =\frac{1}{14}\begin{bmatrix}3&-2\\-2&6\end{bmatrix}
+  \begin{bmatrix}7\\4\end{bmatrix}
+  =\begin{bmatrix}13/14\\10/14\end{bmatrix}
+  =\begin{bmatrix}13/14\\5/7\end{bmatrix}.
+\]
+The least squares line is $y=\frac{13}{14}x+\frac57$.
+\end{example}
+
+Let $y'=A(a,b)^\top$ be the projection of $y$ onto $\operatorname{C}(A)$.
+The error vector is $\varepsilon=y-y'$. Since
+$\varepsilon\in\operatorname{C}(A)^\perp$, it is orthogonal to both
+columns of $A$. In particular, it is orthogonal to the column of ones,
+so
+\[
+  \varepsilon_1+\cdots+\varepsilon_m=0.
+\]
+Thus the least squares process makes the sum of the signed errors zero.
+
+\begin{exercise}
+\label{exc:4.1}
+Find the projection of the vector $b$ onto the hyperplane $V$ by first
+finding its projection onto $V^\perp$:
+(a) $V=\{x_1+x_2+x_3=0\}\subset\mathbb{R}^3$, $b=(2,1,1)$;
+(b) $V=\{x_1+x_2+x_4=0\}\subset\mathbb{R}^4$, $b=(0,1,2,3)$;
+(c) $V=\{x_1-x_2+x_3+2x_4=0\}\subset\mathbb{R}^4$, $b=(1,1,1,1)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.2}
+Use the formula $P_V=A(A^\top A)^{-1}A^\top$ to check that
+$P_V=P_V^\top$ and $P_V^2=P_V$. Show that $I-P_V$ has the same
+properties, and explain why.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.3}
+Let $V=\operatorname{span}\{(1,1,-1),(-2,0,1)\}\subset\mathbb{R}^3$.
+Construct the matrix $P_V$ representing $\operatorname{proj}_V$
+(a) by finding $P_{V^\perp}$;
+(b) by using the formula $P_V=A(A^\top A)^{-1}A^\top$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.4}
+Let $V=\operatorname{span}\{(1,0,1),(0,1,-2)\}\subset\mathbb{R}^3$.
+Construct the matrix $P_V$ in the two ways of Exercise~\ref{exc:4.3}.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.5}
+Find the least squares solution of
+\[
+  x_1+x_2=4,\qquad 2x_1+x_2=-2,\qquad x_1-x_2=1.
+\]
+Use your answer to find the point on the plane spanned by $(1,2,1)$ and
+$(1,1,-1)$ that is closest to $(4,-2,1)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.6}
+Find the least squares line $y=ax+b$ for the data points $(-1,0)$,
+$(0,1)$, $(1,3)$, and $(2,5)$. Check that the sum of the errors is zero.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.7}
+Use the definition of projection to show that
+$\operatorname{proj}_V\colon\mathbb{R}^m\to\mathbb{R}^m$ is a linear
+transformation:
+(a) $\operatorname{proj}_V(x+y)=\operatorname{proj}_Vx+
+\operatorname{proj}_Vy$;
+(b) $\operatorname{proj}_V(cx)=c\operatorname{proj}_Vx$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.8}
+Prove from the definition of projection that if
+$\operatorname{proj}_V=\mu_A$, then $A^2=A$ and $A=A^\top$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.9}
+Prove that if $A^2=A$ and $A=A^\top$, then $A$ is a projection matrix.
+\end{exercise}
+
+\section{Orthogonal Bases}
+\label{sec:4.2}
+
+Section~\ref{sec:4.1} gave a formula for the projection onto a subspace
+$V$ using the normal equations. The formula uses $(A^\top A)^{-1}$, which
+can be tedious to compute. If the basis of $V$ consists of vectors that
+are mutually orthogonal, then projection becomes easy: we can project
+onto each basis vector and add the results. This section makes that idea
+precise and gives an algorithm that produces an orthogonal basis.
+
+\begin{definition}[Orthogonal and orthonormal bases]
+\label{def:4.11}
+Vectors $v_1,\dots,v_k\in\mathbb{R}^m$ form an \emph{orthogonal set} if
+$v_i\cdot v_j=0$ whenever $i\ne j$. An \emph{orthogonal basis} of a
+subspace $V$ is a basis that is also an orthogonal set. An
+\emph{orthonormal basis} is an orthogonal basis consisting of unit
+vectors.
+\end{definition}
+
+\begin{proposition}
+\label{prop:4.12}
+If $v_1,\dots,v_k$ are nonzero and pairwise orthogonal, then they are
+linearly independent.
+\end{proposition}
+
+\begin{proof}
+Suppose $c_1v_1+\cdots+c_kv_k=0$. Take the dot product with $v_i$. All
+terms vanish except the $i$-th term, so
+\[
+  c_i(v_i\cdot v_i)=0.
+\]
+Since $v_i\ne0$, we have $v_i\cdot v_i=\|v_i\|^2>0$. Hence $c_i=0$ for
+every $i$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.linearIndependent_of_orthogonal_ne_zero}
+\leancaption{Lean proof: a family of nonzero pairwise orthogonal vectors is linearly independent}
+\begin{leancode}
+-- Lean proof: a family of nonzero pairwise orthogonal vectors is linearly independent.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem linearIndependent_of_orthogonal_ne_zero {m : ℕ} {ι : Type*}
+    {v : ι → Vec m} (hne : ∀ i, v i ≠ 0)
+    (horth : Pairwise fun i j => ⟪v i, v j⟫_ℝ = 0) :
+    LinearIndependent ℝ v :=
+  linearIndependent_of_ne_zero_of_inner_eq_zero hne horth
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{lemma}
+\label{lem:4.13}
+Let $v_1,\dots,v_k$ be a basis for $V$. Then
+\[
+  x=\sum_{i=1}^k\operatorname{proj}_{v_i}x
+  =\sum_{i=1}^k\frac{x\cdot v_i}{\|v_i\|^2}v_i
+\]
+for all $x\in V$ if and only if $\{v_1,\dots,v_k\}$ is an orthogonal
+basis for $V$.
+\end{lemma}
+
+\begin{proof}
+Suppose $\{v_1,\dots,v_k\}$ is an orthogonal basis. Write
+$x=c_1v_1+\cdots+c_kv_k$. Taking the dot product with $v_i$ gives
+$x\cdot v_i=c_i\|v_i\|^2$, so $c_i=(x\cdot v_i)/\|v_i\|^2$. Thus the
+formula holds.
+
+Conversely, suppose the formula holds for every $x\in V$. Take $x=v_1$.
+Then
+\[
+  v_1=\sum_{i=1}^k\frac{v_1\cdot v_i}{\|v_i\|^2}v_i.
+\]
+Since $v_1,\dots,v_k$ is a basis, the coordinates are unique. Comparing
+the coefficients of $v_i$ gives $v_1\cdot v_i=0$ for $i\ge2$. The same
+argument with $x=v_j$ gives $v_j\cdot v_i=0$ whenever $i\ne j$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.orthonormal_basis_expansion}
+\leancaption{Lean proof: the expansion of a vector in an orthonormal basis}
+\begin{leancode}
+-- Lean proof: the expansion of a vector in an orthonormal basis.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem orthonormal_basis_expansion {n : ℕ} {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ (Vec n)) (x : Vec n) :
+    ∑ i, ⟪b i, x⟫_ℝ • b i = x := by
+  calc ∑ i, ⟪b i, x⟫_ℝ • b i
+      = ∑ i, (b.toBasis.repr x i) • b i := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        have h : b.toBasis.repr x i = ⟪b i, x⟫_ℝ := by
+          have happ := OrthonormalBasis.repr_apply_apply b x i
+          have hrepr : b.toBasis.repr x i = (b.repr x).ofLp i :=
+            OrthonormalBasis.coe_toBasis_repr_apply b x i
+          rw [hrepr]
+          exact happ
+        rw [← h]
+    _ = x := b.toBasis.sum_repr x
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{proposition}
+\label{prop:4.14}
+Let $V\subset\mathbb{R}^m$ be a $k$-dimensional subspace, and let
+$v_1,\dots,v_k\in V$. The formula
+\[
+  \operatorname{proj}_V b
+  =\sum_{i=1}^k\operatorname{proj}_{v_i}b
+  =\sum_{i=1}^k\frac{b\cdot v_i}{\|v_i\|^2}v_i
+\]
+holds for all $b\in\mathbb{R}^m$ if and only if $\{v_1,\dots,v_k\}$ is
+an orthogonal basis for $V$.
+\end{proposition}
+
+\begin{proof}
+Assume first that $\{v_1,\dots,v_k\}$ is an orthogonal basis. Write
+$b=p+(b-p)$ with $p=\operatorname{proj}_V b$ and $b-p\in V^\perp$. By
+Lemma~\ref{lem:4.13},
+\[
+  p=\sum_{i=1}^k\frac{p\cdot v_i}{\|v_i\|^2}v_i.
+\]
+Since $b-p\in V^\perp$ and $v_i\in V$, we have $b\cdot v_i=p\cdot v_i$.
+Substituting gives the formula.
+
+Conversely, suppose the formula holds for every $b\in\mathbb{R}^m$. For
+$b\in V$, we get that $b=\operatorname{proj}_V b$ is a combination of
+$v_1,\dots,v_k$. Thus the $v_i$ span $V$. Since $V$ has dimension $k$,
+Proposition~\ref{prop:3.56} shows that they form a basis. Now
+Lemma~\ref{lem:4.13} implies that this basis is orthogonal.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.starProjection_eq_sum_inner_smul}
+\leancaption{Lean proof: the projection onto a subspace is the sum of projections onto an orthonormal basis}
+\begin{leancode}
+-- Lean proof: the projection onto a subspace is the sum of projections onto an orthonormal basis.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem starProjection_eq_sum_inner_smul {m : ℕ} {ι : Type*} [Fintype ι]
+    (U : Submodule ℝ (Vec m)) (b : OrthonormalBasis ι ℝ U) (x : Vec m) :
+    U.starProjection x = ∑ i, ⟪(b i : Vec m), x⟫_ℝ • (b i : Vec m) := by
+  have h := b.orthogonalProjectionOnto_apply_eq_sum x
+  have h' := congrArg Subtype.val h
+  simpa only [Submodule.coe_orthogonalProjectionOnto_apply,
+    Submodule.coe_sum, Submodule.coe_smul_of_tower,
+    Submodule.coe_subtype] using h'
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{example}
+\label{ex:4.15}
+We return to the plane $V=\{x_1-2x_2+x_3=0\}$ of Example~\ref{ex:4.9}.
+The basis $\{(2,1,0),(-1,0,1)\}$ is not orthogonal. An orthogonal basis
+is $w_1=(-1,0,1)$ and $w_2=(1,1,1)$. Then
+\[
+  \operatorname{proj}_V b
+  =\frac{b\cdot w_1}{\|w_1\|^2}w_1
+   +\frac{b\cdot w_2}{\|w_2\|^2}w_2.
+\]
+This yields the projection matrix
+\[
+  P_V=\frac{1}{\|w_1\|^2}w_1w_1^\top
+     +\frac{1}{\|w_2\|^2}w_2w_2^\top
+  =\frac{1}{6}\begin{bmatrix}5&2&-1\\2&2&2\\-1&2&5\end{bmatrix},
+\]
+which matches Example~\ref{ex:4.9}. In general, when $v_1,\dots,v_k$ is
+an orthogonal basis, the projection matrix is
+\[
+  P_V=\sum_{i=1}^k\frac{1}{\|v_i\|^2}v_iv_i^\top.
+\]
+\end{example}
+
+We now turn an arbitrary basis into an orthogonal basis. The idea is to
+remove from each new vector its projection onto the span of the previous
+orthogonal vectors.
+
+\begin{theorem}[Gram-Schmidt process]
+\label{thm:4.16}
+Let $\{v_1,\dots,v_k\}$ be a basis for an inner product space $V$. Define
+\[
+  w_1=v_1,\qquad
+  w_j=v_j-\sum_{i=1}^{j-1}\frac{v_j\cdot w_i}{\|w_i\|^2}w_i
+  \quad (j=2,\dots,k).
+\]
+Then $\{w_1,\dots,w_k\}$ is an orthogonal basis for $V$. Dividing each
+$w_j$ by its length gives an orthonormal basis
+$q_j=w_j/\|w_j\|$.
+\end{theorem}
+
+\begin{proof}
+We prove by induction on $j$ that $w_1,\dots,w_j$ are orthogonal and
+nonzero, and that they span the same space as $v_1,\dots,v_j$. The case
+$j=1$ is clear. Suppose the claim holds for $j-1$. The new vector $w_j$
+is $v_j$ minus its projection onto
+$\operatorname{span}(w_1,\dots,w_{j-1})$. For $i<j$,
+\[
+  w_j\cdot w_i=v_j\cdot w_i-\frac{v_j\cdot w_i}{\|w_i\|^2}\|w_i\|^2=0.
+\]
+Thus $w_j$ is orthogonal to all earlier vectors. Also, if $w_j=0$, then
+$v_j$ lies in $\operatorname{span}(w_1,\dots,w_{j-1})=
+\operatorname{span}(v_1,\dots,v_{j-1})$, contradicting independence of
+the original basis. Finally, each $w_j$ is a combination of
+$v_1,\dots,v_j$, and conversely $v_j$ is a combination of
+$w_1,\dots,w_j$. Hence the spans are equal. At $j=k$ this gives an
+orthogonal basis for $V$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.gramSchmidt_orthogonal_span}
+\leancaption{Lean proof: the Gram-Schmidt process produces an orthogonal family with the same span}
+\begin{leancode}
+-- Lean proof: the Gram-Schmidt process produces an orthogonal family with the same span.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem gramSchmidt_orthogonal_span {n : ℕ} {ι : Type*} [LinearOrder ι]
+    [LocallyFiniteOrderBot ι] (v : ι → Vec n) :
+    (∀ a b : ι, a ≠ b →
+      ⟪InnerProductSpace.gramSchmidt ℝ v a,
+        InnerProductSpace.gramSchmidt ℝ v b⟫_ℝ = 0) ∧
+    Submodule.span ℝ (Set.range (InnerProductSpace.gramSchmidt ℝ v)) =
+      Submodule.span ℝ (Set.range v) :=
+  ⟨fun _ _ h => InnerProductSpace.gramSchmidt_orthogonal ℝ v h,
+    InnerProductSpace.span_gramSchmidt ℝ v⟩
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\lean{LinearAlgebraBook.Chapter4.exists_orthonormalBasis_subspace}
+\leancaption{Lean proof: every finite-dimensional subspace of $\mathbb{R}^n$ has an orthonormal basis}
+\begin{leancode}
+-- Lean proof: every finite-dimensional subspace of R^n has an orthonormal basis.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem exists_orthonormalBasis_subspace (m : ℕ) (U : Submodule ℝ (Vec m)) :
+    Nonempty (OrthonormalBasis (Fin (Module.finrank ℝ U)) ℝ U) :=
+  ⟨stdOrthonormalBasis ℝ U⟩
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{example}
+\label{ex:4.17}
+Let $v_1=(1,1,1,1)$, $v_2=(3,1,-1,1)$, and $v_3=(1,1,3,3)$ in
+$\mathbb{R}^4$. We find an orthogonal basis for
+$V=\operatorname{span}(v_1,v_2,v_3)$. Set
+\[
+  w_1=v_1=(1,1,1,1).
+\]
+Then
+\[
+  w_2=v_2-\frac{v_2\cdot w_1}{\|w_1\|^2}w_1
+  =(3,1,-1,1)-\frac44(1,1,1,1)=(2,0,-2,0).
+\]
+Next,
+\[
+  w_3=v_3-\frac{v_3\cdot w_1}{\|w_1\|^2}w_1
+      -\frac{v_3\cdot w_2}{\|w_2\|^2}w_2
+  =(1,1,3,3)-\frac84(1,1,1,1)-\frac{-4}{8}(2,0,-2,0)
+  =(0,-1,0,1).
+\]
+An orthonormal basis is
+\[
+  q_1=\frac12(1,1,1,1),\qquad
+  q_2=\frac{1}{\sqrt2}(1,0,-1,0),\qquad
+  q_3=\frac{1}{\sqrt2}(0,-1,0,1).
+\]
+\end{example}
+
+\subsection*{The QR decomposition}
+
+The Gram-Schmidt process gives a matrix factorization. Let $A$ have
+linearly independent columns $v_1,\dots,v_n$, and let $q_1,\dots,q_n$ be
+the orthonormal basis for $\operatorname{C}(A)$ produced by
+Gram-Schmidt. Each $v_j$ is a combination of $q_1,\dots,q_j$. Thus
+$A=QR$, where $Q$ has columns $q_1,\dots,q_n$ and $R$ is upper
+triangular. The entries of $R$ are $r_{ij}=q_i\cdot v_j$ for $i\le j$.
+
+\begin{example}
+\label{ex:4.18}
+For the vectors of Example~\ref{ex:4.17}, let
+\[
+  A=\begin{bmatrix}
+    1&3&1\\1&1&1\\1&-1&3\\1&1&3
+  \end{bmatrix},\qquad
+  Q=\begin{bmatrix}
+    1/2&1/\sqrt2&0\\
+    1/2&0&-1/\sqrt2\\
+    1/2&-1/\sqrt2&0\\
+    1/2&0&1/\sqrt2
+  \end{bmatrix}.
+\]
+Then $A=QR$ with
+\[
+  R=\begin{bmatrix}
+    2&2&4\\
+    0&2\sqrt2&-\sqrt2\\
+    0&0&\sqrt2
+  \end{bmatrix}.
+\]
+\end{example}
+
+\begin{remark}
+An $n\times n$ matrix $Q$ with orthonormal columns satisfies
+$Q^\top Q=I_n$. Such a matrix is called \emph{orthogonal}. If $A=QR$,
+then the normal equations become
+\[
+  R^\top R x=R^\top Q^\top b,\qquad\text{or}\qquad Rx=Q^\top b.
+\]
+The least squares solution is $x=R^{-1}Q^\top b$. The projection matrix
+simplifies to
+\[
+  P_V=A(A^\top A)^{-1}A^\top=QQ^\top.
+\]
+This says that projecting onto $\operatorname{C}(A)$ is the same as
+summing the projections onto the orthonormal basis vectors $q_1,\dots,q_n$.
+\end{remark}
+
+\begin{exercise}
+\label{exc:4.10}
+Use Gram-Schmidt to give an orthonormal basis for the subspace spanned
+by:
+(a) $(1,0,0),(2,1,0),(3,2,1)$;
+(b) $(1,1,1),(0,1,1),(0,0,1)$;
+(c) $(1,0,1,0),(2,1,0,1),(0,1,2,-3)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.11}
+Let $V=\operatorname{span}\{(2,1,0,-2),(3,3,1,0)\}\subset\mathbb{R}^4$.
+(a) Find an orthogonal basis for $V$. (b) Find the projection of
+$b=(0,4,-4,-7)$ onto $V$. (c) Find the projection matrix $P_V$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.12}
+Give the QR decomposition of
+\[
+  A=\begin{bmatrix}1&1\\1&0\\0&1\end{bmatrix},\qquad
+  B=\begin{bmatrix}1&1&0\\0&1&0\\1&1&1\\0&1&1\end{bmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.13}
+Let $v_1,\dots,v_k\in\mathbb{R}^n$ be orthonormal, and suppose that for
+every $x\in\mathbb{R}^n$,
+\[
+  \|x\|^2=(x\cdot v_1)^2+\cdots+(x\cdot v_k)^2.
+\]
+Prove that $k=n$ and that $\{v_1,\dots,v_k\}$ is an orthonormal basis.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.14}
+Let $A$ be an $n\times n$ matrix with columns $a_1,\dots,a_n$.
+(a) Suppose $a_1,\dots,a_n$ form an orthonormal set. Show that
+$A^{-1}=A^\top$. (b) Suppose they form an orthogonal set and each is
+nonzero. Find a formula for $A^{-1}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.15}
+Using the inner product $\langle f,g\rangle=\int_{-1}^1f(t)g(t)\,dt$,
+find an orthogonal basis for $P_1$ and use it to find the projection of
+$f(t)=t^2-t+1$ onto $P_1$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.16}
+Let $V=\operatorname{span}\{(1,0,1,1),(0,1,0,1)\}\subset\mathbb{R}^4$.
+(a) Give an orthogonal basis for $V$. (b) Give a basis for $V^\perp$.
+(c) For a general $x\in\mathbb{R}^4$, write $x=v+w$ with $v\in V$ and
+$w\in V^\perp$.
+\end{exercise}
+
+\section[The Matrix of a Linear Transformation]{The Matrix of a Linear Transformation and the Change-of-Basis Formula}
+\label{sec:4.3}
+
+Projection is one example of a linear transformation. Rotations and
+reflections are others. A linear transformation is determined by its values
+on a basis. This section makes this statement precise and shows how the
+matrix of a linear transformation changes when we change the basis.
+
+\begin{definition}[Linear transformation]
+\label{def:4.19}
+A function $T\colon\mathbb{R}^n\to\mathbb{R}^m$ is a \emph{linear
+transformation} (or \emph{linear map}) if
+\begin{enumerate}[label=(\roman*)]
+  \item $T(x+y)=T(x)+T(y)$ for all $x,y\in\mathbb{R}^n$;
+  \item $T(cx)=cT(x)$ for all $x\in\mathbb{R}^n$ and all scalars $c$.
+\end{enumerate}
+\end{definition}
+
+\begin{example}
+\label{ex:4.20}
+We list several linear maps.
+\begin{enumerate}[label=(\alph*)]
+  \item If $A$ is an $m\times n$ matrix, then $\mu_A(x)=Ax$ is linear.
+  \item If $V\subset\mathbb{R}^n$ is a subspace, then
+        $\operatorname{proj}_V$ is linear.
+  \item The reflection across a subspace $V\subset\mathbb{R}^n$ is
+        \[
+          R_V(x)=\operatorname{proj}_Vx-\operatorname{proj}_{V^\perp}x.
+        \]
+        Since both projections are linear,
+        \[
+          R_V(x+y)=R_Vx+R_Vy,\qquad R_V(cx)=cR_Vx.
+        \]
+        Thus $R_V$ is a linear transformation.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}
+\label{prop:4.21}
+Let $T\colon\mathbb{R}^n\to\mathbb{R}^m$ be a linear transformation, and
+let $e_1,\dots,e_n$ be the standard basis of $\mathbb{R}^n$. Let $A$ be
+the matrix whose $j$-th column is $T(e_j)$:
+\[
+  A=\begin{bmatrix}|&|&&|\\T(e_1)&T(e_2)&\cdots&T(e_n)\\|&|&&|\end{bmatrix}.
+\]
+Then $T=\mu_A$. The matrix $A$ is called the \emph{standard matrix} of
+$T$, written $[T]_{\mathrm{stand}}$.
+\end{proposition}
+
+\begin{proof}
+Let $x=(x_1,\dots,x_n)=x_1e_1+\cdots+x_ne_n$. By linearity,
+\[
+  T(x)=x_1T(e_1)+\cdots+x_nT(e_n)
+  =\begin{bmatrix}|&|&&|\\T(e_1)&T(e_2)&\cdots&T(e_n)\\|&|&&|\end{bmatrix}
+  \begin{bmatrix}x_1\\x_2\\\vdots\\x_n\end{bmatrix}
+  =Ax.
+\]
+Thus $T=\mu_A$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.linearMap_apply_eq_toMatrix_mulVec}
+\leancaption{Lean proof: a linear map is given by its standard matrix}
+\begin{leancode}
+-- Lean proof: a linear map is given by its standard matrix.
+import Mathlib
+
+open scoped Matrix
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+theorem linearMap_apply_eq_toMatrix_mulVec {m n : ℕ}
+    (T : (Fin n → ℝ) →ₗ[ℝ] (Fin m → ℝ)) (x : Fin n → ℝ) :
+    T x = (LinearMap.toMatrix' T) *ᵥ x := by
+  calc T x = Matrix.toLin' (LinearMap.toMatrix' T) x := by
+        rw [Matrix.toLin'_toMatrix' T]
+    _ = (LinearMap.toMatrix' T) *ᵥ x := Matrix.toLin'_apply _ _
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{example}
+\label{ex:4.22}
+Let $a\in\mathbb{R}^n$, and define $T\colon\mathbb{R}^n\to\mathbb{R}$ by
+$T(x)=a\cdot x$. Then $T$ is linear, and its standard matrix is the row
+vector $a^\top=(a_1,\dots,a_n)$.
+\end{example}
+
+\begin{example}
+\label{ex:4.23}
+Let $V\subset\mathbb{R}^3$ be the plane $x_3=0$. Then
+$\operatorname{proj}_V(e_1)=e_1$, $\operatorname{proj}_V(e_2)=e_2$, and
+$\operatorname{proj}_V(e_3)=0$. Hence
+\[
+  [\operatorname{proj}_V]_{\mathrm{stand}}
+  =\begin{bmatrix}1&0&0\\0&1&0\\0&0&0\end{bmatrix}.
+\]
+Similarly, $R_V(e_1)=e_1$, $R_V(e_2)=e_2$, and $R_V(e_3)=-e_3$, so
+\[
+  [R_V]_{\mathrm{stand}}
+  =\begin{bmatrix}1&0&0\\0&1&0\\0&0&-1\end{bmatrix}.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:4.24}
+Rotation by an angle $\theta$ about the $x_3$-axis, viewed from above
+the $x_1x_2$-plane, sends
+\[
+  e_1\mapsto\begin{bmatrix}\cos\theta\\\sin\theta\\0\end{bmatrix},\quad
+  e_2\mapsto\begin{bmatrix}-\sin\theta\\\cos\theta\\0\end{bmatrix},\quad
+  e_3\mapsto e_3.
+\]
+Its standard matrix is
+\[
+  \begin{bmatrix}\cos\theta&-\sin\theta&0\\
+  \sin\theta&\cos\theta&0\\0&0&1\end{bmatrix}.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:4.25}
+Let $V\subset\mathbb{R}^3$ be the plane spanned by $v_1=(1,0,1)$ and
+$v_2=(1,1,-1)$. These vectors are orthogonal. By
+Proposition~\ref{prop:4.14}, we compute
+\[
+  \operatorname{proj}_V(e_j)
+  =\frac{e_j\cdot v_1}{\|v_1\|^2}v_1
+   +\frac{e_j\cdot v_2}{\|v_2\|^2}v_2.
+\]
+For $j=1,2,3$ this gives the columns
+\[
+  \frac16\begin{bmatrix}5\\2\\1\end{bmatrix},\quad
+  \frac16\begin{bmatrix}2\\2\\-2\end{bmatrix},\quad
+  \frac16\begin{bmatrix}1\\-2\\5\end{bmatrix}.
+\]
+Thus
+\[
+  [\operatorname{proj}_V]_{\mathrm{stand}}
+  =\frac16\begin{bmatrix}5&2&1\\2&2&-2\\1&-2&5\end{bmatrix}.
+\]
+This is the projection matrix $P_V$ from Section~\ref{sec:4.1}.
+\end{example}
+
+\begin{example}
+\label{ex:4.26}
+For the same plane, $\operatorname{proj}_{V^\perp}=I-
+\operatorname{proj}_V$. Hence
+\[
+  [\operatorname{proj}_{V^\perp}]_{\mathrm{stand}}
+  =\frac16\begin{bmatrix}1&-2&-1\\-2&4&2\\-1&2&1\end{bmatrix}.
+\]
+The reflection across $V$ has standard matrix
+\[
+  [R_V]_{\mathrm{stand}}
+  =[\operatorname{proj}_V]_{\mathrm{stand}}
+   -[\operatorname{proj}_{V^\perp}]_{\mathrm{stand}}
+  =\frac13\begin{bmatrix}2&2&1\\2&-1&-2\\1&-2&2\end{bmatrix}.
+\]
+\end{example}
+
+The standard matrix of a projection can hide its geometry. In a basis
+adapted to $V$, the same map has a simple diagonal matrix.
+
+\begin{definition}[Matrix with respect to a basis]
+\label{def:4.27}
+Let $T\colon\mathbb{R}^n\to\mathbb{R}^n$ be a linear transformation and
+let $B=\{v_1,\dots,v_n\}$ be an ordered basis for $\mathbb{R}^n$. For
+each $j$, write
+\[
+  T(v_j)=a_{1j}v_1+a_{2j}v_2+\cdots+a_{nj}v_n.
+\]
+The matrix $[T]_B=(a_{ij})$ is the \emph{matrix of $T$ with respect to
+$B$}. Its $j$-th column is the coordinate vector $C_B(T(v_j))$.
+\end{definition}
+
+\begin{example}
+\label{ex:4.28}
+Return to the plane $V=\operatorname{span}(v_1,v_2)$, where
+$v_1=(1,0,1)$, $v_2=(1,1,-1)$, and let $v_3=(1,-2,-1)$. Then
+$V^\perp=\operatorname{span}(v_3)$, and $B=\{v_1,v_2,v_3\}$ is a basis.
+In this basis,
+\[
+  [\operatorname{proj}_V]_B=
+  \begin{bmatrix}1&0&0\\0&1&0\\0&0&0\end{bmatrix},\quad
+  [\operatorname{proj}_{V^\perp}]_B=
+  \begin{bmatrix}0&0&0\\0&0&0\\0&0&1\end{bmatrix},\quad
+  [R_V]_B=
+  \begin{bmatrix}1&0&0\\0&1&0\\0&0&-1\end{bmatrix}.
+\]
+These are the same matrices as in Example~\ref{ex:4.23}, because only
+the roles of the basis vectors matter, not their coordinates.
+\end{example}
+
+\begin{example}
+\label{ex:4.29}
+Let $T\colon\mathbb{R}^2\to\mathbb{R}^2$ have standard matrix
+\[
+  A=\begin{bmatrix}3&1\\2&2\end{bmatrix}.
+\]
+Take $v_1=(1,1)$ and $v_2=(-1,2)$. Then $T(v_1)=4v_1$ and
+$T(v_2)=v_2$. With $B=\{v_1,v_2\}$,
+\[
+  [T]_B=\begin{bmatrix}4&0\\0&1\end{bmatrix}.
+\]
+Let $P=\begin{bmatrix}1&-1\\1&2\end{bmatrix}$. Its columns are $v_1$ and
+$v_2$. Then
+\[
+  AP=\begin{bmatrix}3&1\\2&2\end{bmatrix}
+     \begin{bmatrix}1&-1\\1&2\end{bmatrix}
+   =\begin{bmatrix}4&-1\\4&2\end{bmatrix}
+   =P\begin{bmatrix}4&0\\0&1\end{bmatrix}
+   =P[T]_B.
+\]
+Thus $[T]_B=P^{-1}AP$.
+\end{example}
+
+\begin{proposition}[Change-of-basis formula, first form]
+\label{prop:4.30}
+Let $T\colon\mathbb{R}^n\to\mathbb{R}^n$ be a linear transformation,
+let $B=\{v_1,\dots,v_n\}$ be an ordered basis, and let $P$ be the matrix
+whose columns are $v_1,\dots,v_n$. Then
+\[
+  [T]_{\mathrm{stand}}P=P[T]_B.
+\]
+\end{proposition}
+
+\begin{proof}
+The $j$-th column of $P$ is $v_j$. Hence the $j$-th column of
+$[T]_{\mathrm{stand}}P$ is $T(v_j)$. On the other hand, the $j$-th
+column of $[T]_B$ consists of the coordinates of $T(v_j)$ in the basis
+$B$. Multiplying by $P$ converts these coordinates back to standard
+coordinates, giving $T(v_j)$. Thus the two products have the same
+columns and are equal.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.change_of_basis_formula}
+\leancaption{Lean proof: the change-of-basis formula in matrix form}
+\begin{leancode}
+-- Lean proof: the change-of-basis formula in matrix form.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem change_of_basis_formula {n : ℕ} (T : Vec n →ₗ[ℝ] Vec n)
+    (B : Module.Basis (Fin n) ℝ (Vec n)) :
+    let E := (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
+    LinearMap.toMatrix E E T * LinearMap.toMatrix B E LinearMap.id =
+      LinearMap.toMatrix B E LinearMap.id * LinearMap.toMatrix B B T := by
+  intro E
+  rw [← LinearMap.toMatrix_comp B E E T LinearMap.id,
+    ← LinearMap.toMatrix_comp B B E LinearMap.id T]
+  rfl
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+Since $P$ is invertible, the formula can be written as
+\[
+  [T]_{\mathrm{stand}}=P[T]_BP^{-1}
+  \qquad\text{or}\qquad
+  [T]_B=P^{-1}[T]_{\mathrm{stand}}P.
+\]
+The matrix $P$ is the \emph{change-of-basis matrix} from the standard
+basis to $B$. As a linear map, $\mu_P(e_j)=v_j$ for every $j$.
+
+\begin{example}
+\label{ex:4.31}
+We recover the projection of Example~\ref{ex:4.25} from
+Example~\ref{ex:4.28}. Take $v_1=(1,0,1)$, $v_2=(1,1,-1)$, and
+$v_3=(1,-2,-1)$. Then
+\[
+  P=\begin{bmatrix}1&1&1\\0&1&-2\\1&-1&-1\end{bmatrix},
+  \qquad
+  P^{-1}=\frac16\begin{bmatrix}3&0&3\\2&2&-2\\1&-2&-1\end{bmatrix}.
+\]
+Using $[\operatorname{proj}_V]_B=\operatorname{diag}(1,1,0)$ gives
+\[
+  [\operatorname{proj}_V]_{\mathrm{stand}}
+  =P[\operatorname{proj}_V]_BP^{-1}
+  =\frac16\begin{bmatrix}5&2&1\\2&2&-2\\1&-2&5\end{bmatrix},
+\]
+as before.
+\end{example}
+
+\begin{example}[Rotation about a line]
+\label{ex:4.32}
+Let $T\colon\mathbb{R}^3\to\mathbb{R}^3$ rotate by $2\pi/3$ about the
+line spanned by $v_3=(1,-1,1)$. Choose $v_1=\frac{1}{\sqrt2}(1,1,0)$ and
+$v_2=\frac{1}{\sqrt6}(-1,1,2)$ in the perpendicular plane. Then
+\[
+  T(v_1)=-\frac12v_1+\frac{\sqrt3}{2}v_2,\quad
+  T(v_2)=-\frac{\sqrt3}{2}v_1-\frac12v_2,\quad
+  T(v_3)=v_3.
+\]
+Hence
+\[
+  [T]_B=\begin{bmatrix}
+    -1/2&-\sqrt3/2&0\\
+    \sqrt3/2&-1/2&0\\
+    0&0&1
+  \end{bmatrix}.
+\]
+Using the change-of-basis formula with the matrix $P=[v_1\ v_2\ v_3]$
+gives
+\[
+  [T]_{\mathrm{stand}}=P[T]_BP^{-1}
+  =\begin{bmatrix}0&-1&0\\0&0&-1\\1&0&0\end{bmatrix}.
+\]
+Thus the rotation sends $e_1$ to $e_2$, $e_2$ to $e_3$, and $e_3$ to $e_1$.
+\end{example}
+
+\begin{example}
+\label{ex:4.33}
+Let $B=\{v_1,v_2,v_3\}$ with
+\[
+  v_1=\begin{bmatrix}1\\0\\1\end{bmatrix},\quad
+  v_2=\begin{bmatrix}1\\1\\3\end{bmatrix},\quad
+  v_3=\begin{bmatrix}1\\-2\\-2\end{bmatrix}.
+\]
+Define $T\colon\mathbb{R}^3\to\mathbb{R}^3$ by
+\[
+  T(v_1)=v_2-v_3,\qquad T(v_2)=-v_2,\qquad T(v_3)=v_1+v_2.
+\]
+Then
+\[
+  [T]_B=\begin{bmatrix}0&0&1\\1&-1&1\\-1&0&0\end{bmatrix}.
+\]
+With
+\[
+  P=\begin{bmatrix}1&1&1\\0&1&-2\\1&3&-2\end{bmatrix},\qquad
+  P^{-1}=\begin{bmatrix}4&5&-3\\-2&-3&2\\-1&-2&1\end{bmatrix},
+\]
+the change-of-basis formula gives
+\[
+  [T]_{\mathrm{stand}}=P[T]_BP^{-1}
+  =\begin{bmatrix}0&-1&0\\13&16&-10\\22&26&-17\end{bmatrix}.
+\]
+\end{example}
+
+\begin{definition}[Similar matrices]
+\label{def:4.34}
+Matrices $A$ and $B$ are \emph{similar} if there is an invertible matrix
+$P$ with $B=P^{-1}AP$. A linear transformation $T$ is
+\emph{diagonalizable} if some basis $B$ gives a diagonal matrix
+$[T]_B$. A square matrix is diagonalizable if it is similar to a
+diagonal matrix.
+\end{definition}
+
+\lean{LinearAlgebraBook.Chapter4.Similar}
+\leancaption{Lean definition: similar matrices}
+\begin{leancode}
+-- Lean definition: similar matrices.
+import Mathlib
+
+open scoped Matrix
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+def Similar {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+  ∃ P : Matrix (Fin n) (Fin n) ℝ, IsUnit P.det ∧ B = P⁻¹ * A * P
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{example}
+\label{ex:4.35}
+Let
+\[
+  A=\begin{bmatrix}2&1\\0&3\end{bmatrix},\qquad
+  B=\begin{bmatrix}2&0\\0&3\end{bmatrix},\qquad
+  P=\begin{bmatrix}1&1\\0&1\end{bmatrix}.
+\]
+Then $P$ is invertible and $PB=AP$, so $B=P^{-1}AP$. Hence $A$ is
+similar to the diagonal matrix $B$, and $A$ is diagonalizable.
+\end{example}
+
+\begin{exercise}
+\label{exc:4.17}
+Find the standard matrix for each linear transformation:
+(a) $T\colon\mathbb{R}^2\to\mathbb{R}^2$ given by rotating $-\pi/4$
+about the origin and then reflecting across $x_1-x_2=0$;
+(b) $T\colon\mathbb{R}^3\to\mathbb{R}^3$ given by rotating $\pi/2$
+about the $x_1$-axis and then reflecting across $x_2=0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.18}
+Let $v_1=(2,3)$ and $v_2=(1,2)$ form a basis $B$ of $\mathbb{R}^2$.
+(a) If $T$ has standard matrix $\begin{bmatrix}1&5\\2&-2\end{bmatrix}$,
+find $[T]_B$. (b) If $S(v_1)=2v_1+v_2$ and $S(v_2)=-v_1+3v_2$, find
+the standard matrix of $S$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.19}
+The standard matrix of $T\colon\mathbb{R}^3\to\mathbb{R}^3$ is
+\[
+  \begin{bmatrix}-1&2&1\\0&1&3\\1&-1&1\end{bmatrix}.
+\]
+Find its matrix with respect to the basis
+\[
+  B=\left\{\begin{bmatrix}1\\0\\-1\end{bmatrix},
+           \begin{bmatrix}0\\2\\3\end{bmatrix},
+           \begin{bmatrix}1\\1\\1\end{bmatrix}\right\}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.20}
+Let $V\subset\mathbb{R}^3$ be the plane $x_1-2x_2+2x_3=0$. Find the
+standard matrix for reflection across $V$ using the change-of-basis
+formula.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.21}
+For any real numbers $a$ and $b$, show that the matrices
+$\begin{bmatrix}1&a\\0&2\end{bmatrix}$ and
+$\begin{bmatrix}1&b\\0&2\end{bmatrix}$ are similar.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.22}
+Show that similarity of matrices is an equivalence relation: it is
+reflexive, symmetric, and transitive.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.23}
+Let $T\colon\mathbb{R}^3\to\mathbb{R}^3$ be the rotation by an angle
+$\theta$ about a line spanned by a unit vector $v$. Use the
+change-of-basis formula to prove that the standard matrix of $T$ is
+orthogonal: $A^\top=A^{-1}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.24}
+Let $T\colon\mathbb{R}^2\to\mathbb{R}^2$ have standard matrix
+\[
+  A=\begin{bmatrix}2&-1\\-1&2\end{bmatrix}.
+\]
+Calculate the matrix for $T$ with respect to the basis
+$B=\{\frac{1}{\sqrt2}(1,1),\frac{1}{\sqrt2}(1,-1)\}$. Use the result to
+sketch the curve $2x_1^2-2x_1x_2+2x_2^2=3$.
+\end{exercise}
+
+\section{Linear Transformations on Abstract Vector Spaces}
+\label{sec:4.4}
+
+We now allow different vector spaces as domain and codomain, including
+spaces of matrices, polynomials, and functions.
+
+\begin{definition}[Linear transformation]
+\label{def:4.36}
+Let $V$ and $W$ be real vector spaces. A function $T\colon V\to W$ is a
+\emph{linear transformation} if
+\begin{enumerate}[label=(\alph*)]
+  \item $T(u+v)=T(u)+T(v)$ for all $u,v\in V$;
+  \item $T(cv)=cT(v)$ for all $v\in V$ and all scalars $c$.
+\end{enumerate}
+\end{definition}
+
+\begin{example}
+\label{ex:4.37}
+For an interval $I\subset\mathbb{R}$, define
+$D\colon C^1(I)\to C^0(I)$ by $D(f)=f'$. Differentiation is linear:
+\[
+  D(f+g)=D(f)+D(g),\qquad D(cf)=cD(f).
+\]
+For each positive integer $k$, $D$ restricts to a map
+$D\colon P_k\to P_{k-1}$.
+\end{example}
+
+\begin{example}
+\label{ex:4.38}
+Other examples of linear maps on abstract spaces are:
+\begin{enumerate}[label=(\alph*)]
+  \item $M\colon C^0(I)\to C^0(I)$, $M(f)(t)=tf(t)$;
+  \item $T\colon C^0([0,1])\to C^0([0,1])$,
+        $T(f)(t)=\int_0^t f(s)\,ds$;
+  \item $E\colon C^0([0,4])\to\mathbb{R}^3$,
+        $E(f)=(f(0),f(1),f(3))^\top$;
+  \item $T\colon M_{2\times2}\to M_{2\times2}$, $T(A)=BA$, where
+        $B=\begin{bmatrix}1&2\\1&1\end{bmatrix}$.
+\end{enumerate}
+\end{example}
+
+\begin{definition}[Kernel and image]
+\label{def:4.39}
+Let $T\colon V\to W$ be a linear transformation. The \emph{kernel} and
+\emph{image} of $T$ are
+\[
+  \ker(T)=\{v\in V:T(v)=0\},\qquad
+  \operatorname{im}(T)=\{w\in W:w=T(v)\text{ for some }v\in V\}.
+\]
+\end{definition}
+
+The kernel is a subspace of $V$ and the image is a subspace of $W$. We
+check this in Exercise~\ref{exc:4.31}.
+
+\begin{example}
+\label{ex:4.40}
+We compute kernels and images.
+\begin{enumerate}[label=(\alph*)]
+  \item For $D\colon P_3\to P_2$, the constant functions form a basis
+        of $\ker(D)$, and $\operatorname{im}(D)=P_2$. Given
+        $g(t)=a+bt+ct^2$, set $f(t)=at+\frac12bt^2+\frac13ct^3$.
+  \item For $M(f)(t)=tf(t)$ on $C^0([1,2])$, if $tf(t)=0$ for all
+        $t\in[1,2]$, then $f=0$. Every continuous $g$ is $M(f)$ for
+        $f(t)=g(t)/t$. Thus $\ker(M)=\{0\}$ and
+        $\operatorname{im}(M)=C^0([1,2])$.
+  \item Let $T\colon P_2\to\mathbb{R}^2$ be $T(f)=(f(0),f(1))^\top$.
+        Then $\ker(T)$ consists of quadratic polynomials with roots $0$
+        and $1$, so it is spanned by $f(t)=t(t-1)$. Also,
+        $\operatorname{im}(T)=\mathbb{R}^2$.
+  \item Let $S\colon P_2\to\mathbb{R}^3$ be
+        $S(f)=(f(0),f(1),f(2))^\top$. Then $\ker(S)=\{0\}$, because a
+        nonzero quadratic polynomial has at most two roots. The Lagrange
+        interpolation formula (Theorem~\ref{thm:3.92}) shows that $S$
+        is onto. Explicitly, for $(a,b,c)\in\mathbb{R}^3$ take
+        \[
+          f(t)=\frac{a}{2}(t-1)(t-2)-bt(t-2)+\frac{c}{2}t(t-1).
+        \]
+  \item Restrict $S$ to $P_1$. Then $\ker(S)=\{0\}$, and
+        $(a,b,c)\in\operatorname{im}(S)$ exactly when $a-2b+c=0$.
+\end{enumerate}
+\end{example}
+
+A linear map $T\colon V\to W$ is \emph{onto} if
+$\operatorname{im}(T)=W$, and \emph{one-to-one} if $T(v_1)=T(v_2)$
+implies $v_1=v_2$. The map is one-to-one exactly when
+$\ker(T)=\{0\}$. An invertible linear map is called an
+\emph{isomorphism}. When $T\colon V\to W$ is an isomorphism, $V$ and $W$
+have the same linear structure.
+
+\begin{proposition}
+\label{prop:4.41}
+A linear transformation $T\colon V\to W$ is an isomorphism if and only
+if there is a linear transformation $T^{-1}\colon W\to V$ such that
+$T^{-1}\circ T$ is the identity on $V$ and $T\circ T^{-1}$ is the
+identity on $W$.
+\end{proposition}
+
+\begin{proof}
+Suppose such a linear map $T^{-1}$ exists. If $T(v)=0$, then
+$v=T^{-1}(T(v))=T^{-1}(0)=0$, so $\ker(T)=\{0\}$ and $T$ is
+one-to-one. For any $w\in W$, set $v=T^{-1}(w)$. Then
+$T(v)=T(T^{-1}(w))=w$, so $T$ is onto. Conversely, if $T$ is a
+bijection, its inverse function $T^{-1}$ is linear: for $w_1,w_2\in W$,
+$T(T^{-1}(w_1)+T^{-1}(w_2))=w_1+w_2$, so
+$T^{-1}(w_1+w_2)=T^{-1}(w_1)+T^{-1}(w_2)$, and similarly for scalars.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.isIsomorphism_iff_linearInverse}
+\leancaption{Lean proof: an isomorphism is a bijective linear map with a linear inverse}
+\begin{leancode}
+-- Lean proof: an isomorphism is a bijective linear map with a linear inverse.
+import Mathlib
+
+open scoped Matrix
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+theorem isIsomorphism_iff_linearInverse {V W : Type*} [AddCommGroup V]
+    [Module ℝ V] [AddCommGroup W] [Module ℝ W] (T : V →ₗ[ℝ] W) :
+    (Function.Injective T ∧ Function.Surjective T) ↔
+      ∃ S : W →ₗ[ℝ] V, S ∘ₗ T = LinearMap.id ∧ T ∘ₗ S = LinearMap.id := by
+  constructor
+  · rintro ⟨hinj, hsurj⟩
+    let e : V ≃ₗ[ℝ] W := LinearEquiv.ofBijective T ⟨hinj, hsurj⟩
+    refine ⟨e.symm.toLinearMap, ?_, ?_⟩
+    · ext v
+      exact e.symm_apply_apply v
+    · ext w
+      exact e.apply_symm_apply w
+  · rintro ⟨S, hST, hTS⟩
+    constructor
+    · intro x y hxy
+      calc x = (S ∘ₗ T) x := by rw [hST]; rfl
+        _ = S (T x) := rfl
+        _ = S (T y) := by rw [hxy]
+        _ = (S ∘ₗ T) y := rfl
+        _ = y := by rw [hST]; rfl
+    · intro w
+      refine ⟨S w, ?_⟩
+      have h := congrFun (congrArg (fun f : W →ₗ[ℝ] W => (f : W → W)) hTS) w
+      simpa only [LinearMap.comp_apply, LinearMap.id_apply] using h
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{example}
+\label{ex:4.42}
+Let $V$ be a finite-dimensional vector space with ordered basis
+$B=\{v_1,\dots,v_n\}$. The coordinate map
+$C_B\colon V\to\mathbb{R}^n$ sends $v=c_1v_1+\cdots+c_nv_n$ to
+$(c_1,\dots,c_n)^\top$. It is linear, one-to-one, and onto, because
+coordinates are unique. Thus $C_B$ is an isomorphism from $V$ to
+$\mathbb{R}^n$. Its inverse sends a coefficient vector to the
+corresponding linear combination of the $v_i$.
+\end{example}
+
+\lean{LinearAlgebraBook.Chapter4.basis_equivFun_isLinearEquiv}
+\leancaption{Lean proof: coordinates with respect to a basis give a linear isomorphism}
+\begin{leancode}
+-- Lean proof: coordinates with respect to a basis give a linear isomorphism.
+import Mathlib
+
+open scoped Matrix
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+theorem basis_equivFun_isLinearEquiv {V : Type*} [AddCommGroup V] [Module ℝ V]
+    {n : ℕ} (b : Module.Basis (Fin n) ℝ V) :
+    ∃ e : V ≃ₗ[ℝ] (Fin n → ℝ), ∀ v, e v = b.repr v := by
+  refine ⟨b.equivFun, ?_⟩
+  intro v
+  exact Module.Basis.equivFun_apply b v
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{definition}[Matrix with respect to two bases]
+\label{def:4.43}
+Let $V,W$ be finite-dimensional vector spaces and let $T\colon V\to W$
+be linear. Let $\mathcal{V}=\{v_1,\dots,v_n\}$ be an ordered basis for
+$V$ and $\mathcal{W}=\{w_1,\dots,w_m\}$ an ordered basis for $W$. Write
+\[
+  T(v_j)=a_{1j}w_1+\cdots+a_{mj}w_m,\qquad j=1,\dots,n.
+\]
+The matrix $A=(a_{ij})$ is the matrix of $T$ with respect to
+$\mathcal{V}$ and $\mathcal{W}$, denoted $[T]_{\mathcal{V},\mathcal{W}}$.
+\end{definition}
+
+The matrix satisfies
+\[
+  [T]_{\mathcal{V},\mathcal{W}}C_{\mathcal{V}}(x)
+  =C_{\mathcal{W}}(T(x))
+\]
+for every $x\in V$. Composition of linear maps corresponds to matrix
+multiplication. If $T\colon V\to W$ and $S\colon U\to V$, then the
+matrix of $T\circ S$ with respect to bases of $U$ and $W$ is the product
+of the matrices of $T$ and $S$.
+
+\begin{example}
+\label{ex:4.44}
+Let $D\colon P_3\to P_2$ be differentiation. With bases
+$\mathcal{V}=\{1,t,t^2,t^3\}$ and $\mathcal{W}=\{1,t,t^2\}$,
+\[
+  D(1)=0,\quad D(t)=1,\quad D(t^2)=2t,\quad D(t^3)=3t^2.
+\]
+Hence
+\[
+  [D]_{\mathcal{V},\mathcal{W}}
+  =\begin{bmatrix}0&1&0&0\\0&0&2&0\\0&0&0&3\end{bmatrix}.
+\]
+For $f(t)=2-t+5t^2+4t^3$, the coordinate vector is
+$(2,-1,5,4)^\top$. Multiplying gives $(-1,10,12)^\top$, which means
+$D(f)=-1+10t+12t^2$.
+\end{example}
+
+\begin{example}
+\label{ex:4.45}
+Let $T\colon P_3\to P_4$ be $T(f)(t)=tf(t)$. For the standard bases,
+\[
+  [T]=\begin{bmatrix}
+    0&0&0&0\\1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1
+  \end{bmatrix}.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:4.46}
+Let $T\colon P_3\to\mathbb{R}^2$ be $T(f)=(f(0),f(1))^\top$. With the
+basis $\{1,t,t^2,t^3\}$ of $P_3$ and the standard basis of
+$\mathbb{R}^2$,
+\[
+  [T]=\begin{bmatrix}1&0&0&0\\1&1&1&1\end{bmatrix}.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:4.47}
+Change the basis of the domain in Example~\ref{ex:4.44} to
+$\mathcal{V}'=\{1,t-1,(t-1)^2,(t-1)^3\}$, keeping the basis of $P_2$.
+Then
+\[
+  D(1)=0,\quad D(t-1)=1,\quad D((t-1)^2)=2(t-1),\quad
+  D((t-1)^3)=3(t-1)^2.
+\]
+Thus
+\[
+  [D]_{\mathcal{V}',\mathcal{W}}
+  =\begin{bmatrix}0&1&-2&3\\0&0&2&-6\\0&0&0&3\end{bmatrix}.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:4.48}
+Fix $M=\begin{bmatrix}0&1\\1&0\end{bmatrix}$, and define
+$T\colon M_{2\times2}\to M_{2\times2}$ by $T(X)=MX$. Using the basis
+\[
+  v_1=\begin{bmatrix}1&0\\0&0\end{bmatrix},\quad
+  v_2=\begin{bmatrix}0&1\\0&0\end{bmatrix},\quad
+  v_3=\begin{bmatrix}0&0\\1&0\end{bmatrix},\quad
+  v_4=\begin{bmatrix}0&0\\0&1\end{bmatrix},
+\]
+multiplication by $M$ swaps the rows. The matrix is
+\[
+  A=\begin{bmatrix}
+    0&0&1&0\\0&0&0&1\\1&0&0&0\\0&1&0&0
+  \end{bmatrix}.
+\]
+\end{example}
+
+\begin{theorem}[Change-of-basis formula, second form]
+\label{thm:4.49}
+Let $V,W$ be finite-dimensional spaces and let $T\colon V\to W$ be
+linear. Let $\mathcal{V},\mathcal{V}'$ be ordered bases for $V$ and
+$\mathcal{W},\mathcal{W}'$ be ordered bases for $W$. Let $P$ be the
+change-of-basis matrix from $\mathcal{V}'$ to $\mathcal{V}$, and let $Q$
+be the change-of-basis matrix from $\mathcal{W}'$ to $\mathcal{W}$. If
+$A=[T]_{\mathcal{V},\mathcal{W}}$ and
+$A'=[T]_{\mathcal{V}',\mathcal{W}'}$, then
+\[
+  A'=Q^{-1}AP,
+  \qquad\text{equivalently}\qquad
+  QA'=AP.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $v\in V$ and write $x=C_{\mathcal{V}}(v)$ and
+$x'=C_{\mathcal{V}'}(v)=Px$. Likewise, if $w=T(v)$, let
+$y=C_{\mathcal{W}}(w)$ and $y'=C_{\mathcal{W}'}(w)=Qy$. Then
+\[
+  y'=A'x',\qquad y'=Qy=QAx.
+\]
+Substituting $x'=Px$ gives $A'Px=QAx$ for every $x$. Hence $A'P=QA$,
+or $QA'=AP$ after multiplying by $P^{-1}$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter4.change_of_basis_formula_abstract}
+\leancaption{Lean proof: the change-of-basis formula for abstract vector spaces}
+\begin{leancode}
+-- Lean proof: the change-of-basis formula for abstract vector spaces.
+import Mathlib
+
+open scoped Matrix
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+theorem change_of_basis_formula_abstract {V W : Type*}
+    [AddCommGroup V] [Module ℝ V] [AddCommGroup W] [Module ℝ W]
+    {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
+    (v v' : Module.Basis n ℝ V) (w w' : Module.Basis m ℝ W) (T : V →ₗ[ℝ] W) :
+    LinearMap.toMatrix w' w LinearMap.id * LinearMap.toMatrix v' w' T =
+      LinearMap.toMatrix v w T * LinearMap.toMatrix v' v LinearMap.id := by
+  rw [← LinearMap.toMatrix_comp v' w' w LinearMap.id T]
+  rw [← LinearMap.toMatrix_comp v' v w T LinearMap.id]
+  rfl
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+The theorem is summarized by the following diagram:
+\[
+\begin{tikzcd}
+V \arrow[r, "T"] \arrow[d, "C_{\mathcal{V}'}"'] \arrow[dr, "C_{\mathcal{V}}"', bend right] &
+W \arrow[d, "C_{\mathcal{W}'}"] \arrow[dl, "C_{\mathcal{W}}", bend left] \\
+\mathbb{R}^n \arrow[r, "A'"] \arrow[ur, "P"'] &
+\mathbb{R}^m \arrow[u, "Q^{-1}"']
+\end{tikzcd}
+\]
+Every path from the top left to the bottom right gives the same matrix.
+
+\begin{example}
+\label{ex:4.50}
+We revisit Example~\ref{ex:4.46} with
+$\mathcal{V}'=\{1,t-1,t^2-t,t^3-t^2\}$. The matrix is
+\[
+  A'=\begin{bmatrix}1&-1&0&0\\1&0&0&0\end{bmatrix}.
+\]
+Indeed, $T(1)=(1,1)^\top$, $T(t-1)=(-1,0)^\top$, and the last two
+basis vectors vanish at $0$ and $1$. The change-of-basis matrix is
+\[
+  P=\begin{bmatrix}
+    1&-1&0&0\\0&1&-1&0\\0&0&1&-1\\0&0&0&1
+  \end{bmatrix},
+\]
+and $Q=I_2$. Then $Q^{-1}AP$ equals $A'$.
+\end{example}
+
+\begin{example}
+\label{ex:4.51}
+For Example~\ref{ex:4.48} with $V=W=M_{2\times2}$, take the new basis
+\[
+  v_1'=\begin{bmatrix}1&0\\1&0\end{bmatrix},\quad
+  v_2'=\begin{bmatrix}0&1\\0&1\end{bmatrix},\quad
+  v_3'=\begin{bmatrix}1&0\\-1&0\end{bmatrix},\quad
+  v_4'=\begin{bmatrix}0&1\\0&-1\end{bmatrix}.
+\]
+One checks that $v_1'=v_1+v_3$, $v_2'=v_2+v_4$,
+$v_3'=v_1-v_3$, and $v_4'=v_2-v_4$. The change-of-basis matrix is
+\[
+  P=Q=\begin{bmatrix}1&0&1&0\\0&1&0&1\\1&0&-1&0\\0&1&0&-1\end{bmatrix}.
+\]
+Then $A'=Q^{-1}AP=\operatorname{diag}(1,1,-1,-1)$. Thus multiplication
+by $M$ acts as a reflection onto the plane spanned by $v_1'$ and $v_2'$.
+\end{example}
+
+\begin{example}
+\label{ex:4.52}
+Let $T\colon P_3\to P_3$ be
+\[
+  T(f)(t)=f''(t)+4f'(t)-5f(t).
+\]
+This map is linear. With the standard basis $\{1,t,t^2,t^3\}$,
+\[
+  [T]=\begin{bmatrix}
+    -5&4&2&0\\
+    0&-5&8&6\\
+    0&0&-5&12\\
+    0&0&0&-5
+  \end{bmatrix}.
+\]
+This matrix is already in echelon form, with nonzero diagonal entries.
+Hence $\ker(T)=\{0\}$ and $\operatorname{im}(T)=P_3$.
+\end{example}
+
+\begin{exercise}
+\label{exc:4.25}
+Give the matrix for each linear transformation
+$T\colon M_{2\times2}\to M_{2\times2}$ with respect to the standard
+basis $v_1,v_2,v_3,v_4$ of Example~\ref{ex:4.48}; find $\ker(T)$ and
+$\operatorname{im}(T)$:
+(a) $T(X)=X^\top$;
+(b) $T(X)=\begin{bmatrix}1&2\\3&4\end{bmatrix}X$;
+(c) $T(X)=\begin{bmatrix}0&0\\1&0\end{bmatrix}X-X
+\begin{bmatrix}0&0\\1&0\end{bmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.26}
+Let $V=\operatorname{span}\{1,e^x,e^{2x},\dots,e^{nx}\}$, and let
+$D(f)=f'$. Give the matrix for $D$ with respect to this basis.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.27}
+Use the change-of-basis formula to find the matrix for
+$D\colon P_3\to P_2$ with respect to
+$\mathcal{V}'=\{1,t-1,(t-1)^2,(t-1)^3\}$ and
+$\mathcal{W}'=\{1,t-1,(t-1)^2\}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.28}
+Define $T\colon P_3\to P_3$ by
+$T(f)(t)=2f(t)+(1-t)f'(t)$.
+(a) Show that $T$ is linear. (b) Give its matrix in the standard basis.
+(c) Find $\ker(T)$ and $\operatorname{im}(T)$. (d) Solve $T(f)=g$ for
+$g(t)=1+2t$. (e) What are all solutions?
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.29}
+For the differentiation operator $D\colon P\to P$ and the multiplication
+operator $M(f)(t)=tf(t)$:
+(a) calculate $D\circ M-M\circ D$;
+(b) check your result with matrices on $P_3$;
+(c) show that no linear maps $S,T$ on a finite-dimensional space
+satisfy $S\circ T-T\circ S=I$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.30}
+Let $T\colon V\to W$ be a linear transformation. Show that $T$ maps the
+line through $u$ and $v$ to the line through $T(u)$ and $T(v)$. Show
+that $T$ maps parallel lines to parallel lines.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.31}
+Let $T\colon V\to W$ be a linear transformation. Check that
+$\ker(T)\subset V$ and $\operatorname{im}(T)\subset W$ are subspaces.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.32}
+Let $\mathcal{V}$ be an ordered basis for $V$ and $\mathcal{W}$ an
+ordered basis for $W$, and let $A$ be the matrix for $T\colon V\to W$
+with respect to these bases.
+(a) Check that $x\in\operatorname{N}(A)$ if and only if
+$\sum x_iv_i\in\ker(T)$.
+(b) Check that $y\in\operatorname{C}(A)$ if and only if
+$\sum y_iw_i\in\operatorname{im}(T)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.33}
+Prove that if $T\colon V\to W$ is an isomorphism, then there is a linear
+map $T^{-1}\colon W\to V$ with $(T^{-1}\circ T)(v)=v$ for all $v\in V$
+and $(T\circ T^{-1})(w)=w$ for all $w\in W$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.34}
+Decide whether each function $T$ is linear. If so, give $\ker(T)$ and
+$\operatorname{im}(T)$:
+(a) $T\colon\mathbb{R}^n\to\mathbb{R}$, $T(x)=\|x\|$;
+(b) $T\colon P_3\to\mathbb{R}$, $T(f)=\int_0^1f(t)\,dt$;
+(c) $T\colon M_{m\times n}\to M_{n\times m}$, $T(X)=X^\top$;
+(d) $T\colon P\to P$, $T(f)(t)=\int_0^tf(s)\,ds$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.35}
+Let $V$ be a finite-dimensional space, let $W$ be a vector space, and
+let $T\colon V\to W$ be linear. Let $\{v_1,\dots,v_k\}$ be a basis for
+$\ker T$, extended to a basis $\{v_1,\dots,v_n\}$ for $V$. Show that
+$\{T(v_{k+1}),\dots,T(v_n)\}$ is a basis for $\operatorname{im}(T)$.
+Deduce that
+$\dim\ker T+\dim\operatorname{im}T=\dim V$.
+\end{exercise}
+
+\lean{LinearAlgebraBook.Chapter4.rank_nullity_linearMap}
+\leancaption{Lean proof: the rank-nullity theorem for a linear map}
+\begin{leancode}
+-- Lean proof: the rank-nullity theorem for a linear map.
+import Mathlib
+
+open scoped Matrix
+open Matrix
+
+namespace LinearAlgebraBook.Chapter4
+
+theorem rank_nullity_linearMap {V W : Type*} [AddCommGroup V] [Module ℝ V]
+    [AddCommGroup W] [Module ℝ W] [FiniteDimensional ℝ V] (T : V →ₗ[ℝ] W) :
+    Module.finrank ℝ T.ker + Module.finrank ℝ T.range = Module.finrank ℝ V := by
+  rw [add_comm]
+  exact LinearMap.finrank_range_add_finrank_ker T
+
+end LinearAlgebraBook.Chapter4
+\end{leancode}
+
+\begin{exercise}
+\label{exc:4.36}
+Suppose $T\colon V\to W$ is an isomorphism and $\dim V=n$. Prove that
+$\dim W=n$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.37}
+Let $T\colon V\to V$ be linear on a finite-dimensional space $V$, and
+suppose $\operatorname{im}(T)=V$. Prove that if
+$\{v_1,\dots,v_k\}$ is linearly independent, then
+$\{T(v_1),\dots,T(v_k)\}$ is linearly independent.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:4.38}
+Let $V$ be a vector space and let $V^*$ be the set of linear maps from
+$V$ to $\mathbb{R}$. Show that $V^*$ is a vector space. If
+$\{v_1,\dots,v_n\}$ is a basis for $V$, define
+$f_i(a_1v_1+\cdots+a_nv_n)=a_i$. Prove that $\{f_1,\dots,f_n\}$ is a
+basis for $V^*$. Deduce that $\dim V^*=\dim V$ when $V$ is
+finite-dimensional.
+\end{exercise}
+
+\section*{Selected Answers}
+\addcontentsline{toc}{section}{Selected Answers}
+
+\begin{enumerate}[label={},leftmargin=0pt]
+\item[\textbf{4.1}] (a) $V^\perp=\operatorname{span}(1,1,1)$, so
+$\operatorname{proj}_Vb=b-\frac{b\cdot(1,1,1)}{3}(1,1,1)
+=(2,1,1)-\frac43(1,1,1)=\frac13(2,-1,-1)$.
+
+\item[\textbf{4.2}] Since $P_V^2=A(A^\top A)^{-1}(A^\top A)
+(A^\top A)^{-1}A^\top=P_V$, and $P_V^\top=P_V$. Also
+$(I-P_V)^2=I-2P_V+P_V^2=I-P_V$ and $(I-P_V)^\top=I-P_V$.
+The map $I-P_V$ is projection onto $V^\perp$.
+\item[\textbf{4.3}] $V^\perp$ is spanned by $(1,1,1)$, so
+$P_{V^\perp}=\frac13\begin{bmatrix}1&1&1\\1&1&1\\1&1&1\end{bmatrix}$
+and $P_V=I-P_{V^\perp}$.
+\item[\textbf{4.5}] $A^\top A=\begin{bmatrix}6&3\\3&3\end{bmatrix}$,
+$A^\top b=(1,1)^\top$. Solving gives $x=(0,1)^\top$. The closest point
+is $Ax=(1,1,-1)$.
+\item[\textbf{4.6}] $A^\top A=\begin{bmatrix}6&2\\2&4\end{bmatrix}$,
+$A^\top y=(15,9)^\top$. Solving gives $a=21/10$, $b=3/10$.
+\item[\textbf{4.7}] Use the unique decomposition $x=p+q$ with $p\in V$
+and $q\in V^\perp$. Then $x+y=(p_x+p_y)+(q_x+q_y)$, so the projection
+is additive. Similarly for scalars.
+\item[\textbf{4.11}] (a) Gram-Schmidt gives an orthogonal basis.
+(b) Substitute into the projection formula.
+(c) Use $P_V=\sum w_iw_i^\top/\|w_i\|^2$.
+\item[\textbf{4.12}] Apply Gram-Schmidt to the columns.
+For $A$, $Q=\frac{1}{\sqrt2}\begin{bmatrix}1&\sqrt2/2\\1&0\\0&\sqrt2/2\end{bmatrix}$
+and $R$ is upper triangular with positive diagonal.
+\item[\textbf{4.13}] Extend the orthonormal set to an orthonormal basis
+of $\mathbb{R}^n$. If $k<n$, choose a nonzero vector orthogonal to all
+$v_i$. The displayed identity would give $\|x\|=0$, a contradiction.
+\item[\textbf{4.14}] (a) The entries of $A^\top A$ are dot products
+$q_i\cdot q_j=\delta_{ij}$, so $A^\top A=I$. (b) If the columns are
+orthogonal with lengths $\|a_i\|$, then
+$A^{-1}=[\frac{a_1}{\|a_1\|^2}\ \cdots\ \frac{a_n}{\|a_n\|^2}]^\top$.
+\item[\textbf{4.18}] (a) $P=\begin{bmatrix}2&1\\3&2\end{bmatrix}$,
+$P^{-1}=\begin{bmatrix}2&-1\\-3&2\end{bmatrix}$, so
+$[T]_B=P^{-1}[T]_{\mathrm{stand}}P$.
+(b) The columns of the standard matrix are $S(e_1)$ and $S(e_2)$, found
+by expressing $e_1,e_2$ in the basis $v_1,v_2$.
+\item[\textbf{4.19}] Form $P=[v_1\ v_2\ v_3]$, compute $P^{-1}$, then
+$P^{-1}[T]_{\mathrm{stand}}P$.
+\item[\textbf{4.20}] Choose an orthogonal basis with two vectors in the
+plane and one normal vector $a=(1,-2,2)$. In this basis reflection is
+$\operatorname{diag}(1,1,-1)$. Apply the change-of-basis formula.
+\item[\textbf{4.21}] Try $P=\begin{bmatrix}1&b-a\\0&1\end{bmatrix}$.
+Then $PB=AP$.
+\item[\textbf{4.25}] (a) The matrix swaps basis vectors in pairs; its
+kernel is the space of skew-symmetric matrices, and its image is the
+space of symmetric matrices.
+(b) The map is invertible because the determinant of the matrix
+$\begin{bmatrix}1&2\\3&4\end{bmatrix}$ is $-2\ne0$.
+(c) The commutator with a matrix has kernel containing the identity.
+\item[\textbf{4.26}] $D(e^{kx})=ke^{kx}$. The matrix is diagonal with
+entries $0,1,2,\dots,n$.
+\item[\textbf{4.27}] The matrix is
+$\begin{bmatrix}0&1&-2&3\\0&0&2&-6\\0&0&0&3\end{bmatrix}$ as in
+Example~\ref{ex:4.47}.
+\item[\textbf{4.28}] Compute the columns from $T(1)$, $T(t)$, $T(t^2)$,
+and $T(t^3)$. The matrix is
+$\begin{bmatrix}2&1&0&0\\0&1&2&0\\0&0&0&3\\0&0&0&-1\end{bmatrix}$.
+\item[\textbf{4.31}] A sum of vectors in the kernel is in the kernel,
+and scalar multiples are too. The same holds for the image.
+\item[\textbf{4.32}] Apply $T$ to $\sum x_iv_i$ and use linearity.
+\item[\textbf{4.34}] (a) Not linear, since $T(cx)=|c|T(x)$.
+(b) Linear; kernel is polynomials with zero integral, image is
+$\mathbb{R}$. (c) Linear; kernel is zero, image is all of $M_{n\times m}$.
+(d) Linear; kernel is zero.
+\end{enumerate}

@@ -1,0 +1,1934 @@
+\chapter{Further Topics}
+\label{chap:7}
+
+Chapter 6 left two questions open. A real matrix may have complex
+eigenvalues, and the geometric multiplicity of an eigenvalue may be smaller
+than its algebraic multiplicity. In this chapter we answer both questions.
+We also study two important applications: motions of the plane and space,
+and systems of differential equations. The three sections are independent,
+but all of them use eigenvalues and eigenvectors. We follow Shifrin
+\cite[Chapter 7]{linear-algebra}.
+
+\section{Complex Eigenvalues and Jordan Canonical Form}
+\label{sec:7.1}
+
+We begin with a short review of complex numbers. A complex number has the
+form $a+bi$ with $a,b\in\mathbb{R}$. Addition and multiplication are
+defined by
+\[
+  (a+bi)+(c+di)=(a+c)+(b+d)i,
+\]
+\[
+  (a+bi)(c+di)=(ac-bd)+(ad+bc)i.
+\]
+The rule $i^2=-1$ makes multiplication easy to remember.
+
+\begin{example}
+\label{ex:7.1}
+For every real $a,b$ we have
+\[
+  (a+bi)(a-bi)=a^2-ab\,i+ab\,i-b^2i^2=a^2+b^2.
+\]
+The product is a non-negative real number.
+\end{example}
+
+We can view $\mathbb{C}$ as $\mathbb{R}^2$, using $1$ and $i$ as
+coordinates. The complex number $a+bi$ corresponds to the vector $(a,b)$.
+For $z=a+bi$, the \emph{real part} is $\operatorname{Re}z=a$, and the
+\emph{imaginary part} is $\operatorname{Im}z=b$. The reflection of $z$ in
+the real axis is its \emph{conjugate} $\overline{z}=a-bi$. The
+\emph{modulus} $|z|$ is the length of the vector $(a,b)$.
+
+\begin{example}
+\label{ex:7.2}
+Let $z=a+bi$ be a nonzero complex number. Then
+\[
+  \frac1z=\frac{1}{a+bi}\cdot\frac{a-bi}{a-bi}
+  =\frac{a-bi}{a^2+b^2}=\frac{\overline{z}}{|z|^2}.
+\]
+\end{example}
+
+Addition of complex numbers is vector addition in the plane. Multiplication
+is more interesting. Write $z=r(\cos\theta+i\sin\theta)$, where
+$r=|z|$. This is the polar form of $z$.
+
+\begin{example}
+\label{ex:7.3}
+Consider the product
+\[
+  (\sqrt3+i)(2+2\sqrt3\,i)
+  =\bigl(2\sqrt3-2\sqrt3\bigr)+\bigl(6+2\bigr)i=8i.
+\]
+In polar form we have
+$\sqrt3+i=2(\cos\frac\pi6+i\sin\frac\pi6)$ and
+$2+2\sqrt3\,i=4(\cos\frac\pi3+i\sin\frac\pi3)$. The product has modulus
+$8$ and angle $\frac\pi6+\frac\pi3=\frac\pi2$. So it is purely imaginary.
+\end{example}
+
+\begin{proposition}
+\label{prop:7.4}
+Let $z=r(\cos\theta+i\sin\theta)$ and
+$w=\rho(\cos\phi+i\sin\phi)$. Then
+\[
+  zw=r\rho\bigl(\cos(\theta+\phi)+i\sin(\theta+\phi)\bigr).
+\]
+In words, we multiply the moduli and add the angles.
+\end{proposition}
+
+\begin{proof}
+Use the addition formulas
+\[
+  \cos(\theta+\phi)=\cos\theta\cos\phi-\sin\theta\sin\phi,
+\]
+\[
+  \sin(\theta+\phi)=\sin\theta\cos\phi+\cos\theta\sin\phi.
+\]
+Expanding the product gives
+\[
+  zw=r\rho(\cos\theta+i\sin\theta)(\cos\phi+i\sin\phi)
+  =r\rho\bigl(\cos(\theta+\phi)+i\sin(\theta+\phi)\bigr).
+\]
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter7.mul_polar}
+\leancaption{Lean proof of Proposition~\ref{prop:7.4} (multiplication in polar form)}
+\begin{leancode}
+-- Lean proof of Proposition 7.4: multiplication in polar form.
+import Mathlib.Analysis.Complex.Trigonometric
+
+namespace LinearAlgebraBook.Chapter7
+
+/-- Multiplication of complex numbers in polar form multiplies the moduli
+and adds the angles. -/
+theorem mul_polar (r rho theta phi : ℝ) :
+    ((r : ℂ) * ((Real.cos theta : ℂ) + (Real.sin theta : ℂ) * Complex.I)) *
+      ((rho : ℂ) * ((Real.cos phi : ℂ) + (Real.sin phi : ℂ) * Complex.I)) =
+    ((r * rho : ℝ) : ℂ) *
+      ((Real.cos (theta + phi) : ℂ) +
+        (Real.sin (theta + phi) : ℂ) * Complex.I) := by
+  rw [Real.cos_add, Real.sin_add]
+  push_cast
+  ring_nf
+  rw [Complex.I_sq]
+  ring
+
+end LinearAlgebraBook.Chapter7
+\end{leancode}
+
+We now allow complex scalars in a vector space.
+
+\begin{definition}
+\label{def:7.5}
+A \emph{complex vector space} $V$ is a set with two operations, vector
+addition and multiplication by complex scalars, that satisfy the following
+rules:
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+  \item $u+v=v+u$ for all $u,v\in V$;
+  \item $(u+v)+w=u+(v+w)$ for all $u,v,w\in V$;
+  \item there is $0\in V$ with $0+u=u$ for all $u\in V$;
+  \item for each $u\in V$ there is $-u\in V$ with $u+(-u)=0$;
+  \item $c(du)=(cd)u$ for all $c,d\in\mathbb{C}$ and $u\in V$;
+  \item $c(u+v)=cu+cv$ for all $c\in\mathbb{C}$ and $u,v\in V$;
+  \item $(c+d)u=cu+du$ for all $c,d\in\mathbb{C}$ and $u\in V$;
+  \item $1u=u$ for all $u\in V$.
+\end{enumerate}
+\end{definition}
+
+\begin{example}
+\label{ex:7.6}
+The space $\mathbb{C}^n$ of all $n$-tuples of complex numbers is a complex
+vector space. Addition and scalar multiplication act on each coordinate.
+The set of all $m\times n$ complex matrices is also a complex vector
+space. The set of continuous complex-valued functions on an interval is a
+complex vector space as well.
+\end{example}
+
+Now a complex scalar can be an eigenvalue, and a complex vector can be an
+eigenvector of a real matrix.
+
+\begin{example}
+\label{ex:7.7}
+Let
+\[
+  A=\begin{pmatrix}2&-5\\1&0\end{pmatrix}.
+\]
+Its characteristic polynomial is $p(t)=t^2-2t+5$. The quadratic formula
+gives the eigenvalues $1\pm2i$. For $\lambda=1+2i$ we have
+\[
+  A-(1+2i)I=\begin{pmatrix}1-2i&-5\\1&-1-2i\end{pmatrix}.
+\]
+Thus $\mathbf{v}_1=(1+2i,1)$ is a basis of $E(1+2i)$. For
+$\lambda=1-2i$ we get $\mathbf{v}_2=(1-2i,1)$. Note that
+$\mathbf{v}_2=\overline{\mathbf{v}_1}$. Over $\mathbb{C}$ the matrix is
+diagonalizable, with eigenvalues $1+2i$ and $1-2i$.
+
+The real form of the map is also visible. Put $\mathbf{u}_1=(1,1)$ and
+$\mathbf{u}_2=(-2,0)$. Then $\mathbf{v}_1=\mathbf{u}_1-i\mathbf{u}_2$, and
+$A(\mathbf{u}_1-i\mathbf{u}_2)=(1+2i)(\mathbf{u}_1-i\mathbf{u}_2)$. Taking
+real and imaginary parts gives
+\[
+  A\mathbf{u}_1=\mathbf{u}_1+2\mathbf{u}_2,\qquad
+  A\mathbf{u}_2=-2\mathbf{u}_1+\mathbf{u}_2.
+\]
+In the basis $\{\mathbf{u}_1,\mathbf{u}_2\}$ the matrix of $A$ is
+$\begin{pmatrix}1&-2\\2&1\end{pmatrix}$.
+\end{example}
+
+\begin{example}
+\label{ex:7.8}
+Let
+\[
+  A=\begin{pmatrix}
+     \tfrac16 & \tfrac13+\tfrac{\sqrt6}{6} & \tfrac16-\tfrac{\sqrt6}{3}\\
+    \tfrac13-\tfrac{\sqrt6}{6} & \tfrac23 & \tfrac13+\tfrac{\sqrt6}{6}\\
+    \tfrac16+\tfrac{\sqrt6}{3} & \tfrac13-\tfrac{\sqrt6}{6} & \tfrac16
+  \end{pmatrix}.
+\]
+A direct computation gives
+$p(t)=-t^3+t^2-t+1=-(t-1)(t^2+1)$. Thus the eigenvalues are $1,i,-i$.
+Eigenvectors are
+\[
+  \mathbf{v}_1=\begin{pmatrix}1-2\sqrt6\,i\\2+\sqrt6\,i\\-5\end{pmatrix}
+  \text{ for } i,\qquad
+  \mathbf{v}_2=\overline{\mathbf{v}_1}\text{ for }-i,
+\]
+and $\mathbf{v}_3=(1,2,1)$ for $1$. Over $\mathbb{C}$ the matrix is
+diagonalizable. As in Example \ref{ex:7.7}, write
+$\mathbf{v}_1=\mathbf{u}_1-i\mathbf{u}_2$ with
+$\mathbf{u}_1=(1,2,-5)$ and $\mathbf{u}_2=(2\sqrt6,-\sqrt6,0)$. Then
+\[
+  A\mathbf{u}_1=\mathbf{u}_2,\qquad A\mathbf{u}_2=-\mathbf{u}_1,\qquad
+  A\mathbf{v}_3=\mathbf{v}_3.
+\]
+The vectors $\mathbf{u}_1,\mathbf{u}_2,\mathbf{v}_3$ are mutually
+orthogonal. Also $\mathbf{u}_1$ and $\mathbf{u}_2$ have the same length.
+Thus $\mu_A$ is a rotation by $\pi/2$ about the axis through
+$\mathbf{v}_3$.
+\end{example}
+
+The proof of Theorem \ref{thm:6.17} works over any field. Hence we have the
+complex version of Corollary \ref{cor:6.19}.
+
+\begin{proposition}
+\label{prop:7.9}
+Suppose that $V$ is an $n$-dimensional complex vector space and that
+$T\colon V\to V$ has $n$ distinct eigenvalues. Then $T$ is diagonalizable.
+\end{proposition}
+
+When we start with a real matrix, the complex eigenvalues come in conjugate
+pairs. This gives a real block form.
+
+\begin{corollary}
+\label{cor:7.10}
+Suppose that $A$ is an $n\times n$ real matrix with $n$ distinct complex
+eigenvalues. Then $A$ is similar to a block diagonal matrix
+\[
+  \begin{pmatrix}
+    \alpha_1&-\beta_1\\ \beta_1&\alpha_1\\
+    &&\ddots\\
+    &&&\alpha_k&-\beta_k\\
+    &&&\beta_k&\alpha_k\\
+    &&&&\lambda_{2k+1}\\
+    &&&&&\ddots\\
+    &&&&&&\lambda_n
+  \end{pmatrix},
+\]
+where $\alpha_1\pm\beta_1i,\dots,\alpha_k\pm\beta_ki$ are the complex pairs
+with $\beta_j\neq0$, and $\lambda_{2k+1},\dots,\lambda_n$ are the real
+eigenvalues.
+\end{corollary}
+
+\begin{proof}
+Choose a complex eigenvector $\mathbf{v}=\mathbf{x}-i\mathbf{y}$ for
+$\lambda=\alpha+\beta i$, with $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$.
+Since $A$ is real, $\overline{\mathbf{v}}$ is an eigenvector for
+$\overline{\lambda}$. The real and imaginary parts of
+$A\mathbf{v}=\lambda\mathbf{v}$ give
+$A\mathbf{x}=\alpha\mathbf{x}+\beta\mathbf{y}$ and
+$A\mathbf{y}=-\beta\mathbf{x}+\alpha\mathbf{y}$. Thus the pair
+$\{\mathbf{x},\mathbf{y}\}$ gives the $2\times2$ block. The same argument
+for each pair gives the stated form.
+\end{proof}
+
+\begin{example}
+\label{ex:7.11}
+Let
+\[
+  A=\begin{pmatrix}5&0&-2\\8&7&-12\\6&4&-7\end{pmatrix}.
+\]
+Its characteristic polynomial is $p(t)=-t^3+5t^2-11t+15$. Since
+$p(3)=0$, we get $p(t)=-(t-3)(t^2-2t+5)$. Thus the eigenvalues are
+$1+2i$, $1-2i$ and $3$. Corresponding eigenvectors are
+\[
+  \mathbf{v}_1=\begin{pmatrix}2+i\\7+i\\5\end{pmatrix},\quad
+  \mathbf{v}_2=\begin{pmatrix}2-i\\7-i\\5\end{pmatrix},\quad
+  \mathbf{v}_3=\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+Write $\mathbf{v}_1=\mathbf{u}_1-i\mathbf{u}_2$ with
+$\mathbf{u}_1=(2,7,5)$ and $\mathbf{u}_2=(-1,-1,0)$. Then
+\[
+  A\mathbf{u}_1=\mathbf{u}_1+2\mathbf{u}_2,\qquad
+  A\mathbf{u}_2=-2\mathbf{u}_1+\mathbf{u}_2,\qquad
+  A\mathbf{u}_3=3\mathbf{u}_3.
+\]
+Thus in the basis $\{\mathbf{u}_1,\mathbf{u}_2,\mathbf{u}_3\}$ the matrix
+is
+\[
+  \begin{pmatrix}1&-2&0\\2&1&0\\0&0&3\end{pmatrix}.
+\]
+The line spanned by $\mathbf{u}_3$ is stretched by $3$, and the plane
+spanned by $\mathbf{u}_1,\mathbf{u}_2$ is preserved.
+\end{example}
+
+We turn to matrices that are not diagonalizable. Recall that the geometric
+multiplicity of an eigenvalue may be smaller than its algebraic
+multiplicity.
+
+\begin{example}
+\label{ex:7.12}
+Let
+\[
+  A=\begin{pmatrix}0&1\\-4&4\end{pmatrix}.
+\]
+Then $p(t)=t^2-4t+4=(t-2)^2$. Also
+\[
+  A-2I=\begin{pmatrix}-2&1\\-4&2\end{pmatrix},
+\]
+so $E(2)$ is spanned by $\mathbf{v}_1=(1,2)$ and has dimension $1$. Thus
+$A$ is not diagonalizable. The vector $\mathbf{v}_1$ lies in the column
+space of $A-2I$. Indeed,
+\[
+  (A-2I)\begin{pmatrix}0\\1\end{pmatrix}
+  =\begin{pmatrix}1\\2\end{pmatrix}=\mathbf{v}_1.
+\]
+Take $\mathbf{v}_2=(0,1)$. Then $A\mathbf{v}_2=\mathbf{v}_1+2\mathbf{v}_2$.
+In the basis $\{\mathbf{v}_1,\mathbf{v}_2\}$ the matrix is
+\[
+  J=\begin{pmatrix}2&1\\0&2\end{pmatrix}.
+\]
+\end{example}
+
+The matrix $J$ in Example \ref{ex:7.12} is the simplest non-diagonal
+matrix. We give it a name.
+
+\begin{definition}
+\label{def:7.13}
+A $k\times k$ matrix of the form
+\[
+  J=\begin{pmatrix}
+    \lambda&1&&&\\
+    &\lambda&1&&\\
+    &&\ddots&\ddots&\\
+    &&&\lambda&1\\
+    &&&&\lambda
+  \end{pmatrix}
+\]
+with all other entries zero is a \emph{Jordan block} of size $k$ with
+eigenvalue $\lambda$.
+\end{definition}
+
+\begin{lemma}
+\label{lem:7.14}
+Let $A$ be an $n\times n$ matrix, and let $\lambda$ be a scalar. The column
+space $V=\operatorname{C}(A-\lambda I)$ is invariant under $\mu_A$. That
+is, if $\mathbf{v}\in V$, then $A\mathbf{v}\in V$.
+\end{lemma}
+
+\begin{proof}
+If $\mathbf{v}=(A-\lambda I)\mathbf{x}$, then
+\[
+  A\mathbf{v}=A(A-\lambda I)\mathbf{x}=(A-\lambda I)(A\mathbf{x}).
+\]
+Thus $A\mathbf{v}$ is again in the column space of $A-\lambda I$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter7.range_sub_smul_invariant}
+\leancaption{Lean proof of Lemma~\ref{lem:7.14} (invariance of the column space)}
+\begin{leancode}
+-- Lean proof of Lemma 7.14: the column space of T - lam I is invariant.
+import Mathlib.LinearAlgebra.Eigenspace.Basic
+
+namespace LinearAlgebraBook.Chapter7
+
+variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+
+/-- The column space `C(A - lam I)` is invariant under `A`. -/
+theorem range_sub_smul_invariant (T : V →ₗ[K] V) (lam : K) :
+    ∀ v ∈ LinearMap.range (T - lam • LinearMap.id),
+      T v ∈ LinearMap.range (T - lam • LinearMap.id) := by
+  rintro v ⟨x, rfl⟩
+  refine ⟨T x, ?_⟩
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, map_sub,
+    map_smul]
+
+end LinearAlgebraBook.Chapter7
+\end{leancode}
+
+We now state the main result of this section.
+
+\begin{theorem}[Jordan Canonical Form]
+\label{thm:7.15}
+Suppose that the characteristic polynomial of an $n\times n$ complex
+matrix $A$ is
+\[
+  p(t)=\pm(t-\lambda_1)^{m_1}(t-\lambda_2)^{m_2}\cdots(t-\lambda_k)^{m_k}.
+\]
+Then there is a basis $\mathcal{B}$ of $\mathbb{C}^n$ in which the matrix
+of $\mu_A$ is block diagonal:
+\[
+  J=\begin{pmatrix}J_1&&&\\&J_2&&\\&&\ddots&\\&&&J_s\end{pmatrix},
+\]
+where each $J_i$ is a Jordan block. For each $j$, the sizes of the Jordan
+blocks with eigenvalue $\lambda_j$ add up to the algebraic multiplicity
+$m_j$. The number of Jordan blocks with eigenvalue $\lambda_j$ equals the
+geometric multiplicity $d_j$.
+\end{theorem}
+
+\begin{proof}[Sketch of proof]
+We describe the main ideas and leave some details to the exercises. For a
+$2\times2$ matrix with $p(t)=(t-\lambda)^2$, the dimension of
+$N(A-\lambda I)$ is $1$ or $2$. If it is $2$, then $A$ is diagonalizable
+and has two $1\times1$ blocks. If it is $1$, then
+$C(A-\lambda I)=N(A-\lambda I)$ by the argument of Example
+\ref{ex:7.12}. Choose a basis $\mathbf{v}_1$ of this space and a solution
+$\mathbf{v}_2$ of $(A-\lambda I)\mathbf{v}_2=\mathbf{v}_1$. In the basis
+$\{\mathbf{v}_1,\mathbf{v}_2\}$ the matrix is the $2\times2$ Jordan block.
+
+For a $3\times3$ matrix with $p(t)=-(t-\lambda)^3$, consider the dimension
+$d$ of $N(A-\lambda I)$. If $d=3$, then $A$ is diagonalizable and gives
+three $1\times1$ blocks. If $d=2$, then $\dim C(A-\lambda I)=1$. The
+subspace $C(A-\lambda I)$ lies inside $N(A-\lambda I)$, because otherwise
+the three basis vectors would diagonalize $A$. Choose
+$\mathbf{v}_1,\mathbf{v}_2$ spanning $N(A-\lambda I)$ with
+$\mathbf{v}_2\in C(A-\lambda I)$, and choose $\mathbf{v}_3$ with
+$(A-\lambda I)\mathbf{v}_3=\mathbf{v}_2$. Then $J$ has one $1\times1$
+block and one $2\times2$ block. If $d=1$, then
+$N(A-\lambda I)\subset C(A-\lambda I)$. Choose $\mathbf{v}_1$ spanning
+$N(A-\lambda I)$ and $\mathbf{v}_2$ with
+$(A-\lambda I)\mathbf{v}_2=\mathbf{v}_1$. Next choose $\mathbf{v}_3$ with
+$(A-\lambda I)\mathbf{v}_3=\mathbf{v}_2$. Applying $A-\lambda I$ twice to
+a relation among the three vectors shows that they are independent. This
+gives one $3\times3$ block.
+
+The general case follows by induction on $n$. Choose an eigenvalue
+$\lambda$ of $A$, and let $d=\dim N(A-\lambda I)$. By Lemma \ref{lem:7.14}
+the space $C(A-\lambda I)$ is invariant under $A$. Its dimension is
+$n-d<n$. By induction it has a Jordan form. One then adds $d$ vectors to
+complete the basis: some are eigenvectors of $A$, and the others enlarge
+each Jordan block with eigenvalue $\lambda$ by one row and one column.
+Exercise \ref{exer:7.1.11} checks that the resulting $n$ vectors are
+linearly independent.
+\end{proof}
+
+\begin{remark}
+\label{rem:7.16}
+For an eigenvalue $\mu$ of $A$, let $d=\dim E(\mu)$. Then
+$\dim C(A-\mu I)=n-d$. If
+$\ell=\dim\bigl(C(A-\mu I)\cap E(\mu)\bigr)$, then there are $d$ Jordan
+blocks with eigenvalue $\mu$. Of these, $d-\ell$ have size $1\times1$, and
+the others are larger. The sum of all block sizes is the algebraic
+multiplicity of $\mu$.
+\end{remark}
+
+\begin{example}
+\label{ex:7.17}
+Let
+\[
+  A=\begin{pmatrix}
+    1&2&2&1&-2\\
+    0&-1&0&0&0\\
+    0&0&-1&1&2\\
+    0&2&0&1&0\\
+    0&1&0&1&1
+  \end{pmatrix}.
+\]
+Expanding $\det(A-tI)$ along the first column and then along the first row
+gives $p(t)=-(t-1)^3(t+1)^2$. Row reduction of $A-I$ and $A+I$ gives bases
+for $E(1)$, $C(A-I)$, $E(-1)$ and $C(A+I)$. In particular, $E(1)$ has
+dimension $2$ and $E(-1)$ has dimension $1$. The intersection
+$E(1)\cap C(A-I)$ is one-dimensional, spanned by
+$\mathbf{v}_1=(1,0,1,0,1)$. A vector satisfying
+$(A-I)\mathbf{v}_2=\mathbf{v}_1$ is $\mathbf{v}_2=(0,0,0,1,0)$. One adds
+$\mathbf{v}_3=(1,0,0,0,0)$ to get a basis of $E(1)$. For $-1$, take
+$\mathbf{v}_4=(-1,0,1,0,0)$ spanning $E(-1)$ and
+$\mathbf{v}_5=(0,-1,0,1,0)$ with $(A+I)\mathbf{v}_5=\mathbf{v}_4$. Then
+the five vectors form a basis of $\mathbb{C}^5$, and in this basis the
+matrix is
+\[
+  J=\begin{pmatrix}
+    1&1&&&\\
+    0&1&&&\\
+    &&1&&\\
+    &&&-1&1\\
+    &&&0&-1
+  \end{pmatrix}.
+\]
+\end{example}
+
+Generalized eigenvectors are useful for the proof of the theorem. For a
+linear map $T\colon\mathbb{C}^n\to\mathbb{C}^n$ and a scalar $\lambda$, a
+nonzero vector $\mathbf{v}$ is a \emph{generalized eigenvector} with
+eigenvalue $\lambda$ if $(T-\lambda I)^k\mathbf{v}=0$ for some positive
+integer $k$. The set of all such vectors, with the zero vector, is the
+generalized $\lambda$-eigenspace.
+
+\lean{LinearAlgebraBook.Chapter7.generalizedEigenspace}
+\lean{LinearAlgebraBook.Chapter7.map_mem_generalizedEigenspace}
+\leancaption{Lean definition and proof: the generalized eigenspace is invariant}
+\begin{leancode}
+-- Lean definition and proof: generalized eigenspaces are invariant under T.
+import Mathlib.LinearAlgebra.Eigenspace.Basic
+
+namespace LinearAlgebraBook.Chapter7
+
+variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+
+/-- The generalized `lam`-eigenspace of `T` for exponent `k`. -/
+def generalizedEigenspace (T : V →ₗ[K] V) (lam : K) (k : ℕ) : Submodule K V :=
+  LinearMap.ker ((T - lam • LinearMap.id) ^ k)
+
+/-- `T` maps every generalized eigenspace into itself. -/
+theorem map_mem_generalizedEigenspace (T : V →ₗ[K] V) (lam : K) (k : ℕ) {v : V}
+    (hv : v ∈ generalizedEigenspace T lam k) :
+    T v ∈ generalizedEigenspace T lam k := by
+  let N : V →ₗ[K] V := T - lam • LinearMap.id
+  have hv' : (N ^ k) v = 0 := by
+    simpa only [generalizedEigenspace, LinearMap.mem_ker, N] using hv
+  have hcomm : ∀ w : V, N (T w) = T (N w) := by
+    intro w
+    dsimp only [N]
+    simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, map_sub,
+      map_smul]
+  have hiter : ∀ j : ℕ, (N ^ j) (T v) = T ((N ^ j) v) := by
+    intro j
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [pow_succ']
+      change N ((N ^ j) (T v)) = T (N ((N ^ j) v))
+      rw [ih, hcomm]
+  have hzero : (N ^ k) (T v) = 0 := by rw [hiter k, hv', map_zero]
+  simpa only [generalizedEigenspace, LinearMap.mem_ker, N] using hzero
+
+end LinearAlgebraBook.Chapter7
+\end{leancode}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+\label{exer:7.1.1}
+Suppose that $A$ is a real $2\times2$ matrix with complex eigenvalues
+$\alpha\pm\beta i$, and suppose that $\mathbf{v}=\mathbf{x}-i\mathbf{y}$
+is the eigenvector for $\alpha+\beta i$, where
+$\mathbf{x},\mathbf{y}\in\mathbb{R}^2$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Explain why the eigenvalues of $A$ are complex conjugates.
+  \item Show that the matrix of $\mu_A$ in the basis
+        $\{\mathbf{x},\mathbf{y}\}$ is
+        $\begin{pmatrix}\alpha&-\beta\\\beta&\alpha\end{pmatrix}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.1.2}
+Find the eigenvalues and eigenvectors of each real matrix. Give bases in
+which the matrix is diagonal over $\mathbb{C}$, and bases giving the block
+form of Corollary \ref{cor:7.10}.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $\begin{pmatrix}2&1\\-1&2\end{pmatrix}$;
+  \item $\begin{pmatrix}1&1\\-2&3\end{pmatrix}$;
+  \item $\begin{pmatrix}1&1&2\\-1&1&0\\0&0&2\end{pmatrix}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.1.3}
+Prove Corollary \ref{cor:7.10}.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.1.4}
+Prove Lemma \ref{lem:7.14}.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.1.5}
+Let $A$ be a $3\times3$ matrix with characteristic polynomial
+$-(t-\lambda)^3$ and $\dim N(A-\lambda I)=2$. Show that the vectors
+$\mathbf{v}_1,\mathbf{v}_2,\mathbf{v}_3$ in the proof of Theorem
+\ref{thm:7.15} are linearly independent and give the stated Jordan form.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.1.6}
+Prove that if $p(t)=-(t-\lambda)^3$ and $\dim N(A-\lambda I)=1$, then
+$N(A-\lambda I)\subset C(A-\lambda I)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.1.7}
+Determine the Jordan canonical form $J$ of each matrix, and find a matrix
+$P$ with $J=P^{-1}AP$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $\begin{pmatrix}3&2&-3\\-1&2&1\\0&1&1\end{pmatrix}$;
+  \item $\begin{pmatrix}3&1&-2\\-1&1&2\\0&0&2\end{pmatrix}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.1.8}
+Suppose that $A$ is a real $n\times n$ matrix and that $\lambda$ is a
+complex eigenvalue with eigenvector $\mathbf{v}\in\mathbb{C}^n$. Set
+$S=(A-\lambda I)(A-\overline{\lambda}I)$. Prove that
+$N(S)\neq\{\mathbf{0}\}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.1.9}
+Let $T\colon\mathbb{C}^n\to\mathbb{C}^n$ be a linear transformation. A
+nonzero vector $\mathbf{v}$ is a generalized eigenvector for $\lambda$ if
+$(T-\lambda I)^k\mathbf{v}=0$ for some $k\geq1$. Let
+$\widetilde E(\lambda)$ be the set of all such vectors together with
+$\mathbf{0}$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Prove that $\widetilde E(\lambda)$ is a subspace of
+        $\mathbb{C}^n$.
+  \item Prove that $T(\widetilde E(\lambda))\subset\widetilde E(\lambda)$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.1.10}
+Let $J$ be a $k\times k$ Jordan block with eigenvalue $\lambda$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Show that $(J-\lambda I)^k=O$.
+  \item Use the Jordan canonical form to show that $p_A(A)=O$ for every
+        matrix $A$. This is the Cayley--Hamilton Theorem.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.1.11}
+Prove that the set of $n$ vectors constructed in the proof of Theorem
+\ref{thm:7.15} is linearly independent.
+\end{exercise}
+
+\section*{Selected answers}
+\addcontentsline{toc}{section}{Selected answers}
+
+\noindent\textbf{Exercise \ref{exer:7.1.1}.}
+Since $A$ is real, taking conjugates of $A\mathbf{v}=\lambda\mathbf{v}$
+gives $A\overline{\mathbf{v}}=\overline{\lambda}\,\overline{\mathbf{v}}$.
+For part (b), write $\mathbf{v}=\mathbf{x}-i\mathbf{y}$ and compare real
+and imaginary parts.
+
+\noindent\textbf{Exercise \ref{exer:7.1.2}.}
+(a) The eigenvalues are $2\pm i$, with eigenvectors $(1,\mp i)$.
+(b) The eigenvalues are $2\pm i$, with eigenvectors $(1,1\mp i)$.
+(c) The eigenvalues are $1\pm i$ and $2$. For $1+i$ an eigenvector is
+$(1,-i,0)$; for $2$ an eigenvector is $(1,0,1)$.
+
+\noindent\textbf{Exercise \ref{exer:7.1.4}.}
+If $\mathbf{v}=(A-\lambda I)\mathbf{x}$, then
+$A\mathbf{v}=(A-\lambda I)(A\mathbf{x})$.
+
+\noindent\textbf{Exercise \ref{exer:7.1.7}.}
+(a) The characteristic polynomial is $-(t-1)^3$. The rank of $A-I$ is
+$2$, so there is one $3\times3$ Jordan block with eigenvalue $1$.
+(b) The characteristic polynomial is $-(t-2)^3$. The rank of $A-2I$ is
+$2$, so the Jordan form is the $3\times3$ block with eigenvalue $2$.
+
+\noindent\textbf{Exercise \ref{exer:7.1.10}.}
+(a) The matrix $J-\lambda I$ is the shift matrix. Its $k$-th power is
+zero, because every product of $k$ shifts moves each index at least $k$
+positions. (b) In a Jordan basis $A=PJP^{-1}$. Then
+$p_A(A)=Pp_A(J)P^{-1}$, and $p_A(J)$ is block diagonal with blocks
+$p_A(J_i)=0$.
+
+\section{Computer Graphics and Geometry}
+\label{sec:7.2}
+
+Linear transformations describe rotations, reflections, shears and
+projections. All these motions keep the origin fixed. To move objects
+freely, we need one more operation: translation. We can still use matrices
+if we work one dimension higher.
+
+Recall the shear matrix from Chapter 2. For a real number $a$,
+\[
+  \begin{pmatrix}1&a\\0&1\end{pmatrix}
+  \begin{pmatrix}x_1\\x_2\end{pmatrix}
+  =\begin{pmatrix}x_1+ax_2\\x_2\end{pmatrix}.
+\]
+On the line $x_2=1$ this acts as $x_1\mapsto x_1+a$. Thus a linear map in
+two variables gives the translation $\tau(x)=x+a$ in one variable. In
+general, for $\mathbf{a}\in\mathbb{R}^n$ define
+\[
+  \tau_{\mathbf{a}}\colon\mathbb{R}^n\to\mathbb{R}^n,\qquad
+  \tau_{\mathbf{a}}(\mathbf{x})=\mathbf{x}+\mathbf{a}.
+\]
+The matrix
+\[
+  \begin{pmatrix}
+    & & | &\\
+    & I_n & \mathbf{a}&\\
+    & & | &\\
+    0&\cdots&0&1
+  \end{pmatrix}
+\]
+sends the column vector $(\mathbf{x},1)$ to $(\tau_{\mathbf{a}}(\mathbf{x}),1)$.
+
+\begin{definition}
+\label{def:7.18}
+An \emph{affine transformation} of $\mathbb{R}^n$ is a map of the form
+\[
+  f(\mathbf{x})=A\mathbf{x}+\mathbf{a},
+\]
+where $A$ is an $n\times n$ matrix and $\mathbf{a}\in\mathbb{R}^n$.
+\end{definition}
+
+By the same calculation, a map $\mathbf{x}\mapsto A\mathbf{x}+\mathbf{a}$ is represented by the
+$(n+1)\times(n+1)$ matrix
+\[
+  \widetilde A=
+  \begin{pmatrix}
+    & & | &\\
+    & A & \mathbf{a}&\\
+    & & | &\\
+    0&\cdots&0&1
+  \end{pmatrix}. \tag{$\dagger$}
+\]
+Indeed,
+\[
+  \widetilde A\begin{pmatrix}\mathbf{x}\\1\end{pmatrix}
+  =\begin{pmatrix}A\mathbf{x}+\mathbf{a}\\1\end{pmatrix}.
+\]
+Conversely, every matrix of the form ($\dagger$) defines a map of the
+form $\mathbf{x}\mapsto A\mathbf{x}+\mathbf{a}$.
+
+\lean{LinearAlgebraBook.Chapter7.affineMatrix}
+\lean{LinearAlgebraBook.Chapter7.affineMatrix_mulVec}
+\leancaption{Lean definition and proof: the matrix of an affine transformation}
+\begin{leancode}
+-- Lean definition and proof: affine matrices act by (x, 1) ↦ (A x + a, 1).
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+
+open scoped Matrix
+
+namespace LinearAlgebraBook.Chapter7
+
+/-- The `(n+1) × (n+1)` matrix that encodes the affine map `x ↦ A x + a` in
+homogeneous coordinates. -/
+def affineMatrix {R : Type*} [CommRing R] {n : Type*} (A : Matrix n n R) (a : n → R) :
+    Matrix (Option n) (Option n) R :=
+  Matrix.of fun i j =>
+    match i, j with
+    | none, none => 1
+    | none, some _ => 0
+    | some i, none => a i
+    | some i, some j => A i j
+
+/-- In homogeneous coordinates the matrix of an affine map sends `(x, 1)` to
+`(A x + a, 1)`. -/
+theorem affineMatrix_mulVec {R : Type*} [CommRing R] {n : Type*} [Fintype n]
+    [DecidableEq n] (A : Matrix n n R) (a : n → R) (x : n → R) :
+    affineMatrix A a *ᵥ (fun i => match i with | none => 1 | some j => x j) =
+      fun i => match i with
+        | none => 1
+        | some j => (A *ᵥ x) j + a j := by
+  funext i
+  cases i with
+  | none =>
+    rw [Matrix.mulVec, dotProduct, Fintype.sum_option]
+    simp only [affineMatrix, Matrix.of_apply, mul_one, zero_mul,
+      Finset.sum_const_zero, add_zero]
+  | some i =>
+    rw [Matrix.mulVec, dotProduct, Fintype.sum_option]
+    simp only [affineMatrix, Matrix.of_apply, mul_one, Matrix.mulVec,
+      dotProduct]
+    rw [add_comm]
+
+end LinearAlgebraBook.Chapter7
+\end{leancode}
+
+\begin{example}
+\label{ex:7.19}
+We represent a rotation of $\mathbb{R}^2$ through $\pi/3$ about the point
+$(1,0)$ as a product of matrices of the form ($\dagger$). First translate $(1,0)$ to the
+origin. Then rotate through $\pi/3$. Then translate back. The product is
+\[
+  B=
+  \begin{pmatrix}1&0&1\\0&1&0\\0&0&1\end{pmatrix}
+  \begin{pmatrix}
+    \tfrac12&-\tfrac{\sqrt3}{2}&0\\
+    \tfrac{\sqrt3}{2}&\tfrac12&0\\
+    0&0&1
+  \end{pmatrix}
+  \begin{pmatrix}1&0&-1\\0&1&0\\0&0&1\end{pmatrix}
+  =
+  \begin{pmatrix}
+    \tfrac12&-\tfrac{\sqrt3}{2}&1\\
+    \tfrac{\sqrt3}{2}&\tfrac12&-\tfrac{\sqrt3}{2}\\
+    0&0&1
+  \end{pmatrix}.
+\]
+The last matrix is a rotation about the origin followed by a translation
+by $\mathbf{a}=(1,-\sqrt3/2)$.
+
+This product looks like the change-of-basis formula in $\mathbb{R}^3$. Let
+\[
+  P=\begin{pmatrix}1&0&1\\0&1&0\\0&0&1\end{pmatrix},
+  \qquad
+  \Lambda=\begin{pmatrix}
+    \tfrac12&-\tfrac{\sqrt3}{2}&0\\
+    \tfrac{\sqrt3}{2}&\tfrac12&0\\
+    0&0&1
+  \end{pmatrix}.
+\]
+Then $B=P\Lambda P^{-1}$. The columns of $P$ are
+$\mathbf{v}_1=(1,0,0)$, $\mathbf{v}_2=(0,1,0)$ and
+$\mathbf{v}_3=(1,0,1)$. The vector $\mathbf{v}_3$ represents the point
+$(1,0)$ in the plane $x_3=1$. The matrix $\Lambda$ rotates the
+$\mathbf{v}_1\mathbf{v}_2$-plane and fixes $\mathbf{v}_3$.
+
+The fixed point of $B$ is also an eigenvector for the eigenvalue $1$. Since
+the point $\mathbf{a}$ is fixed, the vector $(\mathbf{a},1)$ satisfies
+$B(\mathbf{a},1)=(\mathbf{a},1)$.
+\end{example}
+
+\begin{example}
+\label{ex:7.20}
+Let
+\[
+  B=\begin{pmatrix}0&1&-1\\1&0&1\\0&0&1\end{pmatrix}.
+\]
+The eigenvalues are $1,1,-1$. A basis of $E(-1)$ is
+$(-1,1,0)^{\top}$, and a basis of $E(1)$ is
+\[
+  \{(1,1,0)^{\top},(0,1,1)^{\top}\}.
+\]
+The fixed points of the map
+form the line through $(0,1)$ with direction $(1,1)$. On the plane
+perpendicular to this line, the map acts as reflection across the line.
+Thus $B$ represents a reflection about the line with direction vector
+$(1,1)$ passing through $(0,1)$.
+\end{example}
+
+\begin{example}
+\label{ex:7.21}
+Let
+\[
+  B=\begin{pmatrix}
+    \tfrac12&\tfrac{\sqrt3}{2}&1\\
+    \tfrac{\sqrt3}{2}&-\tfrac12&0\\
+    0&0&1
+  \end{pmatrix}.
+\]
+Its characteristic polynomial is $-(t-1)^2(t+1)$. A basis of $E(-1)$ is
+$(\tfrac12,-\tfrac{\sqrt3}{2},0)^{\top}$, and $E(1)$ is spanned by
+$(\tfrac{\sqrt3}{2},\tfrac12,0)^{\top}$. The eigenvalue $1$ has geometric
+multiplicity $1$. Take
+$\mathbf{v}=(\tfrac12,0,1)^{\top}$. Then
+\[
+  B\mathbf{v}=\mathbf{v}+\tfrac{\sqrt3}{2}\mathbf{v}_2,
+\]
+where $\mathbf{v}_2=(\tfrac{\sqrt3}{2},\tfrac12,0)^{\top}$ spans $E(1)$.
+In the basis $\{\mathbf{v}_1,\mathbf{v}_2,\mathbf{v}_3\}$ with
+$\mathbf{v}_1=(\tfrac12,-\tfrac{\sqrt3}{2},0)^{\top}$,
+$\mathbf{v}_2=(\tfrac{\sqrt3}{2},\tfrac12,0)^{\top}$ and
+$\mathbf{v}_3=(\tfrac12,0,1)^{\top}$, the matrix is
+\[
+  \begin{pmatrix}-1&0&0\\0&1&\tfrac{\sqrt3}{2}\\0&0&1\end{pmatrix}.
+\]
+Thus the map reflects across the line in direction $\mathbf{v}_2$ and then
+translates along this line. Such a map is a glide reflection.
+\end{example}
+
+\subsection{Isometries of $\mathbb{R}$ and $\mathbb{R}^2$}
+
+A distance-preserving map of $\mathbb{R}^n$ is important in geometry.
+
+\begin{definition}
+\label{def:7.22}
+A map $f\colon\mathbb{R}^n\to\mathbb{R}^n$ is an \emph{isometry} if
+\[
+  \|f(\mathbf{x})-f(\mathbf{y})\|=\|\mathbf{x}-\mathbf{y}\|
+\]
+for all $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$.
+\end{definition}
+
+\begin{lemma}
+\label{lem:7.23}
+Every distance-preserving map $f\colon\mathbb{R}^n\to\mathbb{R}^n$ has the
+form $f(\mathbf{x})=A\mathbf{x}+\mathbf{a}$ for some
+$\mathbf{a}\in\mathbb{R}^n$ and some orthogonal matrix $A$.
+\end{lemma}
+
+\begin{proof}
+Define $T(\mathbf{x})=f(\mathbf{x})-f(\mathbf{0})$. Then $T(\mathbf{0})=\mathbf{0}$,
+and $T$ preserves distances:
+\[
+  \|T(\mathbf{x})-T(\mathbf{y})\|
+  =\|f(\mathbf{x})-f(\mathbf{y})\|
+  =\|\mathbf{x}-\mathbf{y}\|.
+\]
+A map that preserves distances and fixes the origin is linear and has an
+orthogonal standard matrix. This is an exercise in Chapter 4. Put
+$\mathbf{a}=f(\mathbf{0})$. Then $f(\mathbf{x})=T(\mathbf{x})+\mathbf{a}$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:7.24}
+Every distance-preserving map of $\mathbb{R}^n$ is given by an
+$(n+1)\times(n+1)$ matrix of the form ($\dagger$), where $A$ is
+orthogonal.
+\end{corollary}
+
+We can now classify all distance-preserving maps of $\mathbb{R}$ and
+$\mathbb{R}^2$. The case of $\mathbb{R}^3$ is an exercise.
+
+\begin{proposition}
+\label{prop:7.25}
+Every distance-preserving map of $\mathbb{R}$ is either a translation or
+a reflection.
+\end{proposition}
+
+\begin{proof}
+The only orthogonal $1\times1$ matrices are $[1]$ and $[-1]$. So we study
+the $2\times2$ matrices
+\[
+  \begin{pmatrix}1&a\\0&1\end{pmatrix},
+  \qquad
+  \begin{pmatrix}-1&a\\0&1\end{pmatrix}.
+\]
+The first matrix gives the translation $x\mapsto x+a$. The second matrix
+is upper triangular, with eigenvalues $-1$ and $1$. Its eigenvectors are
+$(1,0)$ and $(a/2,1)$. Thus the map fixes the point $a/2$ and reflects
+about it.
+\end{proof}
+
+In $\mathbb{R}^2$, consider first the orthogonal matrices. By Chapter 4,
+there are two types: a rotation
+\[
+  A_\theta=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix},
+\]
+and a reflection combined with a rotation,
+\[
+  A_\theta\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+  =\begin{pmatrix}\cos\theta&\sin\theta\\\sin\theta&-\cos\theta\end{pmatrix}.
+\]
+The second matrix has eigenvalues $1$ and $-1$, with eigenvectors
+$(\sin\theta,1-\cos\theta)$ and $(-\sin\theta,1+\cos\theta)$. They are
+orthogonal. Using the double-angle formulas, one finds that
+$\mathbf{v}=(\cos\frac\theta2,\sin\frac\theta2)$ spans $E(1)$. Thus the
+map is a reflection about the line through the origin in direction
+$\mathbf{v}$.
+
+\begin{theorem}
+\label{thm:7.26}
+Let $A$ be an orthogonal $2\times2$ matrix, $\mathbf{a}\in\mathbb{R}^2$,
+and
+\[
+  M=\begin{pmatrix}A&\mathbf{a}\\0&0&1\end{pmatrix}.
+\]
+If $\det A=1$, then there is a matrix $P$ of the form
+$\begin{pmatrix}I&\mathbf{b}\\0&1\end{pmatrix}$ such that
+$P^{-1}MP$ has one of the following forms:
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+  \item $\begin{pmatrix}1&0&a_1\\0&1&a_2\\0&0&1\end{pmatrix}$ (a translation);
+  \item $\begin{pmatrix}
+    \cos\theta&-\sin\theta&0\\
+    \sin\theta&\cos\theta&0\\
+    0&0&1
+  \end{pmatrix}$ (a rotation).
+\end{enumerate}
+If $\det A=-1$, then there is a matrix
+$P=\begin{pmatrix}B&\mathbf{b}\\0&1\end{pmatrix}$ with $B$ a rotation such
+that $P^{-1}MP$ has one of the following forms:
+\begin{enumerate}[label=(\arabic*), leftmargin=2em, start=3]
+  \item $\begin{pmatrix}-1&0&0\\0&1&0\\0&0&1\end{pmatrix}$ (a reflection);
+  \item $\begin{pmatrix}-1&0&0\\0&1&a\\0&0&1\end{pmatrix}$ (a glide
+        reflection when $a\neq0$).
+\end{enumerate}
+Case (3) occurs exactly when
+$a=a_1\cos\frac\theta2+a_2\sin\frac\theta2=0$.
+\end{theorem}
+
+\begin{proof}
+If $A=I$, we are in case (1). Suppose that
+\[
+  A=A_\theta=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}.
+\]
+Then $1$ is an eigenvalue of $M$ with algebraic multiplicity $1$. An
+eigenvector for $1$ has the form $(\mathbf{b},1)^{\top}$, because $1$ is
+not an eigenvalue of $A$. Thus $\{\mathbf{e}_1,\mathbf{e}_2,(\mathbf{b},1)\}$
+is a basis of $\mathbb{R}^3$. In this basis the matrix has the form in
+case (2).
+
+When $\det A=-1$, we have
+\[
+  A=\begin{pmatrix}\cos\theta&\sin\theta\\\sin\theta&-\cos\theta\end{pmatrix}
+\]
+for some $\theta$. Its eigenvalues are $1$ and $-1$. Thus $M$ has
+eigenvalues $1,1,-1$. When $E(1)$ has dimension $2$, we can diagonalize
+$M$ and get case (3). This happens exactly when $M-I$ has rank $1$, which
+is equivalent to $\mathbf{a}$ being orthogonal to
+$\mathbf{v}=(\cos\frac\theta2,\sin\frac\theta2)$. A basis of $E(1)$ is
+given by
+\[
+  \begin{pmatrix}\cos\frac\theta2\\\sin\frac\theta2\\0\end{pmatrix},
+  \qquad
+  \begin{pmatrix}a_1/2\\a_2/2\\1\end{pmatrix},
+\]
+and a basis of $E(-1)$ is
+$(\sin\frac\theta2,-\cos\frac\theta2,0)^{\top}$. The map is then a
+reflection across the line through $\mathbf{a}/2$ with direction
+$\mathbf{v}$.
+
+When $E(1)$ has dimension $1$, the matrix $M$ in a suitable basis is
+\[
+  \begin{pmatrix}
+    -1&0&0\\
+    0&1&a\\
+    0&0&1
+  \end{pmatrix}
+\]
+with $a=a_1\cos\frac\theta2+a_2\sin\frac\theta2$. The map is the
+composition of a reflection and a translation along the line of
+reflection. This is a glide reflection.
+\end{proof}
+
+\begin{corollary}
+\label{cor:7.27}
+Every distance-preserving map of $\mathbb{R}^2$ is a translation, a
+rotation, a reflection or a glide reflection.
+\end{corollary}
+
+\begin{remark}
+\label{rem:7.28}
+Case (4) of Theorem \ref{thm:7.26} occurs when $1$ has algebraic
+multiplicity $2$ and geometric multiplicity $1$. The Jordan form of $A$
+then has a $2\times2$ block with eigenvalue $1$. In case (4) the entry is
+$a$ instead of $1$, because we require the last entry of the third basis
+vector to be $1$.
+\end{remark}
+
+\subsection{Perspective Projection}
+
+Orthogonal projections project from infinity onto a subspace. Perspective
+projection projects from a fixed point, the eye, onto a plane that does
+not contain the eye.
+
+Let $\mathbf{a}\in\mathbb{R}^n$ and let
+$H=\{\boldsymbol{\xi}\cdot\mathbf{x}=c\}$ be a hyperplane. We project a
+point $\mathbf{x}$ from $\mathbf{a}$ onto $H$. The line through
+$\mathbf{a}$ and $\mathbf{x}$ is
+$\mathbf{a}+t(\mathbf{x}-\mathbf{a})$. Its intersection with $H$ is
+\[
+  \mathbf{a}+t(\mathbf{x}-\mathbf{a})\in H
+  \iff \boldsymbol{\xi}\cdot\bigl(\mathbf{a}+t(\mathbf{x}-\mathbf{a})\bigr)=c.
+\]
+Solving for $t$ and substituting gives
+\[
+  \pi_{\mathbf{a},H}(\mathbf{x})
+  =\frac{(\boldsymbol{\xi}\cdot\mathbf{x}-c)\mathbf{a}
+    +(c-\boldsymbol{\xi}\cdot\mathbf{a})\mathbf{x}}
+    {\boldsymbol{\xi}\cdot(\mathbf{x}-\mathbf{a})}. \tag{$*$}
+\]
+
+\begin{example}
+\label{ex:7.29}
+Let $\mathbf{a}=\mathbf{0}$ and let $H=\{x_3=1\}$ in $\mathbb{R}^3$.
+Then
+\[
+  \pi_{\mathbf{a},H}(\mathbf{x})
+  =\left(\frac{x_1}{x_3},\frac{x_2}{x_3},1\right).
+\]
+This map is not linear, and it is undefined when $x_3=0$.
+\end{example}
+
+We can still represent this map by a linear map in one dimension higher.
+
+\begin{definition}
+\label{def:7.30}
+Let $\mathbf{x}=(x_1,\dots,x_n)\in\mathbb{R}^n$. A vector
+$X=(X_1,\dots,X_n,X_{n+1})\in\mathbb{R}^{n+1}$ is a
+\emph{homogeneous coordinate vector} for $\mathbf{x}$ if
+\[
+  \frac{X_1}{X_{n+1}}=x_1,\quad
+  \frac{X_2}{X_{n+1}}=x_2,\quad\dots,\quad
+  \frac{X_n}{X_{n+1}}=x_n.
+\]
+In particular, $X_{n+1}\neq0$.
+\end{definition}
+
+For example, $(\mathbf{x},1)$ is a homogeneous coordinate vector for
+$\mathbf{x}$. Using homogeneous coordinates, we can let a linear map
+$T\colon\mathbb{R}^{n+1}\to\mathbb{R}^{n+1}$ act on
+$\mathbb{R}^n$. If $X$ is a homogeneous coordinate vector for
+$\mathbf{x}$, we declare $T(X)$ to be a homogeneous coordinate vector for
+$f(\mathbf{x})$. This works when the last entry of $T(X)$ is nonzero.
+When $T$ is nonsingular, $f$ is a projective transformation. It may not
+be defined everywhere.
+
+\begin{example}
+\label{ex:7.31}
+Consider the linear map $T\colon\mathbb{R}^4\to\mathbb{R}^4$ given by
+\[
+  A=\begin{pmatrix}
+    1&0&0&0\\
+    0&1&0&0\\
+    0&0&1&0\\
+    0&0&1&0
+  \end{pmatrix}.
+\]
+Then
+\[
+  A\begin{pmatrix}x_1\\x_2\\x_3\\1\end{pmatrix}
+  =\begin{pmatrix}x_1\\x_2\\x_3\\x_3\end{pmatrix}.
+\]
+When $x_3\neq0$, this vector is a homogeneous coordinate vector for
+$(x_1/x_3,x_2/x_3,1)$. This is the map in Example \ref{ex:7.29}.
+\end{example}
+
+\begin{example}
+\label{ex:7.32}
+Projection from $\mathbf{a}=(a_1,a_2,a_3)$ onto the plane
+$\xi_1x_1+\xi_2x_2+\xi_3x_3=c$ can be written with homogeneous
+coordinates. Set
+\[
+  \mathbf{a}=\begin{pmatrix}a_1\\a_2\\a_3\\1\end{pmatrix},
+  \qquad
+  \boldsymbol{\eta}=\begin{pmatrix}\xi_1\\\xi_2\\\xi_3\\-c\end{pmatrix},
+  \qquad
+  X=\begin{pmatrix}x_1\\x_2\\x_3\\1\end{pmatrix}.
+\]
+Then $\boldsymbol{\xi}\cdot\mathbf{x}-c=\boldsymbol{\eta}\cdot X$. Define
+\[
+  T(X)=(\boldsymbol{\eta}\cdot X)\mathbf{a}
+  -(\boldsymbol{\eta}\cdot\mathbf{a})X.
+\]
+A direct calculation shows that $T(X)$ has the form
+$(\mathbf{y},1)$ with
+\[
+  \mathbf{y}=\frac{(\boldsymbol{\xi}\cdot\mathbf{x}-c)\mathbf{a}
+  +(c-\boldsymbol{\xi}\cdot\mathbf{a})\mathbf{x}}
+  {\boldsymbol{\xi}\cdot(\mathbf{x}-\mathbf{a})}.
+\]
+Thus $T$ represents the projection $\pi_{\mathbf{a},H}$.
+\end{example}
+
+The equation $x_1^2+x_2^2=x_3^2$ defines a cone in $\mathbb{R}^3$ with
+vertex at the origin. A plane can cut this cone in a circle, an ellipse,
+a parabolic curve or a hyperbolic curve. Thus the quadratic curves all come
+from one cone. We can see this with perspective projection.
+
+Let the eye be at the origin. The circle in the plane $x_3=1$ is
+\[
+  x_1^2+x_2^2=1,\qquad x_3=1.
+\]
+Projecting this circle onto a plane $H$ from the origin gives the
+intersection of the cone with $H$. Consider the family of planes
+\[
+  H_t\colon\quad (-\sin t)x_2+(\cos t)x_3=1.
+\]
+To compute the intersection, rotate coordinates so that $H_t$ becomes
+$y_3=1$. Let
+\[
+  Q=\begin{pmatrix}
+    1&0&0\\
+    0&\cos t&-\sin t\\
+    0&\sin t&\cos t
+  \end{pmatrix}.
+\]
+Put $\mathbf{x}=Q\mathbf{y}$. The cone becomes
+\[
+  y_1^2+(\cos2t)(y_2^2-y_3^2)-2(\sin2t)y_2y_3=0.
+\]
+Intersecting with $y_3=1$ gives
+\[
+  y_1^2+(\cos2t)y_2^2-2(\sin2t)y_2=\cos2t.
+\]
+For $0\leq t<\pi/4$ this is an ellipse, and for $t=0$ it is a circle.
+For $t=\pi/4$ it is a parabolic curve, and for $\pi/4<t\leq\pi/2$ it is
+a hyperbolic curve.
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+\label{exer:7.2.1}
+In each case, give the $3\times3$ matrix that represents the rigid motion
+of $\mathbb{R}^2$, and fit it into the classification of Theorem
+\ref{thm:7.26}.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item First translate by $(1,1)$, then rotate $\pi/2$ about $(-1,0)$.
+  \item First reflect across the line $x_1+x_2=1$, then translate by
+        $(1,1)$.
+  \item First rotate $\pi/4$ about the origin, then reflect across the line
+        $x_1+x_2=1$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.2.2}
+Analyze each distance-preserving map
+$f(\mathbf{x})=A\mathbf{x}+\mathbf{a}$ of $\mathbb{R}^2$ by the
+classification of Theorem \ref{thm:7.26}.
+\[
+  \text{(a) } A=\begin{pmatrix}0&1\\-1&0\end{pmatrix},\ 
+  \mathbf{a}=\begin{pmatrix}2\\0\end{pmatrix};
+  \qquad
+  \text{(b) } A=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\ 
+  \mathbf{a}=\begin{pmatrix}-1\\1\end{pmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.2.3}
+Use linear algebra to find all distance-preserving maps of
+$\mathbb{R}^2$ that fix the origin and map the $x_1$-axis to itself.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.2.4}
+Let $\theta\neq0$. Show that
+\[
+  M=\begin{pmatrix}
+    \cos\theta&-\sin\theta&a_1\\
+    \sin\theta&\cos\theta&a_2\\
+    0&0&1
+  \end{pmatrix}
+\]
+represents a rotation through $\theta$ about the point
+\[
+  \frac12\left(a_1-a_2\cot\frac\theta2,\,
+  a_1\cot\frac\theta2+a_2\right).
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.2.5}
+Prove that the eigenvalues of
+$M=\begin{pmatrix}A&\mathbf{a}\\0&1\end{pmatrix}$ are the eigenvalues of
+$A$ together with $1$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.2.6}
+Prove that a map of the form $\mathbf{x}\mapsto A\mathbf{x}+\mathbf{a}$ on
+$\mathbb{R}^2$ that fixes three points not on one line must be the identity.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.2.7}
+Given two triangles $PQR$ and $P'Q'R'$ in $\mathbb{R}^2$, prove that there
+is a map of the form $\mathbf{x}\mapsto A\mathbf{x}+\mathbf{a}$ carrying one to the other.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.2.8}
+In each part, find the projection matrix in homogeneous coordinates.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Project from $\mathbf{a}=(a_1,a_2,a_3)$ onto the plane
+        $(\cos\theta)x_1+(\sin\theta)x_2=0$.
+  \item Project orthogonally onto the plane through the origin with normal
+        vector $\frac{1}{\sqrt2}(\cos\theta,\sin\theta,1)$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.2.9}
+Let $A$ be an orthogonal $3\times3$ matrix with $\det A=1$. Prove that
+there is an orthonormal basis in which $A$ has the form
+\[
+  \begin{pmatrix}
+    \cos\theta&-\sin\theta&0\\
+    \sin\theta&\cos\theta&0\\
+    0&0&1
+  \end{pmatrix}.
+\]
+\end{exercise}
+
+\section*{Selected answers}
+\addcontentsline{toc}{section}{Selected answers}
+
+\noindent\textbf{Exercise \ref{exer:7.2.1}.}
+(a) The matrix is the product of the translation matrix and the rotation
+about $(-1,0)$. It represents a rotation. (b) The matrix represents a
+glide reflection. (c) The matrix represents a reflection.
+
+\noindent\textbf{Exercise \ref{exer:7.2.2}.}
+(a) The linear part is a rotation by $-\pi/2$. Its fixed point solves
+$(I-A)\mathbf{x}=\mathbf{a}$, which gives
+$\mathbf{x}=(1,1)$. Thus the map is a rotation about $(1,1)$.
+(b) The fixed points solve $x_1=x_1-1$, which has no solution. The map is
+a reflection followed by translation along the line; it is a glide
+reflection.
+
+\noindent\textbf{Exercise \ref{exer:7.2.3}.}
+The matrix $A$ is diagonal with diagonal entries $\pm1$. Thus the maps
+are the identity, reflection in the $x_1$-axis, reflection in the
+$x_2$-axis and rotation by $\pi$.
+
+\noindent\textbf{Exercise \ref{exer:7.2.5}.}
+The characteristic polynomial of $M$ is
+$\det(A-\lambda I)(1-\lambda)$ by expansion along the last row.
+
+\noindent\textbf{Exercise \ref{exer:7.2.9}.}
+Since $A$ is orthogonal, $A^{\top}=A^{-1}$. The characteristic polynomial
+has real coefficients and odd degree, so $A$ has a real eigenvalue.
+Every eigenvalue has absolute value $1$, so the real eigenvalue is $1$ or
+$-1$. Because $\det A=1$ and the complex eigenvalues come in conjugate
+pairs of product $1$, the eigenvalue must be $1$. On the orthogonal
+complement of the eigenvector, $A$ acts as a rotation.
+
+\section{Matrix Exponentials and Differential Equations}
+\label{sec:7.3}
+
+In Section \ref{sec:6.3} we studied difference equations
+$\mathbf{x}_{k+1}=A\mathbf{x}_k$. If we subtract $\mathbf{x}_k$ from both
+sides, we get
+\[
+  \mathbf{x}_{k+1}-\mathbf{x}_k=(A-I)\mathbf{x}_k.
+\]
+If time is continuous and $\mathbf{x}(t)$ is a smooth vector
+function, the analogue is the differential equation
+\[
+  \frac{d\mathbf{x}}{dt}=A\mathbf{x}(t).
+\]
+We write $\mathbf{x}'(t)=d\mathbf{x}/dt$ for the derivative. The entries
+of $A$ are constants, so this is a constant-coefficient linear system.
+Given an $n\times n$ matrix $A$ and an initial vector
+$\mathbf{x}_0\in\mathbb{R}^n$, we want all solutions of
+\[
+  \frac{d\mathbf{x}}{dt}=A\mathbf{x}(t),\qquad \mathbf{x}(0)=\mathbf{x}_0. \tag{$\ast$}
+\]
+
+\begin{example}
+\label{ex:7.33}
+Suppose that $n=1$, so $A=[a]$ for a real number $a$. The equation is
+\[
+  \frac{dx}{dt}=ax(t),\qquad x(0)=x_0.
+\]
+Separating variables gives $\ln|x|=at+c$, so $x(t)=Ce^{at}$. The initial
+condition gives $C=x_0$. Thus $x(t)=x_0e^{at}$ is a solution.
+
+To see that it is unique, let $y(t)$ be any solution and put
+$z(t)=y(t)e^{-at}$. Then
+\[
+  z'(t)=y'(t)e^{-at}-ay(t)e^{-at}=ay(t)e^{-at}-ay(t)e^{-at}=0.
+\]
+Thus $z$ is constant. Since $z(0)=x_0$, we get $x(t)=x_0e^{at}$.
+\end{example}
+
+\begin{example}
+\label{ex:7.34}
+Consider the system
+\[
+  x_1'=ax_1,\qquad x_2'=bx_2,
+\]
+with initial values $x_1(0)$ and $x_2(0)$. In matrix form this is
+$\mathbf{x}'=A\mathbf{x}$ with
+\[
+  A=\begin{pmatrix}a&0\\0&b\end{pmatrix}.
+\]
+The two equations are independent. By Example \ref{ex:7.33}, the solution
+is
+\[
+  \mathbf{x}(t)=
+  \begin{pmatrix}e^{at}&0\\0&e^{bt}\end{pmatrix}\mathbf{x}_0
+  =E(t)\mathbf{x}_0.
+\]
+\end{example}
+
+We now define the exponential of a matrix. Recall that for a real number
+$x$,
+\[
+  e^x=\sum_{k=0}^{\infty}\frac{x^k}{k!}
+  =1+x+\frac{x^2}{2!}+\frac{x^3}{3!}+\cdots.
+\]
+Here $0!=1$ and $k!=1\cdot2\cdots k$.
+
+\begin{definition}
+\label{def:7.35}
+Let $A$ be an $n\times n$ matrix. The \emph{exponential} of $A$ is the
+matrix
+\[
+  e^A=I+A+\frac{1}{2!}A^2+\frac{1}{3!}A^3+\cdots
+  =\sum_{k=0}^{\infty}\frac{A^k}{k!}.
+\]
+\end{definition}
+
+The series converges for every matrix $A$. This is a theorem from
+analysis, and Exercise \ref{exer:7.3.12} outlines a proof. Computing the
+series directly is usually hard. For a diagonal matrix it is easy.
+
+If $A=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$, then
+$\Lambda^k=\operatorname{diag}(\lambda_1^k,\dots,\lambda_n^k)$. Thus the
+exponential is diagonal, with diagonal entries
+$\sum_{k=0}^{\infty}\lambda_i^k/k!=e^{\lambda_i}$. In symbols,
+\[
+  A=\begin{pmatrix}\lambda_1&&\\&\ddots&\\&&\lambda_n\end{pmatrix}
+  \quad\Longrightarrow\quad
+  e^A=\begin{pmatrix}e^{\lambda_1}&&\\&\ddots&\\&&e^{\lambda_n}\end{pmatrix}.
+\]
+The matrix $E(t)$ in Example \ref{ex:7.34} is $e^{tA}$.
+
+\lean{LinearAlgebraBook.Chapter7.matrix_exp_diagonal}
+\leancaption{Lean proof: the exponential of a diagonal matrix is diagonal}
+\begin{leancode}
+-- Lean proof: the exponential of a diagonal matrix is diagonal.
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.SpecialFunctions.Exponential
+
+open scoped Matrix
+
+namespace LinearAlgebraBook.Chapter7
+
+/-- The exponential of a diagonal matrix is diagonal, with the exponentials
+of the diagonal entries. -/
+theorem matrix_exp_diagonal {n : Type*} [Fintype n] [DecidableEq n] (d : n → ℝ) :
+    NormedSpace.exp (Matrix.diagonal d) =
+      Matrix.diagonal (fun i => Real.exp (d i)) := by
+  rw [Matrix.exp_diagonal]
+  congr 1
+  funext i
+  rw [Pi.coe_exp]
+  exact (congrFun Real.exp_eq_exp_ℝ (d i)).symm
+
+end LinearAlgebraBook.Chapter7
+\end{leancode}
+
+When $A$ is diagonalizable, write $A=P\Lambda P^{-1}$ with $\Lambda$
+diagonal. Then $A^k=P\Lambda^kP^{-1}$ for every positive integer $k$.
+Summing the series gives
+\[
+  e^A=\sum_{k=0}^\infty\frac{P\Lambda^kP^{-1}}{k!}
+  =P\left(\sum_{k=0}^\infty\frac{\Lambda^k}{k!}\right)P^{-1}
+  =Pe^{\Lambda}P^{-1}.
+\]
+
+\begin{example}
+\label{ex:7.36}
+Let
+\[
+  A=\begin{pmatrix}2&0\\3&-1\end{pmatrix}.
+\]
+Then $A=P\Lambda P^{-1}$ with
+\[
+  \Lambda=\begin{pmatrix}2&0\\0&-1\end{pmatrix},
+  \qquad
+  P=\begin{pmatrix}1&0\\1&1\end{pmatrix}.
+\]
+Thus
+\[
+  e^{t\Lambda}=\begin{pmatrix}e^{2t}&0\\0&e^{-t}\end{pmatrix},
+\]
+and
+\[
+  e^{tA}=Pe^{t\Lambda}P^{-1}
+  =\begin{pmatrix}e^{2t}&0\\e^{2t}-e^{-t}&e^{-t}\end{pmatrix}.
+\]
+\end{example}
+
+For a matrix-valued function $A(t)=(a_{ij}(t))$, define the derivative by
+differentiating each entry. The product rule holds in the form
+$(A(t)B(t))'=A'(t)B(t)+A(t)B'(t)$.
+
+\begin{proposition}
+\label{prop:7.37}
+Let $A$ be a diagonalizable $n\times n$ matrix. The general solution of
+the initial value problem ($\ast$) is
+\[
+  \mathbf{x}(t)=e^{tA}\mathbf{x}_0.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $A$ is diagonalizable, $A=P\Lambda P^{-1}$ with $\Lambda$ diagonal,
+and $e^{tA}=Pe^{t\Lambda}P^{-1}$. The matrix
+$e^{t\Lambda}=\operatorname{diag}(e^{t\lambda_1},\dots,e^{t\lambda_n})$
+has derivative $\Lambda e^{t\Lambda}$. Hence
+\[
+  \frac{d}{dt}e^{tA}
+  =P\left(\frac{d}{dt}e^{t\Lambda}\right)P^{-1}
+  =P\Lambda e^{t\Lambda}P^{-1}
+  =(P\Lambda P^{-1})(Pe^{t\Lambda}P^{-1})
+  =Ae^{tA}.
+\]
+Thus $\mathbf{x}(t)=e^{tA}\mathbf{x}_0$ satisfies
+\[
+  \mathbf{x}'(t)=(Ae^{tA})\mathbf{x}_0=A\mathbf{x}(t),
+\]
+and $\mathbf{x}(0)=\mathbf{x}_0$.
+
+Now let $\mathbf{y}(t)$ be any solution of ($\ast$) and set
+$\mathbf{z}(t)=e^{-tA}\mathbf{y}(t)$. By the product rule,
+\[
+  \mathbf{z}'(t)=-Ae^{-tA}\mathbf{y}(t)+e^{-tA}A\mathbf{y}(t)=0,
+\]
+because $A$ commutes with $e^{-tA}$. Thus $\mathbf{z}$ is constant, and
+$\mathbf{z}(t)=\mathbf{y}(0)=\mathbf{x}_0$. Therefore
+$\mathbf{y}(t)=e^{tA}\mathbf{x}_0$.
+\end{proof}
+
+\begin{example}
+\label{ex:7.38}
+Continuing Example \ref{ex:7.36}, the general solution of
+$\mathbf{x}'=A\mathbf{x}$ is
+\[
+  \mathbf{x}(t)=\begin{pmatrix}x_1(t)\\x_2(t)\end{pmatrix}
+  =e^{tA}\mathbf{c}
+  =c_1e^{2t}\begin{pmatrix}1\\1\end{pmatrix}
+  +(c_2-c_1)e^{-t}\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+The vector functions
+$e^{2t}(1,1)^{\top}$ and $e^{-t}(0,1)^{\top}$ are the \emph{normal
+modes} of the system. As $t\to\infty$, the first term dominates, and
+$\mathbf{x}(t)$ behaves like $c_1e^{2t}(1,1)^{\top}$.
+\end{example}
+
+\begin{corollary}
+\label{cor:7.39}
+Suppose that $A$ is diagonalizable, with eigenvalues
+$\lambda_1,\dots,\lambda_n$ and corresponding eigenvectors
+$\mathbf{v}_1,\dots,\mathbf{v}_n$. Write $A=P\Lambda P^{-1}$, and let
+$P^{-1}\mathbf{x}_0=\mathbf{c}$. Then the solution of ($\ast$) is
+\[
+  \mathbf{x}(t)=e^{tA}\mathbf{x}_0
+  =c_1e^{\lambda_1t}\mathbf{v}_1+\cdots+c_ne^{\lambda_nt}\mathbf{v}_n.
+\]
+\end{corollary}
+
+\begin{proof}
+Expand $A=P\Lambda P^{-1}$ in the formula
+$\mathbf{x}(t)=Pe^{t\Lambda}P^{-1}\mathbf{x}_0$. The columns of $P$ are
+the eigenvectors $\mathbf{v}_i$, and the diagonal entries of
+$e^{t\Lambda}$ are $e^{\lambda_it}$. Multiplying gives the stated sum.
+\end{proof}
+
+Even when $A$ is not diagonalizable, we can differentiate the exponential
+series term by term:
+\[
+  \frac{d}{dt}e^{tA}
+  =A+\frac{2t}{2!}A^2+\frac{3t^2}{3!}A^3+\cdots
+  =A\left(I+tA+\frac{t^2}{2!}A^2+\cdots\right)
+  =Ae^{tA}.
+\]
+This gives the general result.
+
+\begin{theorem}
+\label{thm:7.40}
+Let $A$ be an $n\times n$ matrix. The unique solution of the initial value
+problem ($\ast$) is
+\[
+  \mathbf{x}(t)=e^{tA}\mathbf{x}_0.
+\]
+\end{theorem}
+
+\begin{proof}
+The derivative computation shows that $\mathbf{x}(t)=e^{tA}\mathbf{x}_0$
+solves the equation, and clearly $\mathbf{x}(0)=\mathbf{x}_0$. For
+uniqueness, let $\mathbf{y}(t)$ be another solution and set
+$\mathbf{z}(t)=e^{-tA}\mathbf{y}(t)$. Since $A$ commutes with $e^{-tA}$,
+the product rule gives
+\[
+  \mathbf{z}'(t)=-Ae^{-tA}\mathbf{y}(t)+e^{-tA}A\mathbf{y}(t)=0.
+\]
+So $\mathbf{z}$ is constant. Its value at $0$ is $\mathbf{x}_0$, and
+$\mathbf{y}(t)=e^{tA}\mathbf{x}_0$.
+\end{proof}
+
+\begin{example}
+\label{ex:7.41}
+Consider the system $\mathbf{x}'=A\mathbf{x}$ with
+\[
+  A=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+\]
+One can solve it directly. The equations are $x_1'=-x_2$ and $x_2'=x_1$.
+Differentiating again gives $x_1''=-x_1$ and $x_2''=-x_2$. The solutions
+have the form
+\[
+  x_1(t)=a\cos t+b\sin t,\qquad x_2(t)=c\cos t+d\sin t.
+\]
+The equations $x_1'=-x_2$ and $x_2'=x_1$ give $c=-b$ and $d=a$. Thus
+\[
+  \mathbf{x}(t)=\begin{pmatrix}\cos t&-\sin t\\\sin t&\cos t\end{pmatrix}
+  \begin{pmatrix}a\\b\end{pmatrix}.
+\]
+Theorem \ref{thm:7.40} predicts that this matrix is $e^{tA}$. Indeed, the
+series expansion gives
+\[
+  e^{tA}=I+tA+\frac{t^2}{2!}A^2+\frac{t^3}{3!}A^3+\cdots
+  =\begin{pmatrix}\cos t&-\sin t\\\sin t&\cos t\end{pmatrix},
+\]
+because $A^2=-I$ and the series for $\sin t$ and $\cos t$ appear.
+
+A second proof uses complex eigenvalues. The eigenvalues of $A$ are $\pm i$,
+with eigenvectors $(1,-i)$ and $(1,i)$. Over $\mathbb{C}$ we have
+$A=P\Lambda P^{-1}$ with $\Lambda=\operatorname{diag}(i,-i)$. Hence
+\[
+  e^{tA}=Pe^{t\Lambda}P^{-1}
+  =\frac12\begin{pmatrix}
+    e^{it}+e^{-it}&i(e^{it}-e^{-it})\\
+    -i(e^{it}-e^{-it})&e^{it}+e^{-it}
+  \end{pmatrix}.
+\]
+Euler's formula states that
+\[
+  e^{it}=\cos t+i\sin t.
+\]
+Substituting it into the matrix gives the rotation matrix above.
+\end{example}
+
+\lean{LinearAlgebraBook.Chapter7.euler_identity}
+\leancaption{Lean proof: Euler's formula $e^{i\theta}=\cos\theta+i\sin\theta$}
+\begin{leancode}
+-- Lean proof: Euler's formula exp (theta * I) = cos theta + I * sin theta.
+import Mathlib.Analysis.Complex.Trigonometric
+
+namespace LinearAlgebraBook.Chapter7
+
+/-- Euler's formula: `e^{i theta} = cos theta + i sin theta`. -/
+theorem euler_identity (theta : ℝ) :
+    Complex.exp ((theta : ℂ) * Complex.I) =
+      (Real.cos theta : ℂ) + (Real.sin theta : ℂ) * Complex.I := by
+  simpa only [Complex.ofReal_cos, Complex.ofReal_sin] using Complex.exp_mul_I theta
+
+end LinearAlgebraBook.Chapter7
+\end{leancode}
+
+\begin{example}
+\label{ex:7.42}
+Let
+\[
+  A=\begin{pmatrix}1&2\\-2&1\end{pmatrix}.
+\]
+Its characteristic polynomial is $p(t)=t^2-2t+5$. Thus the eigenvalues are
+$1\pm2i$, with eigenvectors $(1,i)$ and $(1,-i)$. The general solution is
+\[
+  \mathbf{x}(t)=c_1e^{(1+2i)t}\begin{pmatrix}1\\i\end{pmatrix}
+  +c_2e^{(1-2i)t}\begin{pmatrix}1\\-i\end{pmatrix}.
+\]
+Using Euler's formula and taking real and imaginary parts, we get
+\[
+  \mathbf{x}(t)=e^t\begin{pmatrix}
+    \cos2t&\sin2t\\
+    -\sin2t&\cos2t
+  \end{pmatrix}\mathbf{c}.
+\]
+The normal modes are
+\[
+  e^t\begin{pmatrix}\cos2t\\-\sin2t\end{pmatrix},
+  \qquad
+  e^t\begin{pmatrix}\sin2t\\\cos2t\end{pmatrix}.
+\]
+The solution curves are spirals that move away from the origin as
+$t\to\infty$.
+\end{example}
+
+\begin{example}
+\label{ex:7.43}
+Let
+\[
+  A=\begin{pmatrix}2&1\\0&2\end{pmatrix}.
+\]
+The system $x_1'=2x_1+x_2$, $x_2'=2x_2$ is partly separated. Its solution
+is $x_2(t)=ce^{2t}$, and then $x_1'=2x_1+ce^{2t}$. One looks for
+$x_1(t)=ae^{2t}+bte^{2t}$ and finds $b=c$. Thus
+\[
+  \mathbf{x}(t)=\begin{pmatrix}e^{2t}&te^{2t}\\0&e^{2t}\end{pmatrix}
+  \begin{pmatrix}a\\c\end{pmatrix}.
+\]
+To explain this, write $A=2I+B$ with
+$B=\begin{pmatrix}0&1\\0&0\end{pmatrix}$. Since $B^2=0$, the binomial
+theorem gives $(2I+B)^k=2^kI+k2^{k-1}B$. Therefore
+\[
+  e^{tA}=\sum_{k=0}^{\infty}\frac{t^k}{k!}(2I+B)^k
+  =e^{2t}I+te^{2t}B
+  =\begin{pmatrix}e^{2t}&te^{2t}\\0&e^{2t}\end{pmatrix}.
+\]
+A similar calculation works for every matrix in Jordan form.
+\end{example}
+
+We can now solve higher-order linear equations with constant coefficients.
+Let
+\[
+  y^{(n)}(t)+a_{n-1}y^{(n-1)}(t)+\cdots+a_1y'(t)+a_0y(t)=0. \tag{$\ast\ast$}
+\]
+Here $y^{(k)}$ denotes the $k$-th derivative of $y$.
+
+\begin{theorem}
+\label{thm:7.44}
+Let $n$ be a positive integer. The set of solutions of the $n$-th order
+equation ($\ast\ast$) is an $n$-dimensional subspace of $C^\infty(\mathbb{R})$.
+In particular, the initial value problem with
+$y(0)=c_0,\ y'(0)=c_1,\dots,y^{(n-1)}(0)=c_{n-1}$ has a unique solution.
+\end{theorem}
+
+\begin{proof}
+Set
+\[
+  \mathbf{x}(t)=
+  \begin{pmatrix}
+    y(t)\\y'(t)\\y''(t)\\\vdots\\y^{(n-1)}(t)
+  \end{pmatrix}.
+\]
+Then $\mathbf{x}'(t)=A\mathbf{x}(t)$, where $A$ is the companion matrix
+\[
+  A=\begin{pmatrix}
+    0&1&0&\cdots&0\\
+    0&0&1&\cdots&0\\
+    \vdots&&&\ddots&\\
+    0&0&0&\cdots&1\\
+    -a_0&-a_1&-a_2&\cdots&-a_{n-1}
+  \end{pmatrix}.
+\]
+By Theorem \ref{thm:7.40}, the general solution is
+$\mathbf{x}(t)=e^{tA}\mathbf{x}_0$. Let $\mathbf{v}_j(t)$ be the columns
+of $e^{tA}$, and let $q_j(t)$ be the first entry of $\mathbf{v}_j(t)$.
+Then
+\[
+  y(t)=c_0q_1(t)+c_1q_2(t)+\cdots+c_{n-1}q_n(t).
+\]
+The functions $q_1,\dots,q_n$ are smooth and span the
+solution space.
+
+We show that they are linearly independent. Suppose that
+$c_0q_1+\cdots+c_{n-1}q_n=0$ for all $t$. Differentiating $k$ times gives
+the same relation among the $k$-th derivatives. In vector form this says
+$e^{tA}\mathbf{c}=0$ for all $t$. At $t=0$ this is $\mathbf{c}=0$. Thus
+the $n$ functions are independent, and the solution space has dimension
+$n$. Uniqueness follows from $\mathbf{x}_0=\mathbf{c}$.
+\end{proof}
+
+\begin{example}
+\label{ex:7.45}
+Let
+\[
+  A=\begin{pmatrix}-3&2\\2&-3\end{pmatrix},
+\]
+and consider the second-order system
+\[
+  \frac{d^2\mathbf{x}}{dt^2}=A\mathbf{x},\qquad
+  \mathbf{x}(0)=\mathbf{x}_0,\quad \mathbf{x}'(0)=\mathbf{x}_0'.
+\]
+The characteristic polynomial is $p(t)=t^2+6t+5$, so the eigenvalues are
+$-1$ and $-5$. Corresponding eigenvectors are $(1,1)$ and $(1,-1)$.
+Let
+\[
+  P=\begin{pmatrix}1&1\\1&-1\end{pmatrix},
+  \qquad
+  \Lambda=\begin{pmatrix}-1&0\\0&-5\end{pmatrix}.
+\]
+Set $\mathbf{y}=P^{-1}\mathbf{x}$. Then $\mathbf{y}''=\Lambda\mathbf{y}$,
+so
+\[
+  y_1(t)=a_1\cos t+b_1\sin t,\qquad
+  y_2(t)=a_2\cos\sqrt5\,t+b_2\sin\sqrt5\,t.
+\]
+Thus
+\[
+  \mathbf{x}(t)
+  =(a_1\cos t+b_1\sin t)\begin{pmatrix}1\\1\end{pmatrix}
+  +(a_2\cos\sqrt5\,t+b_2\sin\sqrt5\,t)\begin{pmatrix}1\\-1\end{pmatrix}.
+\]
+If $\mathbf{x}_0=(1,0)$ and $\mathbf{x}_0'=(0,0)$, then
+$a_1=a_2=\frac12$ and $b_1=b_2=0$.
+
+A physical example is a system of two masses $m_1,m_2$ joined by three
+springs with constants $k_1,k_2,k_3$. Hooke's law gives
+\[
+  m_1x_1''=-(k_1+k_2)x_1+k_2x_2,
+\]
+\[
+  m_2x_2''=k_2x_1-(k_2+k_3)x_2.
+\]
+Setting $m_1=m_2=1$ and $k_1=k_3=1$, $k_2=2$ gives the system above. The
+first normal mode has $x_1=x_2$ and frequency $1$. The middle spring stays
+at its natural length. The second mode has $x_1=-x_2$ and frequency
+$\sqrt5$. The middle spring compresses in a symmetric way. Every solution is a
+sum of these two motions.
+\end{example}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+\label{exer:7.3.1}
+Calculate $e^{tA}$ and solve $\mathbf{x}'=A\mathbf{x}$,
+$\mathbf{x}(0)=\mathbf{x}_0$, for the following.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $A=\begin{pmatrix}1&5\\2&4\end{pmatrix}$,
+        $\mathbf{x}_0=(6,-1)$;
+  \item $A=\begin{pmatrix}0&1\\1&0\end{pmatrix}$,
+        $\mathbf{x}_0=(1,3)$;
+  \item $A=\begin{pmatrix}1&1\\6&3\end{pmatrix}$,
+        $\mathbf{x}_0=(2,-1)$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.2}
+Solve $\mathbf{x}''=A\mathbf{x}$ with
+$\mathbf{x}(0)=\mathbf{x}_0$ and $\mathbf{x}'(0)=\mathbf{x}_0'$ for
+\[
+  A=\begin{pmatrix}1&5\\2&4\end{pmatrix},\quad
+  \mathbf{x}_0=\begin{pmatrix}7\\0\end{pmatrix},\quad
+  \mathbf{x}_0'=\begin{pmatrix}-5\\2\end{pmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.3}
+Find the motion of the two-mass, three-spring system of Example
+\ref{ex:7.45} when $m_1=m_2=1$, $k_1=k_3=1$ and $k_2=3$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.4}
+Let
+\[
+  J=\begin{pmatrix}2&1&0\\0&2&1\\0&0&2\end{pmatrix}.
+\]
+Calculate $e^{tJ}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.5}
+Convert each second-order equation into a first-order system and use the matrix
+exponential to solve it.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $y''-y'-2y=0$, $y(0)=-1$, $y'(0)=4$;
+  \item $y''-2y'+y=0$, $y(0)=1$, $y'(0)=2$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.6}
+Check that if $A$ is an $n\times n$ matrix and the smooth matrix
+function $E(t)$ satisfies $E'=AE$ and $E(0)=I$, then $E(t)=e^{tA}$ for
+all $t\in\mathbb{R}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.7}
+Verify that $\frac{d}{dt}\sin t=\cos t$ and
+$\frac{d}{dt}\cos t=-\sin t$ by differentiating their power series.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.8}
+Let $B$ be the $n\times n$ matrix with $1$ on the first upper diagonal and other
+entries zero.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Calculate $B^2,B^3,\dots,B^n$.
+  \item Let $J=\lambda I+B$ be an $n\times n$ Jordan block. Show that
+        $e^{tJ}$ has entries
+        $\frac{1}{(j-i)!}t^{j-i}e^{\lambda t}$ for $j\geq i$ and zero
+        below the diagonal.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.9}
+Let $A$ be a square matrix.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Prove that $Ae^{tA}=e^{tA}A$.
+  \item Prove that $(e^A)^{-1}=e^{-A}$.
+  \item Prove that if $A$ is skew-symmetric, then $e^A$ is orthogonal.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.10}
+Use the results of Exercise \ref{exer:7.3.8} and Theorem \ref{thm:7.44}
+to give the general solution of
+$y''(t)-2\lambda y'(t)+\lambda^2y(t)=0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.11}
+Let $a,b\in\mathbb{R}$. Convert
+$y''(t)+ay'(t)+by(t)=0$ into a first-order system. Consider the cases
+$a^2-4b\neq0$ and $a^2-4b=0$ separately, and find the general solution.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:7.3.12}
+Show that the series for $e^A$ converges for every $n\times n$ matrix $A$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Set $\|A\|=\left(\sum_{i,j}a_{ij}^2\right)^{1/2}$. Prove that
+        $\|cA\|=|c|\|A\|$, $\|A+B\|\leq\|A\|+\|B\|$ and
+        $\|AB\|\leq\|A\|\|B\|$.
+  \item Deduce that $\|A^k\|\leq\|A\|^k$ and that the series converges.
+\end{enumerate}
+\end{exercise}
+
+\section*{Selected answers}
+\addcontentsline{toc}{section}{Selected answers}
+
+\noindent\textbf{Exercise \ref{exer:7.3.1}.}
+(a) The eigenvalues are $6$ and $-1$, with eigenvectors $(5,1)$ and
+$(1,-1)$. Thus
+\[
+  e^{tA}=\frac16\begin{pmatrix}
+    5e^{6t}+e^{-t}&e^{6t}-e^{-t}\\
+    5e^{6t}-e^{-t}&e^{6t}+5e^{-t}
+  \end{pmatrix}.
+\]
+(b) The eigenvalues are $1$ and $-1$, with eigenvectors $(1,1)$ and
+$(1,-1)$. Thus
+\[
+  e^{tA}=\begin{pmatrix}\cosh t&\sinh t\\\sinh t&\cosh t\end{pmatrix},
+\]
+and the solution is $(\cosh t+3\sinh t,\sinh t+3\cosh t)$.
+(c) The eigenvalues are $4$ and $0$, with eigenvectors $(1,3)$ and
+$(1,-2)$.
+
+\noindent\textbf{Exercise \ref{exer:7.3.2}.}
+The eigenvalues of $A$ are $6$ and $-1$. Writing
+$\mathbf{x}=\mathbf{x}_1(t)$ and using the eigenvectors $(5,1)$ and
+$(1,-1)$ gives a sum of two terms, one with $\cosh(\sqrt6 t)$ and one
+with $\cos t$. The initial values determine the constants.
+
+\noindent\textbf{Exercise \ref{exer:7.3.4}.}
+Write $J=2I+B$ with $B^3=0$. Then
+\[
+  e^{tJ}=e^{2t}\left(I+tB+\frac{t^2}{2}B^2\right)
+  =e^{2t}\begin{pmatrix}1&t&t^2/2\\0&1&t\\0&0&1\end{pmatrix}.
+\]
+
+\noindent\textbf{Exercise \ref{exer:7.3.5}.}
+(a) The characteristic equation is $r^2-r-2=(r-2)(r+1)$. Thus
+$y(t)=e^{2t}-2e^{-t}$. (b) The characteristic equation is
+$r^2-2r+1=(r-1)^2$. Thus $y(t)=(1+t)e^t$.
+
+\noindent\textbf{Exercise \ref{exer:7.3.8}.}
+(a) $B^k$ has $1$ on the $k$-th upper diagonal for $k<n$, and $B^n=O$.
+(b) Use $e^{tJ}=e^{\lambda t}e^{tB}$ and the finite series for $e^{tB}$.
+
+\noindent\textbf{Exercise \ref{exer:7.3.9}.}
+(a) Both $A$ and $e^{tA}$ are limits of polynomials in $A$, so they
+commute. (b) Differentiate $e^{tA}e^{-tA}=I$. (c) If $A^{\top}=-A$, then
+$(e^A)^{\top}=e^{A^{\top}}=e^{-A}=(e^A)^{-1}$.
+
+\noindent\textbf{Exercise \ref{exer:7.3.10}.}
+The characteristic equation is $(r-\lambda)^2=0$. The solution is
+$y(t)=(c_0+c_1t)e^{\lambda t}$.
+
+\section*{Historical notes}
+\addcontentsline{toc}{section}{Historical notes}
+
+The Jordan canonical form is named after Camille Jordan (1838--1922). He
+introduced the form in 1870 in a work on group theory and matrices. Others,
+including Weierstrass, Smith and Grassmann, also found related forms.
+Frobenius later gave the general statement.
+
+Perspective has a long history. Euclid studied how objects appear from
+different viewing points. In the fifteenth century, painters such as
+Leonardo da Vinci and architects such as Brunelleschi studied the
+projection of three-dimensional scenes onto a flat surface. Kepler
+introduced the idea of a point at infinity. This led to projective
+geometry, developed by Desargues, Descartes, Pascal and later Poncelet.

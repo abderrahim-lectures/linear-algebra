@@ -1,0 +1,341 @@
+\chapter{Notation}
+\label{page:notation}
+
+This chapter collects the notation used in the book. Each symbol is defined
+where it first appears, and this list serves as an index for the reader. The
+book follows the notation of Shifrin, with a few additions that are marked
+below.
+
+\section*{Conventions}
+
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item Vectors in $\mathbb{R}^n$ are written as columns and in boldface:
+        $\mathbf{v}$, $\mathbf{w}$, $\mathbf{x}$. The zero vector is
+        $\mathbf{0}$. In an abstract vector space, vectors are often plain
+        letters $u,v,w$, and the zero vector is $0$.
+  \item The standard basis of $\mathbb{R}^n$ is
+        $\mathbf{e}_1,\dots,\mathbf{e}_n$. The span of a set of vectors is
+        written $\operatorname{span}$. The coordinates of a vector in a basis
+        $B$ form the vector $C_B(v)$.
+  \item Matrices are written as capital letters $A,B,C$. The entry in row
+        $i$ and column $j$ is $a_{ij}$. The zero matrix is $O$ and the
+        identity matrix is $I_n$, also written $I$.
+  \item A linear transformation is written $T\colon V\to W$; the same words
+        mean a linear map. Its matrix with respect to a basis $B$ is
+        $[T]_B$, and its matrix with respect to two bases is
+        $[T]_{\mathcal{V},\mathcal{W}}$. The standard basis gives
+        $[T]_{\mathrm{stand}}$. Composition of maps is $T\circ S$ or $TS$:
+        first $S$, then $T$. The identity map is $\operatorname{id}$, and
+        the inverse of a bijective linear map is $T^{-1}$.
+  \item The dot product of $\mathbf{u}$ and $\mathbf{v}$ is
+        $\mathbf{u}\cdot\mathbf{v}$. Two vectors are orthogonal when their
+        dot product is zero. The length or norm of $v$ is $\|v\|$. The
+        orthogonal complement of a subspace $W$ is $W^{\perp}$. In an inner
+        product space the inner product is written $\langle u,v\rangle$.
+  \item The transpose of $A$ is $A^{\top}$, also written $A^T$. The inverse
+        of an invertible matrix is $A^{-1}$. The determinant is $\det A$, or
+        $|A|$.
+  \item The nullspace of $A$ is $\operatorname{N}(A)$, also written $\ker A$.
+        Its column space is $\operatorname{C}(A)$, also written
+        $\operatorname{im} A$. The row space is $\operatorname{R}(A)$ and
+        the left nullspace is $\operatorname{N}(A^\top)$. The rank is
+        $\operatorname{rank} A$ and the nullity is
+        $\operatorname{nullity} A$.
+  \item The characteristic polynomial of $A$ is
+        $p_A(t)=\det(A-tI)$. An eigenvalue is $\lambda$ and an eigenvector
+        is $\mathbf{v}$. The diagonal matrix with diagonal entries
+        $d_1,\dots,d_n$ is $\operatorname{diag}(d_1,\dots,d_n)$.
+  \item Subspaces are written $U,V,W$, and direct sums are written $\oplus$.
+        The sum of two subspaces is $U+W$. The exponential of a matrix $A$
+        is $e^A$, and the complex conjugate of $z$ is $\overline{z}$.
+\end{itemize}
+
+\section*{Core symbols}
+
+\begin{description}[leftmargin=12em, labelsep=0.5em, itemsep=1pt]
+  \item[$\mathbf{v},\ \mathbf{w},\ \mathbf{x}$] vectors in $\mathbb{R}^n$,
+        written as columns; the zero vector is $\mathbf{0}$.
+  \item[$\mathbf{e}_1,\dots,\mathbf{e}_n$] the standard basis of
+        $\mathbb{R}^n$. The $j$-th column of the identity matrix is
+        $\mathbf{e}_j$.
+  \item[$\overrightarrow{AB}$] the directed segment from the point $A$ to
+        the point $B$.
+  \item[$A,\ B,\ C$] matrices; the entry in row $i$ and column $j$ of $A$
+        is $a_{ij}$.
+  \item[$M_{m\times n}$] the set of all $m\times n$ matrices with real
+        entries.
+  \item[$O,\ I_n$] the zero matrix and the $n\times n$ identity matrix;
+        also written $0$ and $I$.
+  \item[$\mathbf{u}\cdot\mathbf{v}$] the dot product of $\mathbf{u}$ and
+        $\mathbf{v}$; the vectors are orthogonal when it is zero.
+  \item[$\|v\|$] the length or norm of $v$; in $\mathbb{R}^n$ it is
+        $\sqrt{\mathbf{v}\cdot\mathbf{v}}$.
+  \item[$\langle u,v\rangle$] the inner product of $u$ and $v$ in an inner
+        product space; the dot product is one example.
+  \item[$W^{\perp}$] the orthogonal complement of a subspace $W$.
+  \item[$\oplus,\ U+W$] direct sum, and the sum of the subspaces $U$ and $W$.
+  \item[$\operatorname{span}(v_1,\dots,v_k)$] the span of the vectors
+        $v_1,\dots,v_k$, the set of all their linear combinations.
+  \item[$\operatorname{N}(A),\ \operatorname{C}(A)$] the nullspace and the
+        column space of $A$; also written $\ker A$ and $\operatorname{im} A$
+        when $A$ is viewed as a linear map.
+  \item[$\operatorname{R}(A),\ \operatorname{N}(A^\top)$] the row space and
+        the left nullspace of $A$.
+  \item[$\ker T,\ \operatorname{im} T$] the kernel and the image of a linear
+        map $T\colon V\to W$.
+  \item[$\operatorname{rank} A,\ \operatorname{nullity} A$] the rank and the
+        nullity of $A$; $\operatorname{nullity}(A)=\dim\operatorname{N}(A)$.
+  \item[$\dim V$] the dimension of a subspace or finite-dimensional vector
+        space $V$.
+  \item[$\operatorname{proj}_V b$] the projection of the vector $b$ onto
+        the subspace $V$.
+  \item[$T\colon V\to W$] a linear transformation from $V$ to $W$; also
+        written $T\colon\mathbb{R}^n\to\mathbb{R}^m$.
+  \item[{$[T]_B,\ [T]_{\mathcal{V},\mathcal{W}}$}] the matrix of $T$ with
+        respect to a basis $B$, or to two bases $\mathcal{V}$ and
+        $\mathcal{W}$. The matrix in the standard basis is
+        $[T]_{\mathrm{stand}}$.
+  \item[$C_B,\ C_{\mathcal{V}}$] the coordinate map of a basis, sending a
+        vector to its coordinate vector.
+  \item[$A^{\top},\ A^{-1},\ \det A$] the transpose (also written $A^T$), the
+        inverse of an invertible matrix, and the determinant of $A$
+        (also written $|A|$).
+  \item[$p_A(t)$] the characteristic polynomial $\det(A-tI)$ of $A$.
+  \item[$\lambda,\ E(\lambda)$] an eigenvalue, and its eigenspace
+        $E(\lambda)=\{\mathbf{x}:A\mathbf{x}=\lambda\mathbf{x}\}$.
+  \item[$\operatorname{diag}(d_1,\dots,d_n)$] the diagonal matrix with the
+        given diagonal entries; its trace is
+        $\operatorname{tr} A=\sum_i a_{ii}$.
+  \item[$e^A,\ J$] the matrix exponential of $A$, and a Jordan block $J$.
+  \item[$\overline{z},\ \operatorname{Re} z,\ \operatorname{Im} z$] the
+        complex conjugate, the real part, and the imaginary part of a
+        complex number $z$.
+\end{description}
+
+\section*{Standard categories}
+
+The book works with vector spaces and linear maps. The table names the
+standard categories of these structures. The book itself does not use the
+language of categories.
+
+\begin{description}[leftmargin=11em, labelsep=0.5em, itemsep=1pt]
+  \item[$\mathbf{Set}$] small sets and all functions between them.
+  \item[$\mathbf{Vect}_K$] all vector spaces over a field $K$ and their
+        linear maps. The main case is $K=\mathbb{R}$, written
+        $\mathbf{Vect}_{\mathbb{R}}$; the complex case is
+        $\mathbf{Vect}_{\mathbb{C}}$.
+  \item[$\mathbf{FinVect}_K$] finite-dimensional vector spaces over $K$ and
+        their linear maps; a full subcategory of $\mathbf{Vect}_K$.
+  \item[$R\text{-}\mathbf{Mod}$] small left modules over a ring $R$ and
+        $R$-linear maps. For a field $K$, this category is
+        $\mathbf{Vect}_K$.
+  \item[$\mathbf{Mod}\text{-}R$] small right modules over a ring $R$ and
+        $R$-linear maps.
+  \item[$\mathbf{Ab}$] small abelian groups and group homomorphisms. Every
+        abelian group is a module over $\mathbb{Z}$.
+\end{description}
+
+\section*{Lean symbols}
+
+The tables below list every non-ASCII symbol that appears in the Lean~4
+code blocks of the book. For each symbol they give the LaTeX command, the
+Unicode code point, the Lean input escape, and the meaning. In the Lean
+editor, Greek letters are typed by their names (for example
+\verb|\alpha|). The input escapes in the tables are typed after a
+backslash; any symbol can also be pasted from its Unicode code point.
+
+\subsection*{Arrows, maps and sets}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}llllp{2.45in}@{}}
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{→} & \verb|\to| & U+2192 & \verb|\to| & function type or map arrow \\
+\texttt{←} & \verb|\leftarrow| & U+2190 & \verb|\leftarrow| & backward rewrite, as in \texttt{rw [← h]} \\
+\texttt{↦} & \verb|\mapsto| & U+21A6 & \verb|\mapsto| & the map $x \mapsto e$ \\
+\texttt{∘} & \verb|\circ| & U+2218 & \verb|\circ| & composition of maps \\
+\texttt{•} & \verb|\bullet| & U+2022 & \verb|\smul| & scalar multiplication, as in \texttt{c • x} \\
+\texttt{‖} & \verb+\|+ & U+2016 & \verb|\norm| & length or norm, as in $\|x\|$ \\
+\texttt{⟪} \texttt{⟫} & $\langle\!\langle$ $\rangle\!\rangle$ & U+27EA U+27EB & \verb|\<<| \verb|\>>| & real inner product, as in $\langle\!\langle x,y\rangle\!\rangle_{\mathbb{R}}$ \\
+\texttt{ᗮ} & \verb|$^{\perp}$| & U+15EE & \verb|\^perp| & orthogonal complement, as in \texttt{Vᗮ} \\
+\texttt{⇑} & \verb|\Uparrow| & U+21D1 & \verb|\Uparrow| & coercion to a function, as in \texttt{⇑(b i)} \\
+\texttt{⊥} & \verb|\bot| & U+22A5 & \verb|\bot| & bottom element; here the zero subspace \\
+\texttt{⊤} & \verb|\top| & U+22A4 & \verb|\top| & top element; the whole space \\
+\texttt{∈} & \verb|\in| & U+2208 & \verb|\in| & element of a set or type \\
+\texttt{∉} & \verb|\notin| & U+2209 & \verb|\notin| & not an element of a set or type \\
+\texttt{⊆} & \verb|\subseteq| & U+2286 & \verb|\subseteq| & subset of or equal \\
+\texttt{∪} & \verb|\cup| & U+222A & \verb|\cup| & union of sets \\
+\texttt{∩} & \verb|\cap| & U+2229 & \verb|\cap| & intersection of sets \\
+\texttt{∅} & \verb|\emptyset| & U+2205 & \verb|\emptyset| & the empty set \\
+\texttt{×} & \verb|\times| & U+00D7 & \verb|\times| & product of numbers, sets or spaces \\
+\texttt{⟨} \texttt{⟩} & \verb|\langle| \verb|\rangle| & U+27E8 U+27E9 & \verb|\<| \verb|\>| & pair or anonymous constructor \\
+\texttt{ℝ} & \verb|\mathbb{R}| & U+211D & \verb|\R| & the real numbers \\
+\texttt{ℕ} & \verb|\mathbb{N}| & U+2115 & \verb|\N| & the natural numbers \\
+\texttt{ℤ} & \verb|\mathbb{Z}| & U+2124 & \verb|\Z| & the integers \\
+\texttt{ℚ} & \verb|\mathbb{Q}| & U+211A & \verb|\Q| & the rational numbers \\
+\texttt{ℂ} & \verb|\mathbb{C}| & U+2102 & \verb|\C| & the complex numbers \\
+\texttt{≅} & \verb|\cong| & U+2245 & \verb|\cong| & isomorphism of spaces \\
+\texttt{≃} & \verb|\simeq| & U+2243 & \verb|\simeq| & equivalence of types; a linear equivalence in \texttt{V ≃ₗ[ℝ] W} \\
+\texttt{⊕} & \verb|\oplus| & U+2295 & \verb|\oplus| & direct sum of subspaces \\
+\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Operators, subscripts and linear algebra symbols}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}llllp{2.45in}@{}}
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{ᵀ} & \verb|$^{\top}$| & U+1D40 & \verb|\^T| & transpose of a matrix, as in \texttt{Aᵀ} \\
+\texttt{⁻¹} & \verb|$^{-1}$| & U+207B U+00B9 & \verb|\inv| & inverse of a matrix or map, as in \texttt{A⁻¹} \\
+\texttt{·} & \verb|\cdot| & U+00B7 & \verb|\.| & focusing dot: marks one case of a proof \\
+\texttt{⬝} \texttt{ᵥ} & \verb|\cdot| & U+2B1D U+1D65 & \verb|\cdot| \verb|\_v| & dot product in Lean, as in \texttt{x ⬝ᵥ y} \\
+\texttt{ᵥ} & \verb|$_v$| & U+1D65 & \verb|\_v| & subscript v, as in \texttt{*ᵥ} for the matrix-vector product \\
+\texttt{₀} & \verb|$_0$| & U+2080 & \verb|\0| & subscript zero, as in \texttt{x₀} \\
+\texttt{₁} \texttt{₂} & \verb|$_1$| \verb|$_2$| & U+2081 U+2082 & \verb|\1| \verb|\2| & subscripts one and two, as in \texttt{b₁} and \texttt{b₂} \\
+\texttt{ₗ} & \verb|$_\ell$| & U+2097 & \verb|\_l| & subscript l, as in \texttt{→ₗ[ℝ]} and \texttt{≃ₗ[ℝ]} \\
+\texttt{∑} & \verb|\sum| & U+2211 & \verb|\sum| & sum of a finite family of terms \\
+\texttt{∏} & \verb|\prod| & U+220F & \verb|\prod| & product of a finite family of terms \\
+\texttt{√} & \verb|\sqrt| & U+221A & \verb|\sqrt| & square root \\
+\texttt{∼} & \verb|\sim| & U+223C & \verb|\sim| & similar matrices or equivalence \\
+\texttt{≈} & \verb|\approx| & U+2248 & \verb|\approx| & approximately equal \\
+\texttt{∣} & \verb|\mid| & U+2223 & \verb|\mid| & divides, or such that \\
+\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Logic and relations}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}llllp{2.45in}@{}}
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{∀} & \verb|\forall| & U+2200 & \verb|\forall| & for all \\
+\texttt{∃} & \verb|\exists| & U+2203 & \verb|\exists| & there exists \\
+\texttt{∧} & \verb|\wedge| & U+2227 & \verb|\wedge| & and \\
+\texttt{∨} & \verb|\vee| & U+2228 & \verb|\vee| & or \\
+\texttt{¬} & \verb|\neg| & U+00AC & \verb|\neg| & not \\
+\texttt{↔} & \verb|\leftrightarrow| & U+2194 & \verb|\leftrightarrow| & logical equivalence \\
+\texttt{⇔} & \verb|\Leftrightarrow| & U+21D4 & \verb|\Leftrightarrow| & ``if and only if'' in comments \\
+\texttt{≤} & \verb|\le| & U+2264 & \verb|\le| & less than or equal \\
+\texttt{≥} & \verb|\ge| & U+2265 & \verb|\ge| & greater than or equal \\
+\texttt{≠} & \verb|\ne| & U+2260 & \verb|\ne| & not equal \\
+\texttt{≡} & \verb|\equiv| & U+2261 & \verb|\==| & congruent modulo, or equal by definition \\
+\texttt{⊢} & \verb|\vdash| & U+22A2 & \verb|\vdash| & goal marker in a tactic proof \\
+\hline
+\end{longtable}
+\endgroup
+
+\subsection*{Greek letters}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}llllp{2.45in}@{}}
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endfirsthead
+\hline
+Symbol & LaTeX & Unicode & Lean input & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{α} & \verb|\alpha| & U+03B1 & \verb|\alpha| & alpha \\
+\texttt{β} & \verb|\beta| & U+03B2 & \verb|\beta| & beta \\
+\texttt{γ} & \verb|\gamma| & U+03B3 & \verb|\gamma| & gamma \\
+\texttt{δ} & \verb|\delta| & U+03B4 & \verb|\delta| & delta \\
+\texttt{ε} & \verb|\epsilon| & U+03B5 & \verb|\epsilon| & epsilon; a small positive number \\
+\texttt{ζ} & \verb|\zeta| & U+03B6 & \verb|\zeta| & zeta \\
+\texttt{η} & \verb|\eta| & U+03B7 & \verb|\eta| & eta \\
+\texttt{θ} & \verb|\theta| & U+03B8 & \verb|\theta| & theta; an angle \\
+\texttt{ι} & \verb|\iota| & U+03B9 & \verb|\iota| & iota; index type for a basis \\
+\texttt{κ} & \verb|\kappa| & U+03BA & \verb|\kappa| & kappa; index type for a second basis \\
+\texttt{λ} & \verb|\lambda| & U+03BB & \verb|\lambda| & lambda; an eigenvalue \\
+\texttt{μ} & \verb|\mu| & U+03BC & \verb|\mu| & mu; an eigenvalue in the spectral theorem \\
+\texttt{ν} & \verb|\nu| & U+03BD & \verb|\nu| & nu \\
+\texttt{ξ} & \verb|\xi| & U+03BE & \verb|\xi| & xi \\
+\texttt{π} & \verb|\pi| & U+03C0 & \verb|\pi| & pi \\
+\texttt{ρ} & \verb|\rho| & U+03C1 & \verb|\rho| & rho \\
+\texttt{σ} & \verb|\sigma| & U+03C3 & \verb|\sigma| & sigma \\
+\texttt{τ} & \verb|\tau| & U+03C4 & \verb|\tau| & tau \\
+\texttt{υ} & \verb|\upsilon| & U+03C5 & \verb|\upsilon| & upsilon \\
+\texttt{φ} & \verb|\phi| & U+03C6 & \verb|\phi| & phi \\
+\texttt{χ} & \verb|\chi| & U+03C7 & \verb|\chi| & chi \\
+\texttt{ψ} & \verb|\psi| & U+03C8 & \verb|\psi| & psi \\
+\texttt{ω} & \verb|\omega| & U+03C9 & \verb|\omega| & omega \\
+\texttt{Γ} & \verb|\Gamma| & U+0393 & \verb|\Gamma| & Gamma \\
+\texttt{Δ} & \verb|\Delta| & U+0394 & \verb|\Delta| & Delta \\
+\texttt{Θ} & \verb|\Theta| & U+0398 & \verb|\Theta| & Theta \\
+\texttt{Λ} & \verb|\Lambda| & U+039B & \verb|\Lambda| & Lambda \\
+\texttt{Ξ} & \verb|\Xi| & U+039E & \verb|\Xi| & Xi \\
+\texttt{Π} & \verb|\Pi| & U+03A0 & \verb|\Pi| & Pi \\
+\texttt{Σ} & \verb|\Sigma| & U+03A3 & \verb|\Sigma| & Sigma \\
+\texttt{Φ} & \verb|\Phi| & U+03A6 & \verb|\Phi| & Phi \\
+\texttt{Ψ} & \verb|\Psi| & U+03A8 & \verb|\Psi| & Psi \\
+\texttt{Ω} & \verb|\Omega| & U+03A9 & \verb|\Omega| & Omega \\
+\hline
+\end{longtable}
+\endgroup
+
+\subsection*{ASCII syntax}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}lp{4.8in}@{}}
+\hline
+Syntax & Meaning \\
+\hline
+\endfirsthead
+\hline
+Syntax & Meaning \\
+\hline
+\endhead
+\hline
+\endfoot
+\texttt{:=} & defines a value, a function or a theorem \\
+\texttt{=>} & function arrow in \texttt{fun x => e} and in match arms \\
+\texttt{by} & starts a tactic proof \\
+\texttt{fun} & lambda abstraction \\
+\texttt{where} & introduces the fields of a structure or an instance \\
+\texttt{\_} & placeholder for a term that Lean infers \\
+\texttt{--} & line comment \\
+\texttt{/-- ... -/} & documentation comment above a declaration \\
+\texttt{/- ... -/} & block comment \\
+\texttt{\#check} & asks Lean for the type of a term \\
+\hline
+\end{longtable}
+\endgroup

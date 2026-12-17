@@ -1,0 +1,34 @@
+\chapter{How to read this book}
+
+\section*{Prerequisites}
+You should know basic algebra, coordinate geometry, and the graphs of common
+functions. The book starts with vectors and does not assume an earlier course
+on vectors or matrices. A first course in calculus helps in a few sections of
+Chapters~3, 4 and 7, where derivatives, integrals and power series appear. You
+do not need any prior knowledge of linear algebra.
+
+\section*{A note on the notation}
+We write vectors as bold lower-case letters such as $\mathbf{v}$ and
+$\mathbf{w}$. Matrices are capital letters such as $A$ and $B$, and entries are
+lower-case letters with two indices, such as $a_{ij}$. We write $A^{\top}$ for
+the transpose of $A$ and $\mathbb{R}^n$ for the space of $n$-tuples of real
+numbers. The composition of two maps $S$ and $T$ is written $T\circ S$ or $TS$:
+first $S$, then $T$. The Notation chapter lists all symbols and the tables of
+Lean symbols.
+
+\section*{The Lean companion}
+After each definition, example and proposition, the book prints a line of the
+form
+\begin{center}
+  \texttt{Lean: LinearAlgebraBook.Chapter1.dot\_properties},
+\end{center}
+printed in gray. That identifier names a declaration in the Lean~4 companion
+of this book. The declaration is a precise version of the item above it. When
+the Lean statement is weaker or more general than the text, the line says so.
+
+Each Lean code block has a caption line above it. The caption says whether the
+block is a Lean definition, example or proof, and it names the statement that
+the block formalizes. The first line inside the block repeats this label in a
+comment, so the reader can see the kind of block at a glance. A block repeats
+any helper definition that it uses, so that every block compiles on its own.
+The Notation chapter has a table of the Lean symbols and their meanings.

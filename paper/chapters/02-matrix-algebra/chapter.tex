@@ -1,0 +1,2582 @@
+\chapter{Matrix Algebra}
+\label{chap:2}
+
+In Chapter 1 we introduced matrices as a short way to write systems of
+linear equations. In this chapter we study matrices as objects with their
+own algebra. Then we give them a geometric meaning. The key new idea is
+to view an $m\times n$ matrix $A$ as a function that sends each vector
+$\mathbf{x}\in\mathbb{R}^n$ to the product $A\mathbf{x}\in\mathbb{R}^m$.
+The chapter follows Shifrin \cite[Chapter 2]{linear-algebra} and adds
+complete proofs and examples.
+
+\section{Matrix Operations}
+\label{sec:2.1}
+
+Recall that an $m\times n$ matrix $A$ is a rectangular array of $mn$ real
+numbers:
+\[
+  A=\begin{pmatrix}
+    a_{11}&\cdots&a_{1n}\\
+    \vdots&\ddots&\vdots\\
+    a_{m1}&\cdots&a_{mn}
+  \end{pmatrix}.
+\]
+The entry $a_{ij}$ lies in row $i$ and column $j$. Two matrices are equal
+when they have the same size and the same entries. The matrix has $m$ row
+vectors
+\[
+  A_1=(a_{11},\dots,a_{1n}),\quad\dots,\quad
+  A_m=(a_{m1},\dots,a_{mn}),
+\]
+which lie in $\mathbb{R}^n$. It also has $n$ column vectors
+\[
+  \mathbf{a}_1=\begin{pmatrix}a_{11}\\ \vdots\\ a_{m1}\end{pmatrix},\quad
+  \dots,\quad
+  \mathbf{a}_n=\begin{pmatrix}a_{1n}\\ \vdots\\ a_{mn}\end{pmatrix},
+\]
+which lie in $\mathbb{R}^m$. We write $O$ or $0$ for the zero matrix.
+The set of all $m\times n$ matrices is written $M_{m\times n}$. A matrix
+is \emph{square} when $m=n$. The entries $a_{ii}$ of a square matrix are
+its \emph{diagonal entries}.
+
+\begin{definition}
+\label{def:2.1}
+Let $A$ be an $n\times n$ square matrix with entries $a_{ij}$.
+\begin{enumerate}[label=(\arabic*)]
+  \item $A$ is \emph{diagonal} when $a_{ij}=0$ for all $i\ne j$.
+  \item $A$ is \emph{upper triangular} when $a_{ij}=0$ for all $i>j$.
+  \item $A$ is \emph{lower triangular} when $a_{ij}=0$ for all $i<j$.
+\end{enumerate}
+\end{definition}
+
+Scalar multiplication by a real number $c$ multiplies every entry by $c$:
+\[
+  cA=\begin{pmatrix}
+    ca_{11}&\cdots&ca_{1n}\\
+    \vdots&\ddots&\vdots\\
+    ca_{m1}&\cdots&ca_{mn}
+  \end{pmatrix}.
+\]
+Addition of two $m\times n$ matrices adds corresponding entries:
+\[
+  A+B=\begin{pmatrix}
+    a_{11}+b_{11}&\cdots&a_{1n}+b_{1n}\\
+    \vdots&\ddots&\vdots\\
+    a_{m1}+b_{m1}&\cdots&a_{mn}+b_{mn}
+  \end{pmatrix}.
+\]
+Addition is defined only when the two matrices have the same shape.
+
+\begin{example}
+\label{ex:2.1}
+Let
+\[
+  A=\begin{pmatrix}1&2&3\\2&1&-2\\4&-1&3\end{pmatrix},\quad
+  B=\begin{pmatrix}6&4&-1\\-3&1&1\\0&0&0\end{pmatrix},\quad
+  c=-2.
+\]
+Then
+\[
+  cA=\begin{pmatrix}
+    -2&-4&-6\\
+    -4&-2&4\\
+    -8&2&-6
+  \end{pmatrix},
+  \qquad
+  A+B=\begin{pmatrix}
+    7&6&2\\
+    -1&2&-1\\
+    4&-1&3
+  \end{pmatrix}.
+\]
+A sum such as $A+C$ makes sense only when $C$ has the same shape as $A$.
+\end{example}
+
+\begin{proposition}
+\label{prop:2.1}
+Let $A,B,C\in M_{m\times n}$ and let $c,d\in\mathbb{R}$. Then:
+\begin{enumerate}[label=(\arabic*)]
+  \item $A+B=B+A$;
+  \item $(A+B)+C=A+(B+C)$;
+  \item $O+A=A$;
+  \item there is a matrix $-A$ with $A+(-A)=O$;
+  \item $c(dA)=(cd)A$;
+  \item $c(A+B)=cA+cB$;
+  \item $(c+d)A=cA+dA$;
+  \item $1A=A$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each identity follows by comparing corresponding entries. For example,
+the entry in row $i$ and column $j$ of $(c+d)A$ is $(c+d)a_{ij}$. The
+same entry of $cA+dA$ is $ca_{ij}+da_{ij}$. These numbers are equal by the
+distributive law for real numbers. The other identities follow in the
+same way.
+\end{proof}
+
+We can also encode an $m\times n$ matrix as a vector in $\mathbb{R}^{mn}$
+by listing its entries row by row. For example,
+\[
+  \begin{pmatrix}1&-1\\2&3\\-5&4\end{pmatrix}
+  \longleftrightarrow
+  (1,-1,2,3,-5,4)\in\mathbb{R}^6.
+\]
+Under this identification, scalar multiplication and addition of matrices
+match scalar multiplication and addition of vectors. We make this idea
+more precise in Chapter 3.
+
+\subsection{Matrix multiplication}
+
+Comparison of two vectors ends with a scalar. Multiplication of two
+matrices is different. It takes matrices of matching shapes and gives a
+new matrix:
+\[
+  M_{m\times n}\times M_{n\times p}\longrightarrow M_{m\times p}.
+\]
+
+\begin{definition}
+\label{def:2.2}
+Let $A$ be an $m\times n$ matrix and let $B$ be an $n\times p$ matrix.
+Their \emph{product} $AB$ is the $m\times p$ matrix whose $ij$-entry is
+\[
+  (AB)_{ij}=\sum_{k=1}^n a_{ik}b_{kj}
+   =a_{i1}b_{1j}+a_{i2}b_{2j}+\cdots+a_{in}b_{nj}.
+\]
+This is the dot product of row $i$ of $A$ with column $j$ of $B$.
+\end{definition}
+
+For the product $AB$ to be defined, the number of columns of $A$ must
+equal the number of rows of $B$. If we view $B$ as a list of its column
+vectors $\mathbf{b}_1,\dots,\mathbf{b}_p$, then the $j$th column of $AB$
+is $A\mathbf{b}_j$. This connects the new definition with the product of
+a matrix and a vector from Chapter 1.
+
+\begin{example}
+\label{ex:2.2}
+Let
+\[
+  A=\begin{pmatrix}1&3\\2&-1\\1&1\end{pmatrix},\quad
+  \mathbf{x}=\begin{pmatrix}4\\-1\end{pmatrix},\quad
+  B=\begin{pmatrix}4&1&0&-2\\-1&5&1&15\end{pmatrix}.
+\]
+Then
+\[
+  A\mathbf{x}
+   =\begin{pmatrix}1&3\\2&-1\\1&1\end{pmatrix}
+     \begin{pmatrix}4\\-1\end{pmatrix}
+   =\begin{pmatrix}1\\9\\3\end{pmatrix},
+\]
+and
+\[
+  AB=\begin{pmatrix}
+    1&3\\2&-1\\1&1
+  \end{pmatrix}
+  \begin{pmatrix}
+    4&1&0&-2\\-1&5&1&15
+  \end{pmatrix}
+  =\begin{pmatrix}
+    1&16&3&43\\
+    9&-3&-1&-19\\
+    3&6&1&13
+  \end{pmatrix}.
+\]
+The product $BA$ is not defined, because $B$ has $4$ columns and $A$ has
+$3$ rows.
+\end{example}
+
+\begin{example}
+\label{ex:2.3}
+Let $A=(1\;\;2\;\;3)$ be a $1\times3$ matrix and let
+$B=(1,-1,2)^T$ be a $3\times1$ matrix. Then
+\[
+  AB=(1)(1)+(2)(-1)+(3)(2)=5,
+\]
+which is a $1\times1$ matrix. On the other hand,
+\[
+  BA=
+  \begin{pmatrix}1\\-1\\2\end{pmatrix}
+  (1\;\;2\;\;3)
+  =\begin{pmatrix}
+    1&2&3\\
+    -1&-2&-3\\
+    2&4&6
+  \end{pmatrix},
+\]
+which is a $3\times3$ matrix.
+\end{example}
+
+Even when both $AB$ and $BA$ are defined and have the same shape, they
+need not be equal.
+
+\begin{example}
+\label{ex:2.4}
+Let
+\[
+  A=\begin{pmatrix}1&2\\-3&1\end{pmatrix},\qquad
+  B=\begin{pmatrix}-1&0\\1&0\end{pmatrix}.
+\]
+Then
+\[
+  AB=\begin{pmatrix}1&0\\4&0\end{pmatrix},
+  \qquad
+  BA=\begin{pmatrix}-1&-2\\1&2\end{pmatrix}.
+\]
+So $AB\ne BA$. Matrix multiplication is not commutative.
+\end{example}
+
+For a square matrix $A$ we define powers by $A^2=AA$,
+$A^3=A^2A=AA^2$, and so on. If $\mathbf{x}_k=A\mathbf{x}_{k-1}$ for
+$k\ge1$, then $\mathbf{x}_k=A^k\mathbf{x}_0$. This is the form of the
+difference equations from Chapter 1.
+
+\begin{example}
+\label{ex:2.5}
+Let
+\[
+  A=\begin{pmatrix}0&2&1\\1&1&1\\1&0&1\end{pmatrix}.
+\]
+Draw a directed graph with three vertices. Put $a_{ij}$ arrows from
+vertex $i$ to vertex $j$. For example, there are $2$ arrows from vertex
+$1$ to vertex $2$, and none from vertex $3$ to vertex $2$. The product
+$a_{ij}a_{jk}$ counts two-step paths from $i$ to $k$ that pass through
+$j$. So
+\[
+  (A^2)_{ik}=\sum_{j=1}^3a_{ij}a_{jk}
+\]
+counts all two-step paths from $i$ to $k$. For instance,
+\[
+  (A^2)_{13}=a_{11}a_{13}+a_{12}a_{23}+a_{13}a_{33}
+   =(0)(1)+(2)(1)+(1)(1)=3.
+\]
+More generally, the $ij$-entry of $A^n$ is the number of directed paths
+of length $n$ from vertex $i$ to vertex $j$. A direct calculation gives
+\[
+  A^2=\begin{pmatrix}3&2&3\\2&3&3\\1&2&2\end{pmatrix},\quad
+  A^3=\begin{pmatrix}5&8&8\\6&7&8\\4&4&5\end{pmatrix},\quad
+  A^7=\begin{pmatrix}272&338&377\\273&337&377\\169&208&233\end{pmatrix}.
+\]
+So there are $169$ paths of length $7$ from vertex $3$ to vertex $1$.
+\end{example}
+
+Let $I_n$ be the $n\times n$ matrix with $1$'s on the diagonal and $0$'s
+elsewhere. It is the identity matrix for multiplication.
+
+\begin{proposition}
+\label{prop:2.2}
+Let $A,A'$ be $m\times n$ matrices, let $B,B'$ be $n\times p$ matrices,
+let $C$ be a $p\times q$ matrix, and let $c$ be a scalar. Then:
+\begin{enumerate}[label=(\arabic*)]
+  \item $AI_n=A=I_mA$;
+  \item $(A+A')B=AB+A'B$ and $A(B+B')=AB+AB'$;
+  \item $(cA)B=c(AB)=A(cB)$;
+  \item $(AB)C=A(BC)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We prove the associative property (4); the other parts are left to the
+reader in Exercise \ref{exr:2.1.3}. First check the shapes. The matrix
+$AB$ is $m\times p$, so $(AB)C$ is $m\times q$. Also $BC$ is
+$n\times q$, so $A(BC)$ is $m\times q$. Thus both sides have the same
+shape.
+
+Let $\mathbf{c}$ be any column vector of $C$. The $j$th column of
+$(AB)C$ is $(AB)\mathbf{c}_j$. The $j$th column of $A(BC)$ is
+$A(B\mathbf{c}_j)$. Write the columns of $B$ as
+$\mathbf{b}_1,\dots,\mathbf{b}_p$. Then
+$B\mathbf{c}_j=c_{1j}\mathbf{b}_1+\cdots+c_{pj}\mathbf{b}_p$. By the
+distributive property of matrix-vector multiplication
+(Proposition \ref{prop:1.11} of Chapter 1),
+\begin{align*}
+  A(B\mathbf{c}_j)
+   &=c_{1j}(A\mathbf{b}_1)+\cdots+c_{pj}(A\mathbf{b}_p)\\
+   &=c_{1j}(\text{column }1\text{ of }AB)
+     +\cdots+c_{pj}(\text{column }p\text{ of }AB)\\
+   &=(AB)\mathbf{c}_j.
+\end{align*}
+The two matrices have the same columns, so they are equal.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter2.matrix_mul_identity}
+\leancaption{Lean proof of Proposition~\ref{prop:2.2}(1) (identity matrix)}
+\begin{leancode}
+-- Lean proof of Proposition 1.2(1) (identity matrix).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem matrix_mul_identity {m n : Type*} [Fintype m] [Fintype n]
+    [DecidableEq m] [DecidableEq n] (A : Matrix m n ℝ) :
+    A * (1 : Matrix n n ℝ) = A ∧ (1 : Matrix m m ℝ) * A = A :=
+  ⟨Matrix.mul_one A, Matrix.one_mul A⟩
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\lean{LinearAlgebraBook.Chapter2.matrix_mul_distrib}
+\leancaption{Lean proof of Proposition~\ref{prop:2.2}(2) (distributive law)}
+\begin{leancode}
+-- Lean proof of Proposition 1.2(2) (distributive law).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem matrix_mul_distrib {l m n : Type*} [Fintype m] [Fintype n]
+    (A A' : Matrix l m ℝ) (B B' : Matrix m n ℝ) :
+    (A + A') * B = A * B + A' * B ∧ A * (B + B') = A * B + A * B' :=
+  ⟨Matrix.add_mul A A' B, Matrix.mul_add A B B'⟩
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\lean{LinearAlgebraBook.Chapter2.matrix_mul_assoc}
+\leancaption{Lean proof of Proposition~\ref{prop:2.2}(4) (associativity)}
+\begin{leancode}
+-- Lean proof of Proposition 1.2(4) (associativity).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem matrix_mul_assoc {l m n p : Type*} [Fintype m] [Fintype n]
+    (A : Matrix l m ℝ) (B : Matrix m n ℝ) (C : Matrix n p ℝ) :
+    (A * B) * C = A * (B * C) :=
+  Matrix.mul_assoc A B C
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\subsection{Matrices as functions}
+
+Multiplying an $m\times n$ matrix $A$ by vectors $\mathbf{x}\in\mathbb{R}^n$
+defines a function
+\[
+  \mu_A\colon\mathbb{R}^n\longrightarrow\mathbb{R}^m,
+  \qquad
+  \mu_A(\mathbf{x})=A\mathbf{x}.
+\]
+The domain is $\mathbb{R}^n$ and the codomain is $\mathbb{R}^m$. We also
+say that $\mu_A$ maps $\mathbb{R}^n$ to $\mathbb{R}^m$. A function
+$f\colon X\to Y$ assigns to each $x\in X$ one element $f(x)\in Y$. The
+\emph{image} of $f$ is the set of all values $f(x)$.
+
+A function $f\colon X\to Y$ is \emph{injective}, or one-to-one, when
+$f(a)=f(b)$ forces $a=b$. It is \emph{surjective}, or onto, when every
+$y\in Y$ equals $f(x)$ for some $x\in X$. It is a \emph{bijection} when
+it is both injective and surjective. For the map $\mu_A$, the image
+consists of all vectors $\mathbf{b}$ for which $A\mathbf{x}=\mathbf{b}$ is
+consistent. By Proposition \ref{prop:1.10} of Chapter 1, the map $\mu_A$
+is onto exactly when there are no constraint equations for consistency.
+By Proposition \ref{prop:1.13} of Chapter 1, $\mu_A\colon\mathbb{R}^n\to
+\mathbb{R}^n$ is a bijection exactly when $A$ is nonsingular.
+
+\lean{LinearAlgebraBook.Chapter2.mulVec_linear}
+\leancaption{Lean proof of Example~\ref{ex:2.6}(d) (linearity of $\mu_A$)}
+\begin{leancode}
+-- Lean example: the map x ↦ A x is linear.
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+def IsLinear {n m : Type*} (T : (n → ℝ) → (m → ℝ)) : Prop :=
+  (∀ x y, T (x + y) = T x + T y) ∧
+    (∀ (c : ℝ) (x : n → ℝ), T (c • x) = c • T x)
+
+theorem mulVec_linear {m n : Type*} [Fintype n] (A : Matrix m n ℝ) :
+    IsLinear (fun x : n → ℝ => A.mulVec x) :=
+  ⟨Matrix.mulVec_add A, Matrix.mulVec_smul A⟩
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+Associativity of matrix multiplication has a short explanation using
+functions. For an $m\times n$ matrix $A$ and an $n\times p$ matrix $B$,
+\[
+  (AB)\mathbf{c}=A(B\mathbf{c})
+\]
+for every vector $\mathbf{c}\in\mathbb{R}^p$. In terms of functions,
+\[
+  \mu_{AB}=\mu_A\circ\mu_B.
+\]
+Composition of functions is associative:
+$(f\circ g)\circ h=f\circ(g\circ h)$. It follows that
+\[
+  \mu_{(AB)C}=(\mu_A\circ\mu_B)\circ\mu_C
+   =\mu_A\circ(\mu_B\circ\mu_C)=\mu_{A(BC)}.
+\]
+So $(AB)C=A(BC)$. This diagram shows the composition:
+\[
+  \begin{tikzcd}
+    \mathbb{R}^p \arrow[r,"\mu_B"] \arrow[rr,"\mu_{AB}"'] & \mathbb{R}^n
+    \arrow[r,"\mu_A"] & \mathbb{R}^m
+  \end{tikzcd}
+\]
+The two paths from $\mathbb{R}^p$ to $\mathbb{R}^m$ give the same map.
+
+\section*{Exercises 2.1}
+\label{sec:2.1.ex}
+
+\begin{exercise}
+\label{exr:2.1.1}
+Let $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$,
+$B=\begin{pmatrix}2&1\\4&3\end{pmatrix}$,
+$C=\begin{pmatrix}1&2&1\\0&1&2\end{pmatrix}$, and
+$D=\begin{pmatrix}0&1\\1&0\\2&3\end{pmatrix}$. Calculate each expression
+or explain why it is not defined.
+(a) $A+B$; (b) $2A-B$; (c) $A-C$; (d) $C+D$; (e) $AB$; (f) $BA$;
+(g) $AC$; (h) $CA$; (i) $BD$; (j) $DB$; (k) $CD$; (l) $DC$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.2}
+Let $A=\begin{pmatrix}1&1\\2&2\end{pmatrix}$ and
+$B=\begin{pmatrix}-1&3\\1&-3\end{pmatrix}$. Show that $AB=O$ but
+$BA\ne O$. Explain this result in geometric language.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.3}
+Prove Proposition \ref{prop:2.1}. Use these properties to prove that
+$0A=O$ for every matrix $A\in M_{m\times n}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.4}
+Prove the remaining parts of Proposition \ref{prop:2.2}. Also interpret
+parts (1), (2), and (3) in terms of functions.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.5}
+If $A$ is an $m\times n$ matrix and $A\mathbf{x}=\mathbf{0}$ for all
+$\mathbf{x}\in\mathbb{R}^n$, show that $A$ is the zero matrix. If $A$ and
+$B$ are $m\times n$ matrices and $A\mathbf{x}=B\mathbf{x}$ for all
+$\mathbf{x}\in\mathbb{R}^n$, show that $A=B$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.6}
+Prove or give a counterexample. All matrices are $n\times n$.
+(a) If $AB=CB$ and $B\ne O$, then $A=C$.
+(b) If $A^2=A$, then $A=O$ or $A=I$.
+(c) $(A+B)(A-B)=A^2-B^2$.
+(d) If $AB=CB$ and $B$ is nonsingular, then $A=C$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.7}
+Find all $2\times2$ matrices $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$
+with (a) $A^2=I_2$, (b) $A^2=O$, (c) $A^2=-I_2$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.8}
+For each matrix $A$, find a formula for $A^k$ for positive integers $k$.
+(a) $A=\begin{pmatrix}2&0\\0&3\end{pmatrix}$;
+(b) $A=\operatorname{diag}(d_1,\dots,d_n)$;
+(c) $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.9}
+(Block multiplication) Split an $(m+n)\times(m+n)$ matrix into four
+blocks $\begin{pmatrix}A&B\\C&D\end{pmatrix}$, where $A$ is $m\times m$,
+$B$ is $m\times n$, $C$ is $n\times m$, and $D$ is $n\times n$. Show that
+\[
+  \begin{pmatrix}A&B\\C&D\end{pmatrix}
+  \begin{pmatrix}A'&B'\\C'&D'\end{pmatrix}
+  =
+  \begin{pmatrix}
+    AA'+BC'&AB'+BD'\\
+    CA'+DC'&CB'+DD'
+  \end{pmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.10}
+Suppose $A$ and $B$ are nonsingular $n\times n$ matrices. Prove that $AB$
+is nonsingular. (Use the condition that $(AB)\mathbf{x}=\mathbf{0}$ has
+only the zero solution.)
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.11}
+Suppose $A$ is an $m\times n$ matrix and $B$ is an $n\times m$ matrix with
+$BA=I_n$. Show that if $A\mathbf{x}=\mathbf{b}$ has a solution, then that
+solution is unique. Suppose also that $C$ is an $n\times m$ matrix with
+$AC=I_m$. Show that $A\mathbf{x}=\mathbf{b}$ is consistent for every
+$\mathbf{b}\in\mathbb{R}^m$. Show that $B=C$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.12}
+An $n\times n$ matrix $P$ is a \emph{permutation matrix} when each row and
+each column has one entry $1$ and all other entries $0$. Write down all
+permutation matrices of size $2$ and size $3$. Show that the product of
+two permutation matrices is a permutation matrix. Show that every
+permutation matrix is nonsingular. If $A$ is $n\times n$ and $P$ is a
+permutation matrix, describe the columns of $AP$ and the rows of $PA$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.13}
+Find a $3\times3$ matrix $A$ with $A\ne O$ and $A^2=O$. Find a matrix
+with $A^2\ne O$ and $A^3=O$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.14}
+Find all $2\times2$ matrices $A$ that commute with every $2\times2$
+matrix $B$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.1.15}
+Suppose $A$ and $B$ are $n\times n$ matrices with $AB=BA$. Prove the
+binomial theorem for matrices:
+\[
+  (A+B)^k=\sum_{i=0}^k\binom{k}{i}A^{k-i}B^i.
+\]
+Show that the formula fails when $AB\ne BA$.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:2.1.1}: (a) $\begin{pmatrix}3&3\\7&7\end{pmatrix}$.
+        (b) $\begin{pmatrix}0&3\\2&5\end{pmatrix}$.
+        (e) $\begin{pmatrix}10&7\\22&15\end{pmatrix}$.
+        (f) $\begin{pmatrix}5&8\\13&20\end{pmatrix}$.
+        (g) $AC$ is $2\times3$:
+        $\begin{pmatrix}1&4&5\\3&10&11\end{pmatrix}$.
+        (j) $DB$ is defined and is $3\times2$.
+  \item \ref{exr:2.1.2}: $AB=O$ follows by direct calculation. The columns
+        of $A$ are parallel, so $A$ sends every vector onto the line
+        spanned by $(1,2)$. Then $B$ maps that line to $0$. But $B$ does
+        not kill all vectors, so $BA\ne O$.
+  \item \ref{exr:2.1.6}: (a) False. Take $B=\begin{pmatrix}0&1\\0&0\end{pmatrix}$
+        and two matrices $A\ne C$ that agree on the column space of $B$.
+        (b) False. Take $A=\begin{pmatrix}1&0\\0&0\end{pmatrix}$.
+        (c) False in general; it holds when $AB=BA$.
+        (d) True. Multiply on the right by $B^{-1}$.
+  \item \ref{exr:2.1.7}: (a) For $A^2=I$, take $a=d=1$, $b=c=0$, or
+        $a=d=-1$, $b=c=0$, or many matrices with trace $0$ and
+        determinant $-1$. (b) $A^2=O$ requires
+        $a^2+bc=b(a+d)=c(a+d)=d^2+bc=0$. Nonzero examples include
+        $\begin{pmatrix}0&1\\0&0\end{pmatrix}$.
+  \item \ref{exr:2.1.8}: (a) $A^k=\begin{pmatrix}2^k&0\\0&3^k\end{pmatrix}$.
+        (b) $A^k=\operatorname{diag}(d_1^k,\dots,d_n^k)$.
+        (c) $A^k=\begin{pmatrix}1&k\\0&1\end{pmatrix}$.
+  \item \ref{exr:2.1.10}: If $(AB)\mathbf{x}=\mathbf{0}$, then
+        $A(B\mathbf{x})=\mathbf{0}$. Since $A$ is nonsingular,
+        $B\mathbf{x}=\mathbf{0}$. Since $B$ is nonsingular,
+        $\mathbf{x}=\mathbf{0}$. Thus $AB$ is nonsingular.
+  \item \ref{exr:2.1.13}: One example with $A^2=O$ is the matrix with $1$
+        in position $(1,2)$ and zeros elsewhere. For $A^3=O$, use the
+        matrix with $1$'s in positions $(1,2)$ and $(2,3)$.
+  \item \ref{exr:2.1.14}: Only matrices of the form
+        $\begin{pmatrix}a&0\\0&a\end{pmatrix}$ work. To see this, commute
+        with the four matrices $E_{ij}$ that have one $1$ and zeros
+        elsewhere.
+\end{itemize}
+
+\section{Linear Transformations: An Introduction}
+\label{sec:2.2}
+
+The map $\mu_A$ from Section 1 is an example of a special kind of
+function. We now study these functions.
+
+\begin{definition}
+\label{def:2.3}
+A function $T\colon\mathbb{R}^n\to\mathbb{R}^m$ is a \emph{linear
+transformation} (or \emph{linear map}) when
+\begin{enumerate}[label=(\roman*)]
+  \item $T(\mathbf{x}+\mathbf{y})=T(\mathbf{x})+T(\mathbf{y})$ for all
+        $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$;
+  \item $T(c\mathbf{x})=cT(\mathbf{x})$ for all $\mathbf{x}\in\mathbb{R}^n$
+        and all scalars $c$.
+\end{enumerate}
+These are the \emph{linearity properties}.
+\end{definition}
+
+A linear map must preserve sums and scalar multiples for all vectors. It
+is not enough to check a few examples.
+
+\begin{example}
+\label{ex:2.6}
+We decide whether several functions are linear.
+\begin{enumerate}[label=(\alph*)]
+  \item Let $T\colon\mathbb{R}^2\to\mathbb{R}^2$ be
+        $T(x_1,x_2)=(x_1+x_2,x_1)$. For all vectors,
+        \[
+          T(\mathbf{x}+\mathbf{y})
+           =\bigl((x_1+y_1)+(x_2+y_2),\,x_1+y_1\bigr)
+           =T(\mathbf{x})+T(\mathbf{y}).
+        \]
+        Also $T(c\mathbf{x})=(cx_1+cx_2,cx_1)=cT(\mathbf{x})$. So $T$
+        is linear.
+  \item Let $T\colon\mathbb{R}^2\to\mathbb{R}^2$ be
+        $T(x_1,x_2)=(x_1,x_2^2)$. Take $\mathbf{x}=(1,1)$ and $c=2$.
+        Then $T(2,2)=(2,4)$, while $2T(1,1)=(2,2)$. These are not equal.
+        So $T$ is not linear.
+  \item Fix a vector $\mathbf{a}\in\mathbb{R}^2$. The map
+        $T(\mathbf{x})=\operatorname{proj}_{\mathbf{a}}\mathbf{x}$ is
+        linear. Indeed,
+        \[
+          (\mathbf{x}+\mathbf{y})\cdot\mathbf{a}
+           =\mathbf{x}\cdot\mathbf{a}+\mathbf{y}\cdot\mathbf{a}.
+        \]
+        Dividing by $\|\mathbf{a}\|^2$ and multiplying by $\mathbf{a}$
+        gives $T(\mathbf{x}+\mathbf{y})=T(\mathbf{x})+T(\mathbf{y})$.
+        Similarly, $(c\mathbf{x})\cdot\mathbf{a}=c(\mathbf{x}\cdot\mathbf{a})$,
+        so $T(c\mathbf{x})=cT(\mathbf{x})$. If we replace $\mathbf{a}$ by
+        a nonzero scalar multiple, the map does not change. So $T$ is
+        the projection onto the line $\ell$ spanned by $\mathbf{a}$. We
+        write it as $P_\ell$.
+  \item For every $m\times n$ matrix $A$, the map $\mu_A$ is linear. This
+        follows from Proposition \ref{prop:1.11} of Chapter 1.
+\end{enumerate}
+\end{example}
+
+We formalize part (c) of Example \ref{ex:2.6}.
+
+\lean{LinearAlgebraBook.Chapter2.project_linear}
+\leancaption{Lean proof of Example~\ref{ex:2.6}(c) (projection is linear)}
+\begin{leancode}
+-- Lean example: projection onto a fixed vector is linear.
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+def IsLinear {n m : Type*} (T : (n → ℝ) → (m → ℝ)) : Prop :=
+  (∀ x y, T (x + y) = T x + T y) ∧
+    (∀ (c : ℝ) (x : n → ℝ), T (c • x) = c • T x)
+
+theorem project_linear {n : Type*} [Fintype n] (a : n → ℝ) :
+    IsLinear (fun x : n → ℝ => ((x ⬝ᵥ a) / (a ⬝ᵥ a)) • a) := by
+  constructor
+  · intro x y
+    simp [add_dotProduct, add_div, add_smul]
+  · intro c x
+    have h1 : (c • x) ⬝ᵥ a = c * (x ⬝ᵥ a) := by
+      rw [dotProduct_comm, dotProduct_smul, dotProduct_comm]
+      rfl
+    simp only [h1, smul_smul]
+    congr 1
+    ring
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\begin{example}
+\label{ex:2.7}
+We give geometric meanings to several maps $\mu_A\colon\mathbb{R}^2\to
+\mathbb{R}^2$.
+\begin{enumerate}[label=(\alph*)]
+  \item For $A=O$, $\mu_A$ sends every vector to $\mathbf{0}$. For
+        $A=I_2$, $\mu_A$ is the identity map.
+  \item Let $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$. Then
+        $A(x_1,x_2)=(x_1+x_2,x_2)$. The map slides the plane in the
+        horizontal direction. This motion is called a \emph{shear}.
+  \item Let $A=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$. Then
+        $A(x_1,x_2)=(-x_2,x_1)$. This is rotation by $\pi/2$
+        counterclockwise.
+  \item Let $B=\begin{pmatrix}0&1\\1&0\end{pmatrix}$. Then
+        $B(x_1,x_2)=(x_2,x_1)$. This reflects the vector across the line
+        $x_1=x_2$.
+  \item Compute $AB$ and $BA$ for the matrices $A$ and $B$ above:
+        \[
+          AB=\begin{pmatrix}-1&0\\0&1\end{pmatrix},
+          \qquad
+          BA=\begin{pmatrix}0&1\\1&0\end{pmatrix}
+             \begin{pmatrix}0&-1\\1&0\end{pmatrix}
+             =\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+        \]
+        So $\mu_{AB}$ reflects across the line $x_1=0$, while $\mu_{BA}$
+        reflects across the line $x_2=0$.
+\end{enumerate}
+\end{example}
+
+\begin{example}
+\label{ex:2.8}
+Let $\ell$ be a line through the origin in $\mathbb{R}^2$, and let
+$R_\ell\colon\mathbb{R}^2\to\mathbb{R}^2$ be reflection across $\ell$.
+Write $\mathbf{x}=\mathbf{x}_\parallel+\mathbf{x}_\perp$, where
+$\mathbf{x}_\parallel$ is parallel to $\ell$ and
+$\mathbf{x}_\perp$ is orthogonal to $\ell$. Then
+\[
+  R_\ell(\mathbf{x})
+   =\mathbf{x}_\parallel-\mathbf{x}_\perp
+   =\mathbf{x}_\parallel-(\mathbf{x}-\mathbf{x}_\parallel)
+   =2\mathbf{x}_\parallel-\mathbf{x}.
+\]
+So $R_\ell=2P_\ell-I$. A sum of linear maps is linear, so $R_\ell$ is
+linear. The point $R_\ell(\mathbf{x})$ has the same length as
+$\mathbf{x}$ and makes the same angle with $\ell$.
+\end{example}
+
+\begin{example}
+\label{ex:2.9}
+We give three linear maps from $\mathbb{R}^3$ to $\mathbb{R}^3$.
+\begin{enumerate}[label=(\alph*)]
+  \item The matrix
+        \[
+          A=\begin{pmatrix}-1&0&0\\0&1&0\\0&0&1\end{pmatrix}
+        \]
+        reflects across the $x_2x_3$-plane. It fixes that plane and sends
+        $(1,0,0)$ to $(-1,0,0)$.
+  \item The matrix
+        \[
+          B=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix}
+        \]
+        sends $(x_1,x_2,x_3)$ to $(-x_2,x_1,x_3)$. It fixes the $x_3$-axis
+        and rotates the $x_1x_2$-plane by $\pi/2$.
+  \item Let $\mathbf{a}=(1,1,1)$. Then
+        \[
+          \operatorname{proj}_{\mathbf{a}}\mathbf{x}
+           =\frac{x_1+x_2+x_3}{3}(1,1,1)
+           =\frac13
+             \begin{pmatrix}1&1&1\\1&1&1\\1&1&1\end{pmatrix}
+             \mathbf{x}.
+        \]
+        So projection onto the line spanned by $\mathbf{a}$ is $\mu_C$ for
+        that matrix $C$.
+\end{enumerate}
+\end{example}
+
+\subsection{The standard matrix of a linear transformation}
+
+The columns of a matrix have a direct meaning. For a $2\times2$ matrix
+$A$,
+\[
+  A\begin{pmatrix}1\\0\end{pmatrix}
+   =\begin{pmatrix}a_{11}\\a_{21}\end{pmatrix},
+  \qquad
+  A\begin{pmatrix}0\\1\end{pmatrix}
+   =\begin{pmatrix}a_{12}\\a_{22}\end{pmatrix}.
+\]
+The first column is the image of $(1,0)$ and the second column is the
+image of $(0,1)$. A linear map on $\mathbb{R}^2$ is determined by these
+two images. For any $\mathbf{x}=(x_1,x_2)$,
+\[
+  \mathbf{x}=x_1\begin{pmatrix}1\\0\end{pmatrix}
+   +x_2\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+By linearity,
+\[
+  T(\mathbf{x})
+   =x_1T\begin{pmatrix}1\\0\end{pmatrix}
+    +x_2T\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+So if we know $T(1,0)$ and $T(0,1)$, then we know $T(\mathbf{x})$ for
+every $\mathbf{x}$. Insert these two vectors as the columns of a matrix
+$A$. Then $T=\mu_A$.
+
+\begin{proposition}
+\label{prop:2.3}
+Let $T\colon\mathbb{R}^n\to\mathbb{R}^m$ be a linear transformation. Let
+$\mathbf{e}_j$ be the vector with $1$ in position $j$ and $0$ elsewhere.
+Let $A$ be the $m\times n$ matrix whose $j$th column is
+$T(\mathbf{e}_j)$. Then
+\[
+  T(\mathbf{x})=A\mathbf{x}
+\]
+for every $\mathbf{x}\in\mathbb{R}^n$. The matrix $A$ is the
+\emph{standard matrix} of $T$.
+\end{proposition}
+
+\begin{proof}
+Write $\mathbf{x}=x_1\mathbf{e}_1+\cdots+x_n\mathbf{e}_n$. This is
+clear by comparing coordinates. By repeated use of the linearity
+properties,
+\[
+  T(\mathbf{x})
+   =\sum_{j=1}^n x_jT(\mathbf{e}_j).
+\]
+The right side is the linear combination of the columns of $A$ with
+coefficients $x_j$. This linear combination is the product
+$A\mathbf{x}$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter2.linear_map_eq_standard_matrix}
+\leancaption{Lean proof of Proposition~\ref{prop:2.3} (standard matrix)}
+\begin{leancode}
+-- Lean proof of Proposition 2.3 (standard matrix).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+def IsLinear {n m : Type*} (T : (n → ℝ) → (m → ℝ)) : Prop :=
+  (∀ x y, T (x + y) = T x + T y) ∧
+    (∀ (c : ℝ) (x : n → ℝ), T (c • x) = c • T x)
+
+theorem linear_map_eq_standard_matrix {n m : Type*} [Fintype n] [Fintype m]
+    [DecidableEq n] (T : (n → ℝ) → (m → ℝ)) (hT : IsLinear T) (x : n → ℝ) :
+    T x = (Matrix.of (fun i j => T (Pi.single j (1 : ℝ)) i)).mulVec x := by
+  rcases hT with ⟨hadd, hsmul⟩
+  have hsum : ∀ (s : Finset n) (f : n → n → ℝ),
+      T (∑ j ∈ s, f j) = ∑ j ∈ s, T (f j) := by
+    intro s
+    induction s using Finset.induction_on with
+    | empty =>
+      intro f
+      have h0 : T 0 = 0 := by
+        have h := hsmul 0 (0 : n → ℝ)
+        simpa using h
+      simp only [Finset.sum_empty, h0]
+    | insert a s ha ih =>
+      intro f
+      rw [Finset.sum_insert ha, hadd, ih, Finset.sum_insert ha]
+  have hx : x = ∑ j, x j • Pi.single j (1 : ℝ) := by
+    ext i
+    rw [Finset.sum_apply, Finset.sum_eq_single i]
+    · simp only [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one]
+    · intro j _ hji
+      simp only [Pi.smul_apply, Pi.single_eq_of_ne (Ne.symm hji), smul_eq_mul,
+        mul_zero]
+    · intro hi
+      exact absurd (Finset.mem_univ i) hi
+  calc
+    T x = T (∑ j, x j • Pi.single j (1 : ℝ)) := congrArg T hx
+    _ = ∑ j, T (x j • Pi.single j (1 : ℝ)) := hsum Finset.univ _
+    _ = ∑ j, x j • T (Pi.single j (1 : ℝ)) := by
+        apply Finset.sum_congr rfl
+        intro j _
+        exact hsmul (x j) (Pi.single j (1 : ℝ))
+    _ = (Matrix.of (fun i j => T (Pi.single j (1 : ℝ)) i)).mulVec x := by
+        ext i
+        simp only [Matrix.mulVec, dotProduct, Matrix.of_apply, Finset.sum_apply,
+          Pi.smul_apply, smul_eq_mul]
+        apply Finset.sum_congr rfl
+        intro j _
+        exact mul_comm _ _
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+We must know that $T$ is linear before we use this method. If $T$ is not
+linear, the matrix built from $T(\mathbf{e}_j)$ will not reproduce $T$.
+
+\begin{example}
+\label{ex:2.10}
+Let $\ell$ be the line in $\mathbb{R}^2$ spanned by $(1,2)$. We found in
+Example \ref{ex:2.6}(c) that projection $P_\ell$ is linear. Its standard
+matrix has columns $P_\ell(1,0)$ and $P_\ell(0,1)$. We compute
+\[
+  P_\ell\begin{pmatrix}1\\0\end{pmatrix}
+   =\frac{(1,0)\cdot(1,2)}{5}(1,2)
+   =\frac15(1,2),
+\]
+\[
+  P_\ell\begin{pmatrix}0\\1\end{pmatrix}
+   =\frac{(0,1)\cdot(1,2)}{5}(1,2)
+   =\frac25(1,2).
+\]
+So the standard matrix is
+\[
+  A=\frac15\begin{pmatrix}1&2\\2&4\end{pmatrix}.
+\]
+Reflection across $\ell$ is $R_\ell=2P_\ell-I$. Its matrix is
+\[
+  B=2A-I
+   =\frac15\begin{pmatrix}-3&4\\4&3\end{pmatrix}.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:2.11}
+Consider the matrix
+\[
+  A_\theta=
+  \begin{pmatrix}
+    \cos\theta&-\sin\theta\\
+    \sin\theta&\cos\theta
+  \end{pmatrix}.
+\]
+Its columns are
+\[
+  A_\theta\begin{pmatrix}1\\0\end{pmatrix}
+   =\begin{pmatrix}\cos\theta\\\sin\theta\end{pmatrix},
+  \qquad
+  A_\theta\begin{pmatrix}0\\1\end{pmatrix}
+   =\begin{pmatrix}-\sin\theta\\\cos\theta\end{pmatrix}.
+\]
+So $\mu_{A_\theta}$ rotates the two basis vectors through the angle
+$\theta$. By linearity it rotates every vector by $\theta$. We call
+$A_\theta$ a \emph{rotation matrix}. For a direct geometric check, let
+$T_\theta$ be the map that rotates each vector counterclockwise by
+$\theta$. Then $T_\theta$ preserves lengths and angle differences.
+Consider the triangles formed by $\mathbf{x},\mathbf{y},\mathbf{x}+\mathbf{y}$
+and their images. The side-angle-side rule for triangles shows that the
+two triangles are congruent. Hence
+$T_\theta(\mathbf{x}+\mathbf{y})=T_\theta(\mathbf{x})+T_\theta(\mathbf{y})$.
+The scalar property is clear. So $T_\theta$ is linear.
+\end{example}
+
+\begin{example}
+\label{ex:2.12}
+Let
+\[
+  A=\begin{pmatrix}
+    \frac15&\frac25\\[2pt]
+    \frac25&\frac45
+  \end{pmatrix}.
+\]
+For every $\mathbf{x}\in\mathbb{R}^2$, the vector $A\mathbf{x}$ is a
+scalar multiple of $(1,2)$. A direct calculation gives
+\[
+  A\mathbf{x}
+   =\frac{\mathbf{x}\cdot(1,2)}{\|(1,2)\|^2}(1,2).
+\]
+So $\mu_A$ is projection onto the line spanned by $(1,2)$. This explains
+why $A^2=A$: once a vector is projected onto the line, it stays fixed.
+\end{example}
+
+\section*{Exercises 2.2}
+\label{sec:2.2.ex}
+
+\begin{exercise}
+\label{exr:2.2.1}
+Suppose $T\colon\mathbb{R}^3\to\mathbb{R}^2$ is linear and
+$T(1,2,1)^T=(-1,2)^T$ and $T(2,-1,1)^T=(3,0)^T$. Compute
+$T(3,5,3)^T$, $T(4,-2,2)^T$, and $T(-1,3,0)^T$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.2}
+Suppose $T\colon\mathbb{R}^3\to\mathbb{R}^2$ is defined by
+\[
+  T\begin{pmatrix}x_1\\x_2\\x_3\end{pmatrix}
+   =\begin{pmatrix}x_1+2x_2+x_3\\3x_1-x_2-x_3\end{pmatrix}.
+\]
+Find a matrix $A$ with $T=\mu_A$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.3}
+Suppose $T\colon\mathbb{R}^2\to\mathbb{R}^2$ is linear. Find the standard
+matrix of $T$ in each case.
+(a) $T(1,0)=(2,-3)$ and $T(2,1)=(-1,1)$.
+(b) $T(2,1)=(5,3)$ and $T(0,1)=(1,-3)$.
+(c) $T(1,1)=(3,3)$ and $T(1,-1)=(-1,1)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.4}
+Determine whether each function is a linear transformation. If so, give a
+proof; if not, explain why.
+(a) $T(x_1,x_2)=(x_1+2x_2,x_2^2)$;
+(b) $T(x_1,x_2)=(x_1+2x_2,0)$;
+(c) $T(x_1,x_2)=(x_1-x_2)$;
+(d) $T(x_1,x_2)=(|x_2|,3x_1)$;
+(e) $T(x_1,x_2)=(x_1+2x_2,x_2,-x_1+3x_2)$;
+(f) $T\colon\mathbb{R}^n\to\mathbb{R}$ given by
+$T(\mathbf{x})=\|\mathbf{x}\|$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.5}
+Give $2\times2$ matrices $A$ such that for every
+$\mathbf{x}\in\mathbb{R}^2$, $A\mathbf{x}$ is the following vector.
+\begin{enumerate}[label=(\alph*)]
+  \item The vector with the sum and the difference of the coordinates of
+        $\mathbf{x}$.
+  \item The projection of $\mathbf{x}$ onto the line $x_1=x_2$.
+  \item The vector obtained by first reflecting $\mathbf{x}$ across
+        $x_1=0$ and then across $x_2=x_1$.
+  \item The projection of $\mathbf{x}$ onto the line $2x_1-x_2=0$.
+  \item The vector obtained by first projecting $\mathbf{x}$ onto
+        $2x_1-x_2=0$ and then rotating by $\pi/2$ counterclockwise.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.6}
+Let $T\colon\mathbb{R}^2\to\mathbb{R}^2$ be rotation by $\pi/2$
+counterclockwise. Let $S\colon\mathbb{R}^2\to\mathbb{R}^2$ be reflection
+across the line $x_1+x_2=0$. Give the standard matrices of $S$, $T$,
+$T\circ S$, and $S\circ T$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.7}
+Let $A_\theta$ be the rotation matrix of Example \ref{ex:2.11}. Compute
+$A_\theta A_\varphi$ and $A_\varphi A_\theta$. Use the answer to derive
+the addition formulas for sine and cosine.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.8}
+Let $A_\theta$ be the rotation matrix with $0\le\theta\le\pi$. Prove that
+$\|A_\theta\mathbf{x}\|=\|\mathbf{x}\|$ for all $\mathbf{x}\in\mathbb{R}^2$
+and that the angle between $\mathbf{x}$ and $A_\theta\mathbf{x}$ is
+$\theta$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.9}
+Let $\ell$ be the line spanned by $\mathbf{a}\in\mathbb{R}^2$, and let
+$R_\ell$ be reflection across $\ell$. Show that
+$\|R_\ell(\mathbf{x})\|=\|\mathbf{x}\|$ and
+$R_\ell(\mathbf{x})\cdot\mathbf{a}=\mathbf{x}\cdot\mathbf{a}$ for every
+$\mathbf{x}\in\mathbb{R}^2$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.10}
+Let $T\colon\mathbb{R}^n\to\mathbb{R}^m$ be a linear transformation.
+Prove that $T(\mathbf{0})=\mathbf{0}$ and that
+$T(a\mathbf{u}+b\mathbf{v})=aT(\mathbf{u})+bT(\mathbf{v})$ for all
+$\mathbf{u},\mathbf{v}\in\mathbb{R}^n$ and all scalars $a,b$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.11}
+(a) If $T\colon\mathbb{R}^n\to\mathbb{R}^m$ is linear and $c$ is a
+scalar, show that $cT$ is linear, where $(cT)(\mathbf{x})=cT(\mathbf{x})$.
+(b) If $S,T\colon\mathbb{R}^n\to\mathbb{R}^m$ are linear, show that
+$S+T$ is linear.
+(c) If $S\colon\mathbb{R}^m\to\mathbb{R}^p$ and
+$T\colon\mathbb{R}^n\to\mathbb{R}^m$ are linear, show that
+$S\circ T$ is linear.
+\end{exercise}
+
+\lean{LinearAlgebraBook.Chapter2.comp_linear}
+\leancaption{Lean proof of Exercise~\ref{exr:2.2.11}(c) (composition is linear)}
+\begin{leancode}
+-- Lean proof of Exercise 2.2.11(c) (composition is linear).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+def IsLinear {n m : Type*} (T : (n → ℝ) → (m → ℝ)) : Prop :=
+  (∀ x y, T (x + y) = T x + T y) ∧
+    (∀ (c : ℝ) (x : n → ℝ), T (c • x) = c • T x)
+
+theorem comp_linear {n m p : Type*} [Fintype n] [Fintype m] [Fintype p]
+    (T : (n → ℝ) → (m → ℝ)) (S : (m → ℝ) → (p → ℝ))
+    (hT : IsLinear T) (hS : IsLinear S) : IsLinear (S ∘ T) := by
+  rcases hT with ⟨hTa, hTs⟩
+  rcases hS with ⟨hSa, hSs⟩
+  constructor
+  · intro x y
+    simp only [Function.comp_apply, hTa, hSa]
+  · intro c x
+    simp only [Function.comp_apply, hTs, hSs]
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\begin{exercise}
+\label{exr:2.2.12}
+Let $\ell$ be the line through the origin in $\mathbb{R}^2$ spanned by
+$(\cos\theta,\sin\theta)$. Show that the standard matrix for reflection
+across $\ell$ is
+\[
+  R=\begin{pmatrix}
+    \cos2\theta&\sin2\theta\\
+    \sin2\theta&-\cos2\theta
+  \end{pmatrix}.
+\]
+Use $R_\ell=2P_\ell-I$ for one proof. Also check that
+\[
+  A_{2\theta}\begin{pmatrix}1&0\\0&-1\end{pmatrix}
+   =R=A_\theta\begin{pmatrix}1&0\\0&-1\end{pmatrix}A_{-\theta}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.13}
+Let $\ell$ be a line through the origin in $\mathbb{R}^2$. Show that
+$P_\ell^2=P_\ell\circ P_\ell=P_\ell$ and
+$R_\ell^2=R_\ell\circ R_\ell=I$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.2.14}
+Let $\ell_1$ and $\ell_2$ be lines through the origin in $\mathbb{R}^2$
+making angles $\alpha$ and $\beta$ with the $x_1$-axis. Find
+$R_{\ell_2}\circ R_{\ell_1}$.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:2.2.2}: The columns of $A$ are
+        $T(1,0,0)=(1,3)$, $T(0,1,0)=(2,-1)$, and
+        $T(0,0,1)=(1,-1)$. So
+        $A=\begin{pmatrix}1&2&1\\3&-1&-1\end{pmatrix}$.
+  \item \ref{exr:2.2.3}: (a) The columns are $(2,-3)^T$ and
+        $T(2,1)-2T(1,0)=(-1,1)-(4,-6)=(-5,7)^T$. So
+        $A=\begin{pmatrix}2&-5\\-3&7\end{pmatrix}$.
+        (b) First find $T(1,0)=\frac12(T(2,1)-T(0,1))=\frac12(4,6)=(2,3)$.
+        So $A=\begin{pmatrix}2&1\\3&-3\end{pmatrix}$.
+        (c) Solve $T(1,0)=\frac12(T(1,1)+T(1,-1))=(1,2)$ and
+        $T(0,1)=\frac12(T(1,1)-T(1,-1))=(2,1)$.
+  \item \ref{exr:2.2.4}: (a) Not linear: $T(0,2)=(4,4)$ but
+        $2T(0,1)=(4,2)$. (b) Linear: each coordinate is a linear
+        expression. (c) Linear. (d) Not linear because of the absolute
+        value: $T(0,-1)\ne -T(0,1)$. (e) Linear. (f) Not linear: take $\mathbf{x}=(1,0)$ and
+        $\mathbf{y}=(0,1)$. Then $T(\mathbf{x}+\mathbf{y})=\sqrt2$,
+        while $T(\mathbf{x})+T(\mathbf{y})=2$.
+  \item \ref{exr:2.2.5}: (a) $\begin{pmatrix}1&1\\1&-1\end{pmatrix}$.
+        (b) $\frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}$.
+        (d) $\frac15\begin{pmatrix}1&2\\2&4\end{pmatrix}$, since the
+        line is spanned by $(1,2)$.
+  \item \ref{exr:2.2.6}: $T=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ and
+        $S=\begin{pmatrix}0&-1\\-1&0\end{pmatrix}$. Then
+        $T\circ S=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ and
+        $S\circ T=\begin{pmatrix}-1&0\\0&1\end{pmatrix}$.
+  \item \ref{exr:2.2.7}: By the matrix product,
+        $A_\theta A_\varphi=A_{\theta+\varphi}$. Comparing entries gives
+        $\cos(\theta+\varphi)=\cos\theta\cos\varphi-\sin\theta\sin\varphi$
+        and $\sin(\theta+\varphi)=\sin\theta\cos\varphi+\cos\theta\sin\varphi$.
+  \item \ref{exr:2.2.10}: Use $T(\mathbf{0})=T(\mathbf{0}+\mathbf{0})
+        =T(\mathbf{0})+T(\mathbf{0})$, and subtract $T(\mathbf{0})$ from
+        both sides. The second identity follows from the two linearity
+        properties.
+  \item \ref{exr:2.2.13}: Since $P_\ell^2\mathbf{x}=P_\ell\mathbf{x}$ for
+        every $\mathbf{x}$, $P_\ell^2=P_\ell$. For reflection,
+        $R_\ell^2=(2P_\ell-I)^2=4P_\ell^2-4P_\ell+I=I$.
+\end{itemize}
+
+\section{Inverse Matrices}
+\label{sec:2.3}
+
+Suppose we want to solve $A\mathbf{x}=\mathbf{b}$ for many vectors
+$\mathbf{b}\in\mathbb{R}^m$. It would help to have an $n\times m$ matrix
+$B$ with $AB=I_m$. Then we can take $\mathbf{x}=B\mathbf{b}$, and
+\[
+  A\mathbf{x}=A(B\mathbf{b})=(AB)\mathbf{b}=I_m\mathbf{b}=\mathbf{b}.
+\]
+This idea leads to the next definition.
+
+\begin{definition}
+\label{def:2.4}
+Let $A$ be an $m\times n$ matrix. An $n\times m$ matrix $B$ is a
+\emph{right inverse} of $A$ when $AB=I_m$. An $n\times m$ matrix $C$ is
+a \emph{left inverse} of $A$ when $CA=I_n$.
+\end{definition}
+
+The two notions are symmetric. If $B$ is a right inverse of $A$, then $A$
+is a left inverse of $B$. For the map $\mu_A$, a right inverse $B$ gives
+$\mu_A\circ\mu_B=\operatorname{id}$.
+
+\begin{example}
+\label{ex:2.13}
+Let
+\[
+  A=\begin{pmatrix}2&-1&0\\1&-2&2\end{pmatrix},\qquad
+  B=\begin{pmatrix}0&-1\\-1&-2\\-1&-1\end{pmatrix}.
+\]
+Then
+\[
+  AB=
+  \begin{pmatrix}2&-1&0\\1&-2&2\end{pmatrix}
+  \begin{pmatrix}0&-1\\-1&-2\\-1&-1\end{pmatrix}
+  =\begin{pmatrix}1&0\\0&1\end{pmatrix}=I_2.
+\]
+So $B$ is a right inverse of $A$. On the other hand,
+\[
+  BA=
+  \begin{pmatrix}0&-1\\-1&-2\\-1&-1\end{pmatrix}
+  \begin{pmatrix}2&-1&0\\1&-2&2\end{pmatrix}
+  =\begin{pmatrix}-1&2&-2\\-4&5&-4\\-3&3&-2\end{pmatrix},
+\]
+which is not $I_3$.
+\end{example}
+
+If $A$ has a right inverse, then $A\mathbf{x}=\mathbf{b}$ is consistent
+for every $\mathbf{b}$. If $A$ has a left inverse $C$, then a solution
+$\mathbf{x}$ of $A\mathbf{x}=\mathbf{b}$ must satisfy
+\[
+  \mathbf{x}=I_n\mathbf{x}=C(A\mathbf{x})=C\mathbf{b}.
+\]
+So the solution is unique if it exists. For $C\mathbf{b}$ to solve
+$A\mathbf{x}=\mathbf{b}$ for every $\mathbf{b}$, we need $AC=I_m$. Thus
+a matrix $C$ that solves the system for every right side must be both a
+left inverse and a right inverse. From Chapter 1, $A\mathbf{x}=\mathbf{b}$
+is consistent for all $\mathbf{b}$ exactly when $\operatorname{rank}A=m$.
+The solution is unique exactly when $\operatorname{rank}A=n$. This gives
+the next proposition.
+
+\begin{proposition}
+\label{prop:2.4}
+If an $m\times n$ matrix $A$ has a right inverse, then
+$\operatorname{rank}A=m$. If $A$ has a left inverse, then
+$\operatorname{rank}A=n$. Thus a matrix with both a left inverse and a
+right inverse is square and has rank $n$.
+\end{proposition}
+
+\begin{proof}
+A right inverse makes every system $A\mathbf{x}=\mathbf{b}$ consistent.
+By Proposition \ref{prop:1.10} of Chapter 1, this forces
+$\operatorname{rank}A=m$. A left inverse makes every consistent system
+have at most one solution. By Proposition \ref{prop:1.12} of Chapter 1,
+this forces $\operatorname{rank}A=n$. If $A$ has a left inverse and a right inverse, then
+$m=\operatorname{rank}A=n$. So $A$ is $n\times n$ and has rank $n$.
+\end{proof}
+
+Now suppose $A$ is a square $n\times n$ matrix with right inverse $B$ and
+left inverse $C$. Then $AB=I_n=CA$. Using associativity,
+\[
+  C=CI_n=C(AB)=(CA)B=I_nB=B.
+\]
+So the left inverse equals the right inverse.
+
+\begin{definition}
+\label{def:2.5}
+An $n\times n$ matrix $A$ is \emph{invertible} when there is an
+$n\times n$ matrix $B$ with
+\[
+  AB=I_n\qquad\text{and}\qquad BA=I_n.
+\]
+The matrix $B$ is written $A^{-1}$.
+\end{definition}
+
+If $B=A^{-1}$, then also $A=B^{-1}$. The calculation above shows that the
+inverse is unique. If $B$ and $C$ are both inverse matrices of $A$, then
+$AB=I_n$ and $CA=I_n$, so $B=C$.
+
+\lean{LinearAlgebraBook.Chapter2.inverse_unique}
+\leancaption{Lean proof that the inverse matrix is unique}
+\begin{leancode}
+-- Lean proof that the inverse matrix is unique.
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem inverse_unique {n : Type*} [Fintype n] [DecidableEq n]
+    (A B C : Matrix n n ℝ) (hAB : A * B = 1) (hCA : C * A = 1) : B = C := by
+  calc B = 1 * B := (Matrix.one_mul B).symm
+    _ = (C * A) * B := by rw [hCA]
+    _ = C * (A * B) := Matrix.mul_assoc C A B
+    _ = C * 1 := by rw [hAB]
+    _ = C := Matrix.mul_one C
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\begin{example}
+\label{ex:2.14}
+Let
+\[
+  A=\begin{pmatrix}2&5\\1&3\end{pmatrix},\qquad
+  B=\begin{pmatrix}3&-5\\-1&2\end{pmatrix}.
+\]
+Then $AB=I_2$ and $BA=I_2$. So $B$ is the inverse of $A$.
+\end{example}
+
+If $A$ is invertible, then $A\mathbf{x}=\mathbf{c}$ has the unique
+solution $\mathbf{x}=A^{-1}\mathbf{c}$ for every $\mathbf{c}$. So $A$ is
+nonsingular by Proposition \ref{prop:1.13} of Chapter 1. We now prove the
+converse.
+
+\begin{theorem}
+\label{thm:2.1}
+An $n\times n$ matrix is nonsingular if and only if it is invertible.
+\end{theorem}
+
+\begin{proof}
+Suppose first that $A$ is invertible. Then $A\mathbf{x}=\mathbf{c}$ has
+the unique solution $\mathbf{x}=A^{-1}\mathbf{c}$ for every $\mathbf{c}$.
+By Proposition \ref{prop:1.13}, $A$ is nonsingular.
+
+Conversely, suppose that $A$ is nonsingular. Then every system
+$A\mathbf{x}=\mathbf{c}$ has a unique solution. Let
+$\mathbf{e}_j=(0,\dots,0,1,0,\dots,0)^T$ be the vector with $1$ in
+position $j$. Let $\mathbf{b}_j$ be the unique solution of
+$A\mathbf{b}_j=\mathbf{e}_j$. Let $B$ be the $n\times n$ matrix whose
+columns are $\mathbf{b}_1,\dots,\mathbf{b}_n$. Then
+\[
+  AB=[\,A\mathbf{b}_1\ \cdots\ A\mathbf{b}_n\,]
+   =[\,\mathbf{e}_1\ \cdots\ \mathbf{e}_n\,]=I_n.
+\]
+We must show that $BA=I_n$ as well. Form the large augmented matrix
+$[\,A\mid I_n\,]$. Gaussian elimination puts $A$ into reduced echelon
+form. Since $A$ is nonsingular, this form is $I_n$. The same row operations
+put $[\,A\mid I_n\,]$ into the form $[\,I_n\mid B\,]$, because the $j$th
+column of $B$ solves $A\mathbf{b}_j=\mathbf{e}_j$.
+
+Now start with $[\,B\mid I_n\,]$ and perform the inverse row operations
+in reverse order. This changes $I_n$ into $A$, and it changes $B$ into
+$I_n$. So the reduced form of $[\,B\mid I_n\,]$ is
+$[\,I_n\mid A\,]$. The row operations on the left part $B$ give
+$I_n=BA$. The right part gives $A$ from $I_n$ by the same operations.
+Therefore $BA=I_n$. So $A$ is invertible.
+\end{proof}
+
+\begin{example}
+\label{ex:2.15}
+Find the inverse of
+\[
+  A=\begin{pmatrix}1&-1&1\\2&-1&0\\1&-2&2\end{pmatrix}.
+\]
+Apply Gaussian elimination to $[\,A\mid I_3\,]$:
+\[
+  \left(\begin{array}{ccc|ccc}
+    1&-1&1&1&0&0\\
+    2&-1&0&0&1&0\\
+    1&-2&2&0&0&1
+  \end{array}\right)
+  \sim\cdots\sim
+  \left(\begin{array}{ccc|ccc}
+    1&0&0&2&0&-1\\
+    0&1&0&4&-1&-2\\
+    0&0&1&3&-1&-1
+  \end{array}\right).
+\]
+Thus
+\[
+  A^{-1}=\begin{pmatrix}2&0&-1\\4&-1&-2\\3&-1&-1\end{pmatrix}.
+\]
+The reader can check that $AA^{-1}=I_3$.
+\end{example}
+
+\begin{example}
+\label{ex:2.16}
+We find the inverse of a general $2\times2$ matrix
+\[
+  A=\begin{pmatrix}a&b\\c&d\end{pmatrix}.
+\]
+First suppose $a\ne0$. Reduce the augmented matrix:
+\[
+  \left(\begin{array}{cc|cc}
+    a&b&1&0\\
+    c&d&0&1
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cc|cc}
+    1&\frac ba&\frac1a&0\\
+    0&d-\frac{bc}{a}&-\frac ca&1
+  \end{array}\right).
+\]
+Assume $ad-bc\ne0$. Then the second pivot is nonzero, and reduction gives
+\[
+  \left(\begin{array}{cc|cc}
+    1&0&\frac{d}{ad-bc}&-\frac{b}{ad-bc}\\[2pt]
+    0&1&-\frac{c}{ad-bc}&\frac{a}{ad-bc}
+  \end{array}\right).
+\]
+So
+\[
+  A^{-1}=\frac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}.
+\]
+The same formula works when $a=0$. The matrix $A$ is nonsingular exactly
+when $ad-bc\ne0$, because otherwise the echelon form has a zero row.
+\end{example}
+
+\lean{LinearAlgebraBook.Chapter2.two_by_two_mul_adjugate}
+\leancaption{Lean proof of the $2\times2$ adjugate identity in Example~\ref{ex:2.16}}
+\begin{leancode}
+-- Lean proof of Example 2.16 (2 x 2 adjugate identity).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem two_by_two_mul_adjugate (a b c d : ℝ) :
+    (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) ℝ) * !![d, -b; -c, a] =
+      (a * d - b * c) • 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\lean{LinearAlgebraBook.Chapter2.two_by_two_inverse}
+\leancaption{Lean proof of the $2\times2$ inverse formula in Example~\ref{ex:2.16}}
+\begin{leancode}
+-- Lean proof of Example 2.16 (2 x 2 inverse formula).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem two_by_two_mul_adjugate (a b c d : ℝ) :
+    (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) ℝ) * !![d, -b; -c, a] =
+      (a * d - b * c) • 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
+theorem two_by_two_inverse (a b c d : ℝ) (h : a * d - b * c ≠ 0) :
+    (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) ℝ)⁻¹ =
+      (a * d - b * c)⁻¹ • !![d, -b; -c, a] := by
+  rw [Matrix.inv_eq_right_inv (B := (a * d - b * c)⁻¹ • !![d, -b; -c, a])]
+  rw [Matrix.mul_smul, two_by_two_mul_adjugate, smul_smul,
+    inv_mul_cancel₀ h, one_smul]
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\begin{example}
+\label{ex:2.17}
+From Example \ref{ex:2.16},
+\[
+  A_\theta^{-1}
+   =\begin{pmatrix}
+      \cos\theta&\sin\theta\\
+      -\sin\theta&\cos\theta
+    \end{pmatrix}
+   =A_{-\theta}.
+\]
+Indeed, $\cos(-\theta)=\cos\theta$ and
+$\sin(-\theta)=-\sin\theta$. To undo a rotation by $\theta$, we rotate by
+$-\theta$.
+\end{example}
+
+For square matrices, a one-sided inverse is already a true inverse.
+
+\begin{corollary}
+\label{cor:2.1}
+If $A$ and $B$ are $n\times n$ matrices with $BA=I_n$, then $B=A^{-1}$
+and $A=B^{-1}$.
+\end{corollary}
+
+\begin{proof}
+Suppose $A\mathbf{x}=\mathbf{0}$. Then
+\[
+  \mathbf{x}=(BA)\mathbf{x}=B(A\mathbf{x})=\mathbf{0}.
+\]
+So $A\mathbf{x}=\mathbf{0}$ has only the trivial solution. By
+Proposition \ref{prop:1.13} of Chapter 1, $A$ is nonsingular. By
+Theorem \ref{thm:2.1}, $A$ has an inverse $A^{-1}$. Multiply $BA=I_n$ on
+the right by $A^{-1}$:
+\[
+  B=(BA)A^{-1}=B(AA^{-1})=I_nA^{-1}=A^{-1}.
+\]
+Thus $B=A^{-1}$, and then $A=B^{-1}$.
+\end{proof}
+
+\begin{example}
+\label{ex:2.18}
+Let
+\[
+  A=\begin{pmatrix}1&-1&1\\2&-1&0\end{pmatrix}.
+\]
+We find a right inverse of $A$. Reduce $[\,A\mid I_2\,]$:
+\[
+  \left(\begin{array}{ccc|cc}
+    1&-1&1&1&0\\
+    2&-1&0&0&1
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{ccc|cc}
+    1&0&-1&-1&1\\
+    0&1&-2&-2&1
+  \end{array}\right).
+\]
+The first column of $I_2$ has solutions
+$\mathbf{x}=(-1,-2,0)^T+s(1,2,1)^T$. The second column has solutions
+$\mathbf{x}=(1,1,0)^T+t(1,2,1)^T$. Taking $s=t=0$ gives the right inverse
+\[
+  B=\begin{pmatrix}-1&1\\-2&1\\0&0\end{pmatrix}.
+\]
+Taking $s=1$ and $t=-1$ gives another right inverse
+\[
+  B'=\begin{pmatrix}0&0\\0&-1\\1&-1\end{pmatrix}.
+\]
+\end{example}
+
+\begin{proposition}
+\label{prop:2.5}
+Suppose $A$ and $B$ are invertible $n\times n$ matrices. Then $AB$ is
+invertible, and
+\[
+  (AB)^{-1}=B^{-1}A^{-1}.
+\]
+\end{proposition}
+
+\begin{proof}
+We check that the product $B^{-1}A^{-1}$ is an inverse of $AB$:
+\[
+  (AB)(B^{-1}A^{-1})=A(BB^{-1})A^{-1}=AA^{-1}=I_n,
+\]
+\[
+  (B^{-1}A^{-1})(AB)=B^{-1}(A^{-1}A)B=B^{-1}B=I_n.
+\]
+So $AB$ is invertible with inverse $B^{-1}A^{-1}$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter2.inv_mul_rev}
+\leancaption{Lean proof of Proposition~\ref{prop:2.5} (inverse of a product)}
+\begin{leancode}
+-- Lean proof of Proposition 3.4 (inverse of a product).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem inv_mul_rev {n : Type*} [Fintype n] [DecidableEq n]
+    (A B : Matrix n n ℝ) : (A * B)⁻¹ = B⁻¹ * A⁻¹ :=
+  Matrix.mul_inv_rev A B
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\section*{Exercises 2.3}
+\label{sec:2.3.ex}
+
+\begin{exercise}
+\label{exr:2.3.1}
+Use Gaussian elimination to find $A^{-1}$ when it exists.
+(a) $A=\begin{pmatrix}1&2\\1&3\end{pmatrix}$;
+(b) $A=\begin{pmatrix}1&3\\2&6\end{pmatrix}$;
+(c) $A=\begin{pmatrix}1&2\\-1&3\end{pmatrix}$;
+(d) $A=\begin{pmatrix}1&2&3\\1&1&2\\0&1&2\end{pmatrix}$;
+(e) $A=\begin{pmatrix}1&0&1\\0&2&1\\-1&3&1\end{pmatrix}$;
+(f) $A=\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}$;
+(g) $A=\begin{pmatrix}2&3&4\\2&1&1\\-1&1&2\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.2}
+For each pair $A$ and $\mathbf{b}$, find $A^{-1}$, solve
+$A\mathbf{x}=\mathbf{b}$, and express $\mathbf{b}$ as a linear
+combination of the columns of $A$.
+(a) $A=\begin{pmatrix}2&3\\3&5\end{pmatrix}$,
+$\mathbf{b}=(3,4)^T$.
+(b) $A=\begin{pmatrix}1&1&1\\0&2&3\\3&2&2\end{pmatrix}$,
+$\mathbf{b}=(1,1,2)^T$.
+(c) $A=\begin{pmatrix}1&1&1\\0&1&1\\1&2&1\end{pmatrix}$,
+$\mathbf{b}=(3,0,1)^T$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.3}
+Suppose $A$ is an $n\times n$ matrix and $B$ is an invertible $n\times n$
+matrix. Simplify $(BAB^{-1})^2$, $(BAB^{-1})^n$, and
+$(BAB^{-1})^{-1}$. What extra assumption is needed for the last one?
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.4}
+Suppose $A$ is invertible and $A\mathbf{x}=7\mathbf{x}$. Calculate
+$A^{-1}\mathbf{x}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.5}
+If $P$ is a permutation matrix, show that $P$ is invertible and find
+$P^{-1}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.6}
+(a) Give another right inverse of the matrix $A$ in Example \ref{ex:2.18}.
+(b) Find two right inverse matrices of $A=(1\;\;2\;\;3)$.
+(c) Find two right inverse matrices of
+$A=\begin{pmatrix}1&2&3\\0&1&1\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.7}
+(a) Give a matrix with a left inverse but no right inverse.
+(b) Give a matrix with a right inverse but no left inverse.
+(c) Find two left inverse matrices of
+$A=\begin{pmatrix}1&2\\0&-1\\1&1\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.8}
+Suppose $A$ is a square matrix with $A^3-3A+I=O$. Show that $A$ is
+invertible and give a formula for $A^{-1}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.9}
+Suppose $A$ is a square matrix with $A^3-2I=O$. Show that $A$ and $A-I$
+are invertible.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.10}
+Suppose $A$ is an $n\times n$ matrix such that $A-I$ is invertible.
+(a) Find a formula for $(A-I)^{-1}(A^{k+1}-I)$ for $k\ge1$.
+(b) Use it to find the number of paths of length at most $6$ from node
+$1$ to node $3$ in Example \ref{ex:2.5}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.11}
+Suppose $A$ and $B$ are $n\times n$ matrices. Prove that if $AB$ is
+nonsingular, then both $A$ and $B$ are nonsingular.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.12}
+Suppose $A$ is an invertible $m\times m$ matrix and $B$ is an invertible
+$n\times n$ matrix.
+(a) Show that $\begin{pmatrix}A&O\\O&B\end{pmatrix}$ is invertible and
+give its inverse.
+(b) If $C$ is any $m\times n$ matrix, is
+$\begin{pmatrix}A&C\\O&B\end{pmatrix}$ invertible?
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.13}
+Suppose $A$ is invertible and $A^{-1}$ is known. Describe how to find
+$B^{-1}$ from $A^{-1}$ when $B$ is obtained from $A$ in each of the
+following ways.
+\begin{enumerate}[label=(\alph*)]
+  \item Switch two columns.
+  \item Multiply column $j$ by a nonzero scalar.
+  \item Add a scalar multiple of one column to another column.
+  \item Replace column $j$ by a different vector, with $B$ still
+        invertible.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.14}
+Let $A$ be an $m\times n$ matrix.
+(a) Assume $\operatorname{rank}A=m$ and $B$ is a right inverse of $A$.
+Show that $B'$ is also a right inverse of $A$ if and only if
+$A(B-B')=O$.
+(b) Assume $\operatorname{rank}A=n$ and $C$ is a left inverse of $A$.
+Show that $C'$ is also a left inverse if and only if $(C-C')A=O$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.15}
+Suppose $A$ is an $m\times n$ matrix with a unique right inverse $B$.
+Prove that $m=n$ and $A$ is invertible.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.3.16}
+Suppose $A$ is an $n\times n$ matrix with $A^{10}=O$. Prove that $I_n-A$
+is invertible.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:2.3.1}: (a)
+        $A^{-1}=\begin{pmatrix}3&-2\\-1&1\end{pmatrix}$.
+        (b) The matrix is singular, so no inverse exists.
+        (c) $A^{-1}=\frac15\begin{pmatrix}3&-2\\1&1\end{pmatrix}$.
+        (f) The third row satisfies $(7,8,9)=2(4,5,6)-(1,2,3)$, so the
+        rows are dependent and the matrix is singular.
+        (g) $A^{-1}=\begin{pmatrix}-1&2&1\\5&-8&-6\\-3&5&4\end{pmatrix}$.
+  \item \ref{exr:2.3.4}: Since $A\mathbf{x}=7\mathbf{x}$, multiply by
+        $A^{-1}$ to get $\mathbf{x}=7A^{-1}\mathbf{x}$. So
+        $A^{-1}\mathbf{x}=\frac17\mathbf{x}$.
+  \item \ref{exr:2.3.5}: A permutation matrix $P$ has $P^T P=I$, so
+        $P^{-1}=P^T$.
+  \item \ref{exr:2.3.8}: Rewrite $A^3-3A=-I$. Then
+        $A(3I-A^2)=I$, so $A^{-1}=3I-A^2$.
+  \item \ref{exr:2.3.9}: Rewrite $A^3=2I$, so
+        $A(\frac12A^2)=I$ and $A^{-1}=\frac12A^2$. For $A-I$, use
+        $A^3-I=I$ and factor $A^3-I=(A-I)(A^2+A+I)$. Then
+        $(A-I)(A^2+A+I)=I$, so $(A-I)^{-1}=A^2+A+I$.
+  \item \ref{exr:2.3.11}: If $(AB)\mathbf{x}=\mathbf{0}$, then
+        $A(B\mathbf{x})=\mathbf{0}$. Since $AB$ is nonsingular,
+        $\mathbf{x}=\mathbf{0}$. For $B$: if $B\mathbf{x}=\mathbf{0}$,
+        then $AB\mathbf{x}=\mathbf{0}$, so $\mathbf{x}=\mathbf{0}$.
+        Thus $B$ is nonsingular. Then $A=(AB)B^{-1}$ is a product of two
+        nonsingular matrices, so $A$ is nonsingular.
+  \item \ref{exr:2.3.12}: (a) The inverse is
+        $\begin{pmatrix}A^{-1}&O\\O&B^{-1}\end{pmatrix}$.
+        (b) Yes. The matrix is invertible with inverse
+        $\begin{pmatrix}A^{-1}&-A^{-1}CB^{-1}\\O&B^{-1}\end{pmatrix}$.
+  \item \ref{exr:2.3.16}: Use
+        $(I-A)(I+A+\cdots+A^9)=I-A^{10}=I$.
+\end{itemize}
+
+\section{Elementary Matrices: Rows Get Equal Time}
+\label{sec:2.4}
+
+So far we have read matrix multiplication through columns. The $j$th
+column of $AB$ is $A$ times the $j$th column of $B$. There is a matching
+statement for rows. The $i$th row of $AB$ is the $i$th row of $A$ times
+$B$. Just as $A$ times a column gives a linear combination of the columns,
+a row times $A$ gives a linear combination of the rows.
+
+\begin{example}
+\label{ex:2.19}
+Let
+\[
+  A=\begin{pmatrix}1&2\\3&4\\5&6\end{pmatrix}.
+\]
+Consider the three matrices
+\[
+  E_1=\begin{pmatrix}0&1&0\\1&0&0\\0&0&1\end{pmatrix},\quad
+  E_2=\begin{pmatrix}1&0&0\\0&4&0\\0&0&1\end{pmatrix},\quad
+  E_3=\begin{pmatrix}1&0&0\\0&1&0\\-2&0&1\end{pmatrix}.
+\]
+Then
+\[
+  E_1A=\begin{pmatrix}3&4\\1&2\\5&6\end{pmatrix},\quad
+  E_2A=\begin{pmatrix}1&2\\12&16\\5&6\end{pmatrix},\quad
+  E_3A=\begin{pmatrix}1&2\\3&4\\3&2\end{pmatrix}.
+\]
+Thus $E_1A$ swaps rows $1$ and $2$; $E_2A$ multiplies row $2$ by $4$;
+and $E_3A$ adds $-2$ times row $1$ to row $3$.
+\end{example}
+
+\begin{definition}
+\label{def:2.6}
+An \emph{elementary matrix} is the matrix obtained from the identity
+matrix by one elementary row operation. There are three types:
+\begin{enumerate}[label=(\roman*)]
+  \item $E_{ij}$ swaps rows $i$ and $j$. It is the identity with rows $i$
+        and $j$ exchanged.
+  \item $E_i(c)$ multiplies row $i$ by $c\ne0$. It is the diagonal matrix
+        with $c$ in position $i$ and $1$ elsewhere.
+  \item $F_{ij}(c)$ adds $c$ times row $j$ to row $i$ with $i\ne j$. It
+        is the identity with an extra entry $c$ in position $(i,j)$.
+\end{enumerate}
+\end{definition}
+
+Multiplying a matrix on the left by an elementary matrix performs the
+corresponding row operation. For example, $F_{ij}(c)A$ has row $i$ equal
+to row $i$ of $A$ plus $c$ times row $j$ of $A$. All other rows stay the
+same. The elementary matrices are invertible. The inverse of a swap is
+the same swap. The inverse of scaling by $c$ is scaling by $1/c$. The
+inverse of adding $c$ times row $j$ to row $i$ is adding $-c$ times row
+$j$ to row $i$.
+
+\begin{example}
+\label{ex:2.20}
+Let
+\[
+  A=\begin{pmatrix}4&3&5\\1&2&5\end{pmatrix}.
+\]
+Interchange the two rows, then clear the first column:
+\[
+  \begin{pmatrix}4&3&5\\1&2&5\end{pmatrix}
+  \sim
+  \begin{pmatrix}1&2&5\\4&3&5\end{pmatrix}
+  \sim
+  \begin{pmatrix}1&2&5\\0&-5&-15\end{pmatrix}
+  \sim
+  \begin{pmatrix}1&2&5\\0&1&3\end{pmatrix}
+  \sim
+  \begin{pmatrix}1&0&-1\\0&1&3\end{pmatrix}.
+\]
+The corresponding elementary matrices are
+\[
+  E_1=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad
+  E_2=\begin{pmatrix}1&0\\-4&1\end{pmatrix},\quad
+  E_3=\begin{pmatrix}1&0\\0&-\frac15\end{pmatrix},\quad
+  E_4=\begin{pmatrix}1&-2\\0&1\end{pmatrix}.
+\]
+Multiply from right to left in the order in which we used them:
+\[
+  E=E_4E_3E_2E_1
+   =\begin{pmatrix}\frac25&-\frac35\\[2pt]
+     -\frac15&\frac45\end{pmatrix}.
+\]
+Then
+\[
+  EA=
+  \begin{pmatrix}\frac25&-\frac35\\[2pt]-\frac15&\frac45\end{pmatrix}
+  \begin{pmatrix}4&3&5\\1&2&5\end{pmatrix}
+  =\begin{pmatrix}1&0&-1\\0&1&3\end{pmatrix},
+\]
+which is the reduced echelon form. The order of the elementary matrices
+is right to left, matching the order of the operations.
+\end{example}
+
+In general, if a matrix $A$ has rank $r$, then its echelon form has $m-r$
+zero rows. Let $E$ be the product of the elementary matrices that put
+$A$ in echelon form, so $U=EA$. Apply the same operations to the
+augmented matrix $[\,A\mid\mathbf{b}\,]$. The result is
+\[
+  [\,U\mid\mathbf{c}\,]=[\,EA\mid E\mathbf{b}\,].
+\]
+The last $m-r$ rows of $U$ are zero. So the system $A\mathbf{x}=\mathbf{b}$
+is consistent exactly when the last $m-r$ entries of $E\mathbf{b}$ are
+zero. If $E_{r+1},\dots,E_m$ are the last $m-r$ rows of $E$, the
+constraint equations are
+\[
+  E_{r+1}\cdot\mathbf{b}=0,\quad\dots,\quad E_m\cdot\mathbf{b}=0.
+\]
+
+\begin{example}
+\label{ex:2.21}
+Use the matrix
+\[
+  A=\begin{pmatrix}
+    1&1&3&-1&0\\
+    -1&1&1&1&2\\
+    0&1&2&2&-1\\
+    2&-1&0&1&-6
+  \end{pmatrix}
+\]
+from Example \ref{ex:1.25} of Chapter 1. Find the constraint equations on
+$\mathbf{b}$ for $A\mathbf{x}=\mathbf{b}$ to be consistent. Reduce the
+augmented matrix:
+\[
+  [\,A\mid\mathbf{b}\,]
+  \sim
+  \left(\begin{array}{ccccc|c}
+    1&1&3&-1&0&b_1\\
+    0&2&4&0&2&b_1+b_2\\
+    0&0&0&2&-2&-\frac12b_1-\frac12b_2+b_3\\
+    0&0&0&0&0&b_1+9b_2-6b_3+4b_4
+  \end{array}\right).
+\]
+The last row gives the single constraint
+\[
+  b_1+9b_2-6b_3+4b_4=0.
+\]
+The matrix $E$ that gives this echelon form has last row
+$(1,9,-6,4)$. The first three rows of $E$ depend on the choices made in
+the reduction. The last row is determined by the constraint, up to a
+nonzero scalar.
+\end{example}
+
+\begin{example}
+\label{ex:2.22}
+Let
+\[
+  A=\begin{pmatrix}1&1\\1&-1\\2&1\end{pmatrix}.
+\]
+The columns are independent, so the rank is $2$ and the reduced echelon
+form of $A$ is $\begin{pmatrix}I_2\\O\end{pmatrix}$. A product of
+elementary matrices that reduces $A$ is
+\[
+  E=\begin{pmatrix}
+    \frac12&\frac12&0\\
+    \frac12&-\frac12&0\\
+    \frac32&-\frac12&1
+  \end{pmatrix}.
+\]
+The first two rows give a left inverse of $A$:
+\[
+  C=\begin{pmatrix}\frac12&\frac12&0\\[2pt]
+    \frac12&-\frac12&0\end{pmatrix}.
+\]
+The reader can check that $CA=I_2$.
+\end{example}
+
+\subsection{The LU decomposition}
+
+The inverse of an elementary matrix is again elementary. Suppose we
+reduce $A$ to echelon form $U$ using only operations of type (iii), with
+no row swaps and no scaling. Let $E=E_k\cdots E_2E_1$ be the product of
+the elementary matrices. Then $U=EA$, so $A=E^{-1}U$. Each $E_i$ is lower
+triangular with $1$'s on the diagonal. So $E^{-1}$ has the same property.
+Write $L=E^{-1}$. Then $A=LU$, where $L$ is lower triangular with $1$'s on
+the diagonal.
+
+\begin{definition}
+\label{def:2.7}
+An \emph{LU decomposition} of a matrix $A$ is a product $A=LU$, where
+$L$ is lower triangular with $1$'s on the diagonal and $U$ is in echelon
+form.
+\end{definition}
+
+\begin{example}
+\label{ex:2.23}
+Let
+\[
+  A=\begin{pmatrix}
+    1&2&-1&1\\
+    2&7&4&2\\
+    -1&4&13&-1
+  \end{pmatrix}.
+\]
+Reduce $A$ to echelon form:
+\[
+  A\sim
+  \begin{pmatrix}
+    1&2&-1&1\\
+    0&3&6&0\\
+    0&6&12&0
+  \end{pmatrix}
+  \sim
+  \begin{pmatrix}
+    1&2&-1&1\\
+    0&3&6&0\\
+    0&0&0&0
+  \end{pmatrix}=U.
+\]
+The operations use
+\[
+  E_1=\begin{pmatrix}1&0&0\\-2&1&0\\0&0&1\end{pmatrix},\quad
+  E_2=\begin{pmatrix}1&0&0\\0&1&0\\1&0&1\end{pmatrix},\quad
+  E_3=\begin{pmatrix}1&0&0\\0&1&0\\0&-2&1\end{pmatrix}.
+\]
+Taking the inverse of each matrix and multiplying in reverse order gives
+\[
+  L=E_1^{-1}E_2^{-1}E_3^{-1}
+   =\begin{pmatrix}
+     1&0&0\\
+     2&1&0\\
+     -1&2&1
+    \end{pmatrix}.
+\]
+Then
+\[
+  A=
+  \begin{pmatrix}
+    1&0&0\\
+    2&1&0\\
+    -1&2&1
+  \end{pmatrix}
+  \begin{pmatrix}
+    1&2&-1&1\\
+    0&3&6&0\\
+    0&0&0&0
+  \end{pmatrix}.
+\]
+Notice that for $i>j$, the $ij$-entry of $L$ is the negative of the
+multiple of row $j$ that we added to row $i$.
+\end{example}
+
+\begin{example}
+\label{ex:2.24}
+The matrix
+\[
+  A=\begin{pmatrix}0&1\\1&0\end{pmatrix}
+\]
+has no LU decomposition. Any echelon form needs a row swap, and a row
+swap cannot be done by a lower triangular matrix.
+\end{example}
+
+To solve $A\mathbf{x}=\mathbf{b}$ with $A=LU$, solve $L\mathbf{y}=\mathbf{b}$
+by forward substitution, then solve $U\mathbf{x}=\mathbf{y}$ by back
+substitution. Once $L$ and $U$ are known, each new right side
+$\mathbf{b}$ takes about $n^2$ multiplication steps instead of about $n^3/3$.
+
+\section*{Exercises 2.4}
+\label{sec:2.4.ex}
+
+\begin{exercise}
+\label{exr:2.4.1}
+For each matrix $A$ in Exercise \ref{exr:1.4.3}, find a product of
+elementary matrices $E=E_k\cdots E_2E_1$ so that $EA$ is in echelon form.
+Use $E$ to give constraint equations for $A\mathbf{x}=\mathbf{b}$ to be
+consistent.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.2}
+For each matrix $A$ in Exercise \ref{exr:1.4.3}, use the method of
+Example \ref{ex:2.21} to find a matrix $E$ with $EA=U$ in echelon form.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.3}
+Give the LU decomposition, when it exists, of each matrix $A$ in
+Exercise \ref{exr:1.4.3}.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.4}
+Let
+\[
+  A=\begin{pmatrix}
+    1&0&1&1&1\\
+    1&1&-1&1&0\\
+    0&1&-2&-1&1\\
+    2&1&0&0&5
+  \end{pmatrix}.
+\]
+(a) Give the LU decomposition of $A$.
+(b) Give the reduced echelon form of $A$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.5}
+Find a left inverse of each matrix using the method of
+Example \ref{ex:2.22}.
+(a) $A=\begin{pmatrix}1\\2\end{pmatrix}$;
+(b) $A=\begin{pmatrix}1&2\\1&3\\1&-1\end{pmatrix}$;
+(c) $A=\begin{pmatrix}1&0&1\\1&1&-1\\0&1&-1\\2&1&0\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.6}
+Show that the inverse of every elementary matrix is again an elementary
+matrix. Give a simple prescription for the inverse of each type.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.7}
+Prove or give a counterexample: every invertible matrix can be written as
+a product of elementary matrices.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.8}
+Use elementary matrices to prove Theorem \ref{thm:1.1} of Chapter 1.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.9}
+Suppose $E_1$ and $E_2$ are elementary matrices that add multiples of the
+same row to other rows. Show that $E_1E_2=E_2E_1$. Explain how this helps
+compute an LU decomposition faster.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.10}
+Assume $A$ and $B$ are $m\times n$ matrices with the same reduced echelon
+form. Show that there is an invertible matrix $E$ with $EA=B$. Is the
+converse true?
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.11}
+Show that if $A=LU$, then solving $A\mathbf{x}=\mathbf{b}$ takes about
+$n^2$ multiplication steps for each new vector $\mathbf{b}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.4.12}
+(a) Show that $\begin{pmatrix}0&1\\1&0\end{pmatrix}$ has no LU
+decomposition.
+(b) Show that for every $m\times n$ matrix $A$ there is an $m\times m$
+permutation matrix $P$ such that $PA$ has an LU decomposition.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:2.4.1}: For the matrix in Exercise \ref{exr:1.4.3}(a),
+        $E=E_3E_2E_1$ puts it in echelon form. Read the zero rows of $EA$
+        to get the constraint equations.
+  \item \ref{exr:2.4.4}: (a) Row operations give
+        \[
+          L=\begin{pmatrix}
+            1&0&0&0\\
+            1&1&0&0\\
+            0&1&1&0\\
+            2&1&-3&1
+          \end{pmatrix},
+          \qquad
+          U=\begin{pmatrix}
+            1&0&1&1&1\\
+            0&1&-2&0&-1\\
+            0&0&0&-1&2\\
+            0&0&0&0&3
+          \end{pmatrix}.
+        \]
+  \item \ref{exr:2.4.6}: Swap matrices are their own inverse matrices. The inverse
+        of scaling row $i$ by $c$ is scaling row $i$ by $1/c$. The inverse
+        of adding $c$ times row $j$ to row $i$ is adding $-c$ times row
+        $j$ to row $i$.
+  \item \ref{exr:2.4.7}: True. Gaussian elimination writes $E_k\cdots
+        E_1A=I$, so $A=E_1^{-1}\cdots E_k^{-1}$, a product of elementary
+        matrices.
+  \item \ref{exr:2.4.10}: True. Reducing $A$ and $B$ gives the same
+        reduced echelon form $R$. Let $E_A$ and $E_B$ be products of
+        elementary matrices with $E_AA=R$ and $E_BB=R$. Then
+        $E_B^{-1}E_AA=B$. The converse is also true: if $B=EA$ for an
+        invertible $E$, then row operations change $A$ into $B$, so the
+        reduced echelon forms agree.
+  \item \ref{exr:2.4.12}: (a) If $A=LU$, then the first row of $A$ is the
+        first row of $U$. Since the first row of $A$ is $(0,1)$, the
+        first pivot is in column $2$. Then $U$ has a zero in column $1$
+        below the pivot, but the second row of $A$ has a $1$ in column
+        $1$. This is impossible. (b) Choose $P$ so that the first column
+        of $PA$ is nonzero, and continue with row swaps as needed.
+\end{itemize}
+
+\section{The Transpose}
+\label{sec:2.5}
+
+The last operation in this chapter turns rows into columns.
+
+\begin{definition}
+\label{def:2.8}
+Let $A$ be an $m\times n$ matrix with entries $a_{ij}$. The
+\emph{transpose} $A^T$ is the $n\times m$ matrix whose $ij$-entry is
+$a_{ji}$. Thus the $i$th row of $A^T$ is the $i$th column of $A$. A
+square matrix $A$ is \emph{symmetric} when $A^T=A$. It is
+\emph{skew-symmetric} when $A^T=-A$.
+\end{definition}
+
+\begin{example}
+\label{ex:2.25}
+Let
+\[
+  A=\begin{pmatrix}1&2&1\\3&-1&0\end{pmatrix},\quad
+  B=\begin{pmatrix}1&3\\2&-1\\1&0\end{pmatrix},
+\]
+\[
+  C=\begin{pmatrix}1\\2\\-3\end{pmatrix},\quad
+  D=(1\;\;2\;\;-3).
+\]
+Then $A^T=B$, $B^T=A$, $C^T=D$, and $D^T=C$. In particular, the
+transpose of a column vector is a row vector. The matrix
+\[
+  S=\begin{pmatrix}1&2&3\\2&0&-1\\3&-1&7\end{pmatrix}
+\]
+is symmetric, since $S^T=S$.
+\end{example}
+
+\begin{proposition}
+\label{prop:2.6}
+Let $A$ and $A'$ be $m\times n$ matrices, let $B$ be an $n\times p$
+matrix, and let $c$ be a scalar. Then:
+\begin{enumerate}[label=(\arabic*)]
+  \item $(A^T)^T=A$;
+  \item $(cA)^T=cA^T$;
+  \item $(A+A')^T=A^T+A'^T$;
+  \item $(AB)^T=B^TA^T$;
+  \item if $A$ is invertible, then $A^T$ is invertible and
+        $(A^T)^{-1}=(A^{-1})^T$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Parts (1), (2), and (3) follow by comparing entries. For part (4), the
+matrix $AB$ is $m\times p$, so $(AB)^T$ is $p\times m$. The product
+$B^TA^T$ has shape $(p\times n)(n\times m)$, which is also $p\times m$.
+The $ij$-entry of $(AB)^T$ is the $ji$-entry of $AB$:
+\[
+  ((AB)^T)_{ij}=(AB)_{ji}=A_j\cdot\mathbf{b}_i,
+\]
+where $A_j$ is row $j$ of $A$ and $\mathbf{b}_i$ is column $i$ of $B$.
+The $ij$-entry of $B^TA^T$ is the dot product of row $i$ of $B^T$ with
+column $j$ of $A^T$. This is the dot product of column $i$ of $B$ with
+row $j$ of $A$:
+\[
+  (B^TA^T)_{ij}=\mathbf{b}_i\cdot A_j.
+\]
+The dot product is commutative, so the two entries are equal. This
+proves (4). For part (5), use
+\[
+  A^T(A^{-1})^T=(A^{-1}A)^T=I_n^T=I_n
+\]
+and
+\[
+  (A^{-1})^TA^T=(AA^{-1})^T=I_n^T=I_n.
+\]
+So $(A^T)^{-1}=(A^{-1})^T$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter2.transpose_mul}
+\leancaption{Lean proof of Proposition~\ref{prop:2.6}(4) (transpose of a product)}
+\begin{leancode}
+-- Lean proof of Proposition 5.1(4) (transpose of a product).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem transpose_mul {l m n : Type*} [Fintype m]
+    (A : Matrix l m ℝ) (B : Matrix m n ℝ) :
+    (A * B).transpose = B.transpose * A.transpose :=
+  Matrix.transpose_mul A B
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\lean{LinearAlgebraBook.Chapter2.transpose_inv}
+\leancaption{Lean proof of Proposition~\ref{prop:2.6}(5) (transpose of an inverse)}
+\begin{leancode}
+-- Lean proof of Proposition 5.1(5) (transpose of an inverse).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem transpose_inv {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) : (A⁻¹).transpose = A.transpose⁻¹ :=
+  Matrix.transpose_nonsing_inv A
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+The transpose is important because of its link with the dot product. For
+vectors $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$, we have
+\[
+  \mathbf{x}\cdot\mathbf{y}=\mathbf{x}^T\mathbf{y},
+\]
+where the right side is a $1\times1$ matrix, which we identify with a
+scalar.
+
+\begin{proposition}
+\label{prop:2.7}
+Let $A$ be an $m\times n$ matrix, let $\mathbf{x}\in\mathbb{R}^n$, and
+let $\mathbf{y}\in\mathbb{R}^m$. Then
+\[
+  (A\mathbf{x})\cdot\mathbf{y}
+   =\mathbf{x}\cdot(A^T\mathbf{y}).
+\]
+The dot product on the left is in $\mathbb{R}^m$; the dot product on the
+right is in $\mathbb{R}^n$.
+\end{proposition}
+
+\begin{proof}
+Using the formula for the transpose of a product and associativity,
+\[
+  (A\mathbf{x})\cdot\mathbf{y}
+   =(A\mathbf{x})^T\mathbf{y}
+   =(\mathbf{x}^TA^T)\mathbf{y}
+   =\mathbf{x}^T(A^T\mathbf{y})
+   =\mathbf{x}\cdot(A^T\mathbf{y}).
+\]
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter2.dot_mulVec_transpose}
+\leancaption{Lean proof of Proposition~\ref{prop:2.7} (moving a matrix across a dot product)}
+\begin{leancode}
+-- Lean proof of Proposition 5.2 (moving a matrix across a dot product).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem dot_mulVec_transpose {m n : Type*} [Fintype m] [Fintype n]
+    (A : Matrix m n ℝ) (x : n → ℝ) (y : m → ℝ) :
+    (A.mulVec x) ⬝ᵥ y = x ⬝ᵥ A.transpose.mulVec y := by
+  rw [dotProduct_comm]
+  exact (Matrix.dotProduct_transpose_mulVec A x y).symm
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\begin{example}
+\label{ex:2.26}
+Suppose that $m$ ingredients are used to make $n$ products. Let
+$\mathbf{x}=(x_1,\dots,x_n)$ record the number of units of each product.
+Let $\mathbf{y}=(y_1,\dots,y_m)$ record the amount of each ingredient
+needed, so $\mathbf{y}=A\mathbf{x}$ for an $m\times n$ matrix $A$. Let
+$\mathbf{p}=(p_1,\dots,p_m)$ be the price vector of the ingredients. The
+total cost is
+\[
+  \sum_{j=1}^mp_jy_j=\mathbf{y}\cdot\mathbf{p}
+   =A\mathbf{x}\cdot\mathbf{p}
+   =\mathbf{x}\cdot(A^T\mathbf{p})
+   =\sum_{i=1}^nq_ix_i,
+\]
+where $\mathbf{q}=A^T\mathbf{p}$. The number $q_i$ is the cost of the
+ingredients in one unit of product $i$. So the total cost of the
+ingredients equals the total value of the products.
+\end{example}
+
+\begin{example}
+\label{ex:2.27}
+For vectors $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$, the product
+$\mathbf{x}^T\mathbf{y}$ is a $1\times1$ matrix. If we switch the
+transpose and compute $\mathbf{x}\mathbf{y}^T$, the result is an
+$n\times n$ matrix. Let $\mathbf{a}\in\mathbb{R}^n$ and form
+$A=\mathbf{a}\mathbf{a}^T$. Then
+\[
+  A\mathbf{x}
+   =(\mathbf{a}\mathbf{a}^T)\mathbf{x}
+   =\mathbf{a}(\mathbf{a}^T\mathbf{x})
+   =(\mathbf{a}\cdot\mathbf{x})\mathbf{a}.
+\]
+So
+\[
+  \operatorname{proj}_{\mathbf{a}}\mathbf{x}
+   =\frac{\mathbf{x}\cdot\mathbf{a}}{\|\mathbf{a}\|^2}\mathbf{a}
+   =\left(\frac{1}{\|\mathbf{a}\|^2}\mathbf{a}\mathbf{a}^T\right)\mathbf{x}.
+\]
+This formula is useful in Chapter 4.
+\end{example}
+
+\lean{LinearAlgebraBook.Chapter2.vecMulVec_mulVec_eq}
+\leancaption{Lean proof of Example~\ref{ex:2.27} (outer product acts as a projection)}
+\begin{leancode}
+-- Lean example: the outer product acts as a projection.
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem vecMulVec_mulVec_eq {n : Type*} [Fintype n] (a x : n → ℝ) :
+    (Matrix.vecMulVec a a).mulVec x = (a ⬝ᵥ x) • a := by
+  rw [Matrix.vecMulVec_mulVec]
+  exact IsCentralScalar.op_smul_eq_smul (a ⬝ᵥ x) a
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\section*{Exercises 2.5}
+\label{sec:2.5.ex}
+
+\begin{exercise}
+\label{exr:2.5.1}
+Let $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$,
+$B=\begin{pmatrix}2&1\\4&3\end{pmatrix}$,
+$C=\begin{pmatrix}1&2&1\\0&1&2\end{pmatrix}$, and
+$D=\begin{pmatrix}0&1\\1&0\\2&3\end{pmatrix}$. Calculate each expression
+or explain why it is not defined.
+(a) $A^T$; (b) $(2A-B)^T$; (c) $C^T$; (d) $C^T+D$; (e) $A^TC^T$;
+(f) $AC^T$; (g) $C^TA^T$; (h) $BD^T$; (i) $D^TB$; (j) $CC^T$;
+(k) $C^TC$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.2}
+Let $\mathbf{a}=(1,2,1)^T$ and $\mathbf{b}=(0,3,-1)^T$. Calculate
+$\mathbf{a}\mathbf{a}^T$, $\mathbf{a}^T\mathbf{a}$,
+$\mathbf{b}^T\mathbf{b}$, $\mathbf{b}\mathbf{b}^T$,
+$\mathbf{a}\mathbf{b}^T$, $\mathbf{a}^T\mathbf{b}$,
+$\mathbf{b}^T\mathbf{a}$, and $\mathbf{b}\mathbf{a}^T$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.3}
+Find the standard matrix of the projection onto $\mathbf{a}$ for
+(a) $\mathbf{a}=(1,1)^T$; (b) $\mathbf{a}=(1,4)^T$;
+(c) $\mathbf{a}=(1,0,0)^T$; (d) $\mathbf{a}=(1,2,1)^T$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.4}
+Suppose $\mathbf{a},\mathbf{b},\mathbf{c},\mathbf{d}\in\mathbb{R}^n$.
+Check that
+\[
+  \begin{pmatrix}|&|\\\mathbf{a}&\mathbf{b}\\|&|\end{pmatrix}
+  \begin{pmatrix}\mathbf{c}^T\\\mathbf{d}^T\end{pmatrix}
+  =\mathbf{a}\mathbf{c}^T+\mathbf{b}\mathbf{d}^T.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.5}
+Suppose $A$ and $B$ are symmetric. Show that $AB$ is symmetric if and
+only if $AB=BA$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.6}
+Let $A$ be an arbitrary $m\times n$ matrix. Show that $A^TA$ is
+symmetric.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.7}
+Explain why $A^TA$ is a diagonal matrix when the column vectors of $A$ are
+orthogonal to one another.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.8}
+Suppose $A$ is invertible. Check that
+$(A^{-1})^TA^T=I$ and $A^T(A^{-1})^T=I$. Deduce that $A^T$ is invertible
+with inverse $(A^{-1})^T$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.9}
+If $P$ is a permutation matrix, show that $P^T=P^{-1}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.10}
+Let
+$A=\begin{pmatrix}0&-1&0\\0&0&-1\\1&0&0\end{pmatrix}$.
+Check that $(1,-1,1)^T$ satisfies $A\mathbf{y}=\mathbf{y}$ and
+$A^T\mathbf{y}=\mathbf{y}$. Show that if $\mathbf{x}\cdot\mathbf{y}=0$,
+then $A\mathbf{x}\cdot\mathbf{y}=0$ as well.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.11}
+Let $A$ be an $m\times n$ matrix and let $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$.
+Prove that if $A\mathbf{x}=\mathbf{0}$ and $\mathbf{y}=A^T\mathbf{b}$ for
+some $\mathbf{b}\in\mathbb{R}^m$, then
+$\mathbf{x}\cdot\mathbf{y}=0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.12}
+Suppose $A$ is a symmetric $n\times n$ matrix. If
+$A\mathbf{x}=2\mathbf{x}$ and $A\mathbf{y}=3\mathbf{y}$, show that
+$\mathbf{x}$ and $\mathbf{y}$ are orthogonal.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.13}
+Suppose $A$ is an $m\times n$ matrix with rank $1$. Prove that there are
+nonzero vectors $\mathbf{u}\in\mathbb{R}^m$ and
+$\mathbf{v}\in\mathbb{R}^n$ such that $A=\mathbf{u}\mathbf{v}^T$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.14}
+Suppose $A$ is an $m\times n$ matrix and $\mathbf{x}\in\mathbb{R}^n$
+satisfies $(A^TA)\mathbf{x}=\mathbf{0}$. Prove that $A\mathbf{x}=\mathbf{0}$.
+(Hint: What is $\|A\mathbf{x}\|$?)
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.15}
+Suppose $A$ is a symmetric matrix with $A^2=O$. Show that $A=O$. Give an
+example to show that the symmetry assumption is needed.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.16}
+Let $A_\theta$ be the rotation matrix of Example \ref{ex:2.11}. Using
+geometry, explain why $A_\theta^{-1}=A_\theta^T$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.17}
+We say an $n\times n$ matrix $A$ is \emph{orthogonal} when $A^TA=I_n$.
+(a) Prove that the column vectors $\mathbf{a}_1,\dots,\mathbf{a}_n$ of
+an orthogonal matrix $A$ are unit vectors that are orthogonal to one
+another. That is, $\mathbf{a}_i\cdot\mathbf{a}_j=1$ when $i=j$ and $0$
+when $i\ne j$.
+(b) Fill in the missing columns of
+$\begin{pmatrix}\frac{\sqrt3}{2}&?\\-\frac12&?\end{pmatrix}$ and
+$\begin{pmatrix}\frac13&?&?\\0&-1&?\\0&0&?\end{pmatrix}$ to make them
+orthogonal.
+(c) Show that every $2\times2$ orthogonal matrix has the form
+\[
+  \begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}
+  \quad\text{or}\quad
+  \begin{pmatrix}\cos\theta&\sin\theta\\\sin\theta&-\cos\theta\end{pmatrix}
+\]
+for some real number $\theta$.
+(d) Show that if $A$ is a $2\times2$ orthogonal matrix, then $\mu_A$ is
+a rotation or a rotation followed by a reflection.
+(e) Prove that the row vectors of an orthogonal matrix are unit vectors
+that are orthogonal to one another.
+\end{exercise}
+
+\lean{LinearAlgebraBook.Chapter2.orthogonal_columns}
+\leancaption{Lean proof of Exercise~\ref{exr:2.5.17}(a) (columns of an orthogonal matrix)}
+\begin{leancode}
+-- Lean proof of Exercise 2.5.19(a) (columns of an orthogonal matrix).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter2
+
+theorem orthogonal_columns {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) (h : A.transpose * A = 1) (i j : n) :
+    A.col i ⬝ᵥ A.col j = if i = j then 1 else 0 := by
+  have hij := congrFun (congrFun h i) j
+  simpa [Matrix.mul_apply, Matrix.col, dotProduct, Matrix.transpose_apply,
+    Matrix.one_apply] using hij
+
+end LinearAlgebraBook.Chapter2
+\end{leancode}
+
+\begin{exercise}
+\label{exr:2.5.18}
+(a) Show that if $A$ and $B$ are orthogonal $n\times n$ matrices, then
+$AB$ is orthogonal.
+(b) Show that if $A$ is orthogonal, then $A^{-1}$ is orthogonal.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.19}
+Show that the only matrix that is both symmetric and skew-symmetric is
+$O$. For any square matrix $A$, set
+$S=\frac12(A+A^T)$ and $K=\frac12(A-A^T)$. Show that $S$ is symmetric
+and $K$ is skew-symmetric. Deduce that every square matrix can be written
+as $A=S+K$ with $S$ symmetric and $K$ skew-symmetric. Show that this
+writing is unique.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.20}
+(a) Suppose $A$ is an $m\times n$ matrix and
+$A\mathbf{x}\cdot\mathbf{y}=0$ for every $\mathbf{x}\in\mathbb{R}^n$ and
+every $\mathbf{y}\in\mathbb{R}^m$. Prove that $A=O$.
+(b) Suppose $A$ is a symmetric $n\times n$ matrix. Prove that if
+$A\mathbf{x}\cdot\mathbf{x}=0$ for every $\mathbf{x}\in\mathbb{R}^n$,
+then $A=O$.
+(c) Give an example to show that the symmetry assumption in part (b) is
+needed.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:2.5.21}
+Suppose $A$ is an $n\times n$ matrix satisfying
+$A\mathbf{x}\cdot\mathbf{y}=\mathbf{x}\cdot A\mathbf{y}$ for all
+$\mathbf{x},\mathbf{y}\in\mathbb{R}^n$. Prove that $A$ is symmetric.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:2.5.1}: (a) $\begin{pmatrix}1&3\\2&4\end{pmatrix}$.
+        (c) $\begin{pmatrix}1&0\\2&1\\1&2\end{pmatrix}$.
+        (d) $C^T+D$ is $2\times3$? Check shapes: $C^T$ is $3\times2$ and
+        $D$ is $3\times2$, so $C^T+D$ is defined.
+        (j) $CC^T$ is $2\times2$.
+  \item \ref{exr:2.5.2}: $\mathbf{a}\mathbf{a}^T
+        =\begin{pmatrix}1&2&1\\2&4&2\\1&2&1\end{pmatrix}$ and
+        $\mathbf{a}^T\mathbf{a}=6$. Also $\mathbf{b}^T\mathbf{b}=10$,
+        $\mathbf{a}^T\mathbf{b}=5$, and $\mathbf{b}^T\mathbf{a}=5$.
+  \item \ref{exr:2.5.3}: (a) $\frac12\begin{pmatrix}1&1\\1&1\end{pmatrix}$.
+        (b) $\frac1{17}\begin{pmatrix}1&4\\4&16\end{pmatrix}$.
+        (d) $\frac16\begin{pmatrix}1&2&1\\2&4&2\\1&2&1\end{pmatrix}$.
+  \item \ref{exr:2.5.5}: $(AB)^T=B^TA^T=BA$ since $A,B$ are symmetric.
+        So $AB$ is symmetric exactly when $BA=AB$.
+  \item \ref{exr:2.5.6}: $(A^TA)^T=A^T(A^T)^T=A^TA$.
+  \item \ref{exr:2.5.7}: The $ij$-entry of $A^TA$ is the dot product of
+        columns $i$ and $j$ of $A$. This is $0$ when $i\ne j$.
+  \item \ref{exr:2.5.12}: Compute $A\mathbf{x}\cdot\mathbf{y}
+        =2\mathbf{x}\cdot\mathbf{y}$. Also
+        $A\mathbf{x}\cdot\mathbf{y}
+        =\mathbf{x}\cdot A\mathbf{y}
+        =3\mathbf{x}\cdot\mathbf{y}$. So
+        $\mathbf{x}\cdot\mathbf{y}=0$.
+  \item \ref{exr:2.5.14}: Since
+        $(A^TA)\mathbf{x}\cdot\mathbf{x}
+        =(A\mathbf{x})\cdot(A\mathbf{x})
+        =\|A\mathbf{x}\|^2=0$, we get $A\mathbf{x}=\mathbf{0}$.
+  \item \ref{exr:2.5.15}: For a symmetric $A$,
+        $A^2\mathbf{x}\cdot\mathbf{x}
+        =A\mathbf{x}\cdot A\mathbf{x}
+        =\|A\mathbf{x}\|^2=0$, so $A\mathbf{x}=\mathbf{0}$ for all
+        $\mathbf{x}$. For the example without symmetry, take
+        $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$.
+  \item \ref{exr:2.5.19}: Uniqueness: if $A=S+K=S'+K'$, then $S-S'$ is
+        both symmetric and skew-symmetric, so $S-S'=O$.
+  \item \ref{exr:2.5.21}: The condition says
+        $(A-A^T)\mathbf{x}\cdot\mathbf{y}=0$ for all
+        $\mathbf{x},\mathbf{y}$. Apply Exercise \ref{exr:2.5.20}(a) to
+        $A-A^T$.
+\end{itemize}
+
+\section*{Historical notes}
+\label{sec:2.6}
+
+Arthur Cayley (1821--1895) was the first to treat matrix algebra as a
+subject in its own right. Cayley worked as a lawyer for fourteen years and
+wrote many mathematics papers during that time. In 1858 he published a
+``Memoir on the Theory of Matrices.'' He defined addition, multiplication,
+and the inverse operation for matrices, and he studied them as families of linear maps.
+He later became a professor at Cambridge.
+
+The word \emph{matrix} was introduced by Cayley's friend James Joseph
+Sylvester (1814--1897). Earlier, people used words such as ``array'' or
+``tableau'' for the same object. The German mathematician Ferdinand
+Georg Frobenius (1849--1917) also studied matrices on his own. In 1878 he
+read Cayley's memoir and adopted the word ``matrix.'' Today matrix algebra
+is a basic tool in mathematics, physics, engineering, and computer
+science.

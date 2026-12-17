@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Linear Algebra: A Geometric Approach — back cover</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 8.5in; height: 11in; overflow: hidden; }
+  body {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    font-family: 'Inter', 'DejaVu Sans', sans-serif;
+    color: #101c3d;
+    background:
+      linear-gradient(rgba(16,28,61,0.045) 1px, transparent 1px) 0 0 / 0.25in 0.25in,
+      linear-gradient(90deg, rgba(16,28,61,0.045) 1px, transparent 1px) 0 0 / 0.25in 0.25in,
+      radial-gradient(70% 50% at 12% 94%, rgba(224,71,90,0.10) 0%, rgba(224,71,90,0) 60%),
+      radial-gradient(65% 50% at 94% 8%, rgba(37,87,214,0.12) 0%, rgba(37,87,214,0) 60%),
+      #f4f6fb;
+    position: relative;
+  }
+  .rail {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0.42in;
+    background: linear-gradient(180deg, #0d1838 0%, #16338a 50%, #2557d6 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rail .vtext {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: 7.8pt; letter-spacing: 0.26em; text-transform: uppercase;
+    color: rgba(255,255,255,0.86); font-weight: 600; white-space: nowrap;
+  }
+  .content {
+    position: absolute; left: 0.88in; right: 0.62in; top: 0.56in; bottom: 0.50in;
+    display: flex; flex-direction: column;
+  }
+  .kicker { font-size: 8.6pt; letter-spacing: 0.22em; text-transform: uppercase; color: #4a5b82; font-weight: 600; }
+  .kicker .slash { color: #e0475a; padding: 0 0.35em; }
+  h2 { font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 800; font-size: 31pt; line-height: 1.02; letter-spacing: -0.022em; color: #101c3d; margin: 0.16in 0 0 0; max-width: 6.4in; }
+  h2 .accent { color: #2557d6; }
+  .subtitle { margin-top: 0.10in; font-family: 'EB Garamond', 'DejaVu Serif', serif; font-style: italic; font-size: 17pt; color: #31446f; }
+  .rule { width: 1.05in; height: 4px; background: #e0475a; border-radius: 2px; margin: 0.17in 0 0.17in 0; }
+
+  .facts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.13in; margin-bottom: 0.18in; }
+  .fact {
+    border: 1.2px solid rgba(16,28,61,0.22); border-radius: 8px;
+    background: rgba(255,255,255,0.78); padding: 0.12in 0.08in 0.10in 0.08in;
+    text-align: center; min-height: 0.86in; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.05in;
+  }
+  .fact .katex { font-size: 10.6pt !important; }
+  .fact .cap { font-size: 7.4pt; letter-spacing: 0.08em; text-transform: uppercase; color: #6c7a99; }
+  .fact:nth-child(1) .katex { color: #2557d6; }
+  .fact:nth-child(2) .katex { color: #101c3d; }
+  .fact:nth-child(3) .katex { color: #e0475a; }
+
+  p.blurb { font-family: 'EB Garamond', 'DejaVu Serif', serif; font-size: 13.6pt; line-height: 1.40; color: #1f315e; margin: 0 0 0.12in 0; }
+  ul.features { list-style: none; padding: 0; margin: 0.02in 0 0.18in 0; }
+  ul.features li { position: relative; padding-left: 0.24in; font-size: 10.4pt; line-height: 1.42; color: #25365f; margin-bottom: 5px; }
+  ul.features li::before { content: ""; position: absolute; left: 0; top: 0.40em; width: 0.115in; height: 0.115in; background: #2557d6; transform: rotate(45deg); }
+
+  .chapters { border-top: 1.4px solid rgba(16,28,61,0.26); padding-top: 0.14in; }
+  .chapters h3 { font-size: 8.4pt; letter-spacing: 0.17em; text-transform: uppercase; color: #4a5b82; margin: 0 0 0.10in 0; font-weight: 600; }
+  .chapters ol { list-style: none; counter-reset: ch; columns: 2; column-gap: 0.42in; margin: 0; padding: 0; }
+  .chapters li { counter-increment: ch; break-inside: avoid; display: flex; gap: 0.10in; align-items: baseline; font-size: 9.6pt; line-height: 1.5; color: #25365f; margin-bottom: 4px; }
+  .chapters li::before {
+    content: counter(ch); flex: 0 0 auto; width: 0.24in; height: 0.24in; border-radius: 50%;
+    background: #eaf0ff; border: 1px solid rgba(37,87,214,0.40); color: #2557d6;
+    font-size: 7.8pt; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .chapters .sec { display: block; font-size: 8.2pt; color: #6c7a99; line-height: 1.35; }
+
+  .spacer { flex: 1; }
+
+  .foot { display: flex; align-items: flex-end; justify-content: space-between; border-top: 1.4px solid rgba(16,28,61,0.26); padding-top: 0.14in; margin-top: 0.14in; }
+  .author { font-size: 14.5pt; font-weight: 700; color: #101c3d; }
+  .affil { font-size: 8.4pt; line-height: 1.35; color: #4a5b82; margin-top: 4px; }
+  .meta { font-size: 8pt; letter-spacing: 0.09em; text-transform: uppercase; color: #6c7a99; margin-top: 6px; }
+  .meta .v { color: #e0475a; font-weight: 700; }
+  .right { text-align: right; }
+  .support { display: flex; align-items: center; justify-content: flex-end; gap: 0.12in; }
+  .support img { width: 0.52in; height: 0.52in; border-radius: 50%; }
+  .support .txt { font-size: 8.6pt; line-height: 1.3; color: #31446f; }
+  .support .txt b { display: block; font-weight: 600; color: #101c3d; }
+  .url { font-size: 7.5pt; color: #4a5b82; margin-top: 6px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="rail">
+  <div class="vtext">Linear Algebra &middot; A Geometric Approach &middot; Version v0.1</div>
+</div>
+
+<div class="content">
+  <div class="kicker">A Classic Rewritten <span class="slash">/</span> Undergraduate Edition</div>
+  <h2>Geometry first, then the <span class="accent">algebra</span> of linear maps.</h2>
+  <div class="subtitle">Linear Algebra: A Geometric Approach</div>
+  <div class="rule"></div>
+
+  <div class="facts">
+    <div class="fact">
+      <div class="math" id="m1"></div>
+      <div class="cap">Four subspaces</div>
+    </div>
+    <div class="fact">
+      <div class="math" id="m2"></div>
+      <div class="cap">Rank and nullity</div>
+    </div>
+    <div class="fact">
+      <div class="math" id="m3"></div>
+      <div class="cap">Diagonal form</div>
+    </div>
+  </div>
+
+  <p class="blurb">Ted Shifrin's <em>Linear Algebra: A Geometric Approach</em> joins the algebra of vectors and matrices to the geometry of lines, planes and projections. This rewrite keeps the plan of the second edition. It adds the explanation of Rotman's textbook: each definition follows a concrete example, each proof gives its reason, and each chapter closes with exercises and selected answers.</p>
+
+  <ul class="features">
+    <li>Seven chapters follow Shifrin's plan, from vectors and Gaussian elimination to eigenvalues and Jordan form.</li>
+    <li>Geometric meaning first: projections, orthogonal complements and the four fundamental subspaces.</li>
+    <li>Complete proofs in the style of Rotman, with worked examples and selected answers to the exercises.</li>
+    <li>A Lean 4 companion for every definition, theorem and example, with self-contained code blocks and line numbers.</li>
+    <li>Corrections to the original text are recorded in <code>CORRECTIONS.md</code>.</li>
+  </ul>
+
+  <div class="chapters">
+    <h3>Contents</h3>
+    <ol>
+      <li><span>Vectors and Matrices<span class="sec">Vectors, dot product, hyperplanes, Gaussian elimination, applications</span></span></li>
+      <li><span>Matrix Algebra<span class="sec">Matrix operations, linear transformations, inverse and elementary matrices, transpose</span></span></li>
+      <li><span>Vector Spaces<span class="sec">Subspaces of R<sup>n</sup>, four fundamental subspaces, basis, dimension, abstract spaces</span></span></li>
+      <li><span>Projections and Linear Transformations<span class="sec">Inconsistent systems, orthogonal bases, change of basis, abstract spaces</span></span></li>
+      <li><span>Determinants<span class="sec">Properties, cofactors, Cramer's rule, signed area and signed volume</span></span></li>
+      <li><span>Eigenvalues and Eigenvectors<span class="sec">Characteristic polynomial, diagonalizability, applications, spectral theorem</span></span></li>
+      <li><span>Further Topics<span class="sec">Jordan canonical form, computer graphics and geometry, matrix exponentials</span></span></li>
+    </ol>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="foot">
+    <div>
+      <div class="author">Abderrahim Adrabi</div>
+      <div class="affil">Faculty of Sciences and Faculty of Educational Sciences<br>Mohammed V University in Rabat, Morocco</div>
+      <div class="meta"><span class="v">Version v0.1</span>&ensp;&middot;&ensp;December 2026&ensp;&middot;&ensp;CC BY-SA 4.0&ensp;&middot;&ensp;Apache-2.0</div>
+    </div>
+    <div class="right">
+      <div class="support">
+        <div class="txt"><b>Supported by</b>Open Math OS</div>
+        <img src="openmathos-logo.png" alt="Open Math OS">
+      </div>
+      <div class="url">github.com/abderrahim-lectures/linear-algebra</div>
+    </div>
+  </div>
+</div>
+<script src="katex/katex.min.js"></script>
+<script>
+  katex.render('\\mathbb{R}^n = \\operatorname{C}(A) \\oplus \\operatorname{N}(A^{\\top})',
+               document.getElementById('m1'), { throwOnError: false });
+  katex.render('\\dim \\operatorname{N}(A) + \\operatorname{rank} A = n',
+               document.getElementById('m2'), { throwOnError: false });
+  katex.render('A = P D P^{-1}',
+               document.getElementById('m3'), { throwOnError: false });
+</script>
+</body>
+</html>

@@ -1,0 +1,2775 @@
+\chapter{Vector Spaces}
+\label{chap:3}
+
+Chapter~1 studied solutions of linear systems and found that every solution
+of a homogeneous system is a linear combination of a few vectors. These
+solution sets look like lines, planes, and their higher-dimensional
+counterparts. This chapter turns that geometric intuition into algebra.
+We define subspaces of $\mathbb{R}^n$ and give them a dimension. We study
+the four fundamental subspaces of a matrix and their orthogonal
+relations. We also show that the same ideas work in spaces that are not
+$\mathbb{R}^n$, such as spaces of matrices, polynomials, and functions.
+This chapter follows \cite[Chapter 3]{linear-algebra}.
+
+\section{Subspaces of $\mathbb{R}^n$}
+\label{sec:3.1}
+
+A line through the origin and the set of solutions of $x_1+x_2=0$ in
+$\mathbb{R}^2$ are the same set. Both are closed under addition and scalar
+multiplication. This observation suggests the main definition.
+
+\begin{example}[Two familiar sets in $\mathbb{R}^2$]
+\label{ex:3.1}
+Let $L=\{(x_1,x_2)\in\mathbb{R}^2:x_1+x_2=0\}$. If $v=(a,-a)$ and
+$w=(b,-b)$ lie in $L$, then $v+w=(a+b,-(a+b))$ lies in $L$. For every
+scalar $c$, the vector $cv=(ca,-ca)$ also lies in $L$. Finally,
+$0=(0,0)$ lies in $L$. Thus $L$ is closed under addition and scalar
+multiplication. The set $S=\{(x_1,x_2):x_1x_2=0\}$ fails the same test.
+The vectors $(1,0)$ and $(0,1)$ lie in $S$, but their sum $(1,1)$ does not.
+\end{example}
+
+\begin{definition}[Subspace]
+\label{def:3.1}
+A set $V\subset\mathbb{R}^n$ is a \emph{subspace} of $\mathbb{R}^n$ if it
+satisfies three properties:
+\begin{enumerate}[label=(\roman*)]
+  \item $0\in V$;
+  \item if $v\in V$ and $c\in\mathbb{R}$, then $cv\in V$ (closure under
+        scalar multiplication);
+  \item if $v,w\in V$, then $v+w\in V$ (closure under addition).
+\end{enumerate}
+\end{definition}
+
+\lean{LinearAlgebraBook.Chapter3.isSubspace_iff_exists_submodule}
+\leancaption{Lean definition: a subspace of $\mathbb{R}^n$ is a submodule}
+\begin{leancode}
+-- Lean definition: a subspace of R^n is a submodule.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+def IsSubspace {n : ℕ} (S : Set (Vec n)) : Prop :=
+  (0 : Vec n) ∈ S ∧
+    (∀ (c : ℝ) (v : Vec n), v ∈ S → c • v ∈ S) ∧
+    (∀ v ∈ S, ∀ w ∈ S, v + w ∈ S)
+
+theorem isSubspace_iff_exists_submodule {n : ℕ} (S : Set (Vec n)) :
+    IsSubspace S ↔ ∃ W : Submodule ℝ (Vec n), (W : Set (Vec n)) = S := by
+  constructor
+  · rintro ⟨h0, hsmul, hadd⟩
+    refine ⟨{ carrier := S
+              add_mem' := fun hv hw => hadd _ hv _ hw
+              zero_mem' := h0
+              smul_mem' := fun c _ hv => hsmul c _ hv }, rfl⟩
+  · rintro ⟨W, rfl⟩
+    exact ⟨W.zero_mem, fun c v hv => W.smul_mem c hv,
+      fun v hv w hw => W.add_mem hv hw⟩
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{example}[Familiar subspaces]
+\label{ex:3.2}
+We check the three criteria in several cases.
+\begin{enumerate}[label=(\alph*)]
+  \item The trivial subspace $\{0\}\subset\mathbb{R}^n$ is a subspace,
+        since $c0=0$ and $0+0=0$.
+  \item The whole space $\mathbb{R}^n$ is a subspace of itself.
+  \item Any line $\ell$ through the origin in $\mathbb{R}^n$ is a
+        subspace. If $u$ is a direction vector, then
+        $\ell=\{tu:t\in\mathbb{R}\}$. Setting $t=0$ gives $0\in\ell$.
+        If $v=tu\in\ell$ and $c\in\mathbb{R}$, then
+        $cv=c(tu)=(ct)u\in\ell$. If $v=su$ and $w=tu$, then
+        $v+w=(s+t)u\in\ell$.
+  \item Any plane through the origin is a subspace. This is a special case
+        of Proposition~\ref{prop:3.7} below.
+  \item Let $a\in\mathbb{R}^n$ be nonzero, and let
+        $V=\{x\in\mathbb{R}^n:a\cdot x=0\}$. This is the hyperplane through
+        the origin with normal vector $a$. Since $a\cdot0=0$, we have
+        $0\in V$. If $v\in V$ and $c\in\mathbb{R}$, then
+        $a\cdot(cv)=c(a\cdot v)=0$, so $cv\in V$. If $v,w\in V$, then
+        $a\cdot(v+w)=a\cdot v+a\cdot w=0$, so $v+w\in V$.
+\end{enumerate}
+\end{example}
+
+\begin{example}[Some non-subspaces of $\mathbb{R}^2$]
+\label{ex:3.3}
+Each set below fails at least one criterion.
+\begin{enumerate}[label=(\alph*)]
+  \item The line $S=\{(x_1,x_2):x_2=2x_1+1\}$ does not contain $0$, so
+        it is not a subspace.
+  \item The set $S=\{(x_1,x_2):x_1x_2=0\}$ contains $v=(1,0)$ and
+        $w=(0,1)$, but $v+w=(1,1)\notin S$. It is not a subspace.
+  \item The half-plane $S=\{(x_1,x_2):x_2\geq0\}$ contains $v=(0,1)$.
+        The scalar multiple $(-2)v=(0,-2)$ does not lie in $S$.
+\end{enumerate}
+\end{example}
+
+\begin{proposition}[The nullspace is a subspace]
+\label{prop:3.5}
+Let $A$ be an $m\times n$ matrix, and let
+$V=\{x\in\mathbb{R}^n:Ax=0\}$. Then $V$ is a subspace of $\mathbb{R}^n$.
+\end{proposition}
+
+\begin{proof}
+We check the three criteria. First, $A0=0$, so $0\in V$. Second, if $v\in V$
+and $c\in\mathbb{R}$, then $A(cv)=c(Av)=c0=0$, so $cv\in V$. Third, if
+$v,w\in V$, then $A(v+w)=Av+Aw=0+0=0$, so $v+w\in V$. Thus $V$ is a
+subspace of $\mathbb{R}^n$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.isSubspace_nullspace}
+\leancaption{Lean proof: the nullspace of a matrix is a subspace}
+\begin{leancode}
+-- Lean proof: the nullspace of a matrix is a subspace.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+def IsSubspace {n : ℕ} (S : Set (Vec n)) : Prop :=
+  (0 : Vec n) ∈ S ∧
+    (∀ (c : ℝ) (v : Vec n), v ∈ S → c • v ∈ S) ∧
+    (∀ v ∈ S, ∀ w ∈ S, v + w ∈ S)
+
+def nullspaceSet {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : Set (Vec n) :=
+  {x | Matrix.toEuclideanLin A x = 0}
+
+theorem isSubspace_nullspace {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
+    IsSubspace (nullspaceSet A) := by
+  refine ⟨?_, ?_, ?_⟩
+  · exact LinearMap.map_zero (Matrix.toEuclideanLin A)
+  · intro c v hv
+    change Matrix.toEuclideanLin A (c • v) = 0
+    rw [map_smul, hv, smul_zero]
+  · intro v hv w hw
+    change Matrix.toEuclideanLin A (v + w) = 0
+    rw [map_add, hv, hw, add_zero]
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+We now define the span of a set of vectors.
+
+\begin{definition}[Span]
+\label{def:3.6}
+Let $v_1,\dots,v_k\in\mathbb{R}^n$. The set of all linear combinations of
+$v_1,\dots,v_k$ is their \emph{span}:
+\[
+  \operatorname{span}(v_1,\dots,v_k)
+  =\{c_1v_1+\cdots+c_kv_k:c_1,\dots,c_k\in\mathbb{R}\}.
+\]
+\end{definition}
+
+\begin{proposition}[A span is a subspace]
+\label{prop:3.7}
+Let $v_1,\dots,v_k\in\mathbb{R}^n$. Then
+$V=\operatorname{span}(v_1,\dots,v_k)$ is a subspace of $\mathbb{R}^n$.
+\end{proposition}
+
+\begin{proof}
+First, take $c_1=\cdots=c_k=0$. Then
+$0v_1+\cdots+0v_k=0$, so $0\in V$. Next, suppose $v\in V$ and
+$c\in\mathbb{R}$. Write $v=c_1v_1+\cdots+c_kv_k$. Then
+\[
+  cv=(cc_1)v_1+\cdots+(cc_k)v_k,
+\]
+so $cv\in V$. Finally, suppose $v,w\in V$. Write
+$v=c_1v_1+\cdots+c_kv_k$ and $w=d_1v_1+\cdots+d_kv_k$. Then
+\[
+  v+w=(c_1+d_1)v_1+\cdots+(c_k+d_k)v_k,
+\]
+which lies in $V$. Thus $V$ is a subspace.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.isSubspace_span}
+\leancaption{Lean proof: the span of a set of vectors is a subspace}
+\begin{leancode}
+-- Lean proof: the span of a set of vectors is a subspace.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+def IsSubspace {n : ℕ} (S : Set (Vec n)) : Prop :=
+  (0 : Vec n) ∈ S ∧
+    (∀ (c : ℝ) (v : Vec n), v ∈ S → c • v ∈ S) ∧
+    (∀ v ∈ S, ∀ w ∈ S, v + w ∈ S)
+
+theorem isSubspace_iff_exists_submodule {n : ℕ} (S : Set (Vec n)) :
+    IsSubspace S ↔ ∃ W : Submodule ℝ (Vec n), (W : Set (Vec n)) = S := by
+  constructor
+  · rintro ⟨h0, hsmul, hadd⟩
+    refine ⟨{ carrier := S
+              add_mem' := fun hv hw => hadd _ hv _ hw
+              zero_mem' := h0
+              smul_mem' := fun c _ hv => hsmul c _ hv }, rfl⟩
+  · rintro ⟨W, rfl⟩
+    exact ⟨W.zero_mem, fun c v hv => W.smul_mem c hv,
+      fun v hv w hw => W.add_mem hv hw⟩
+
+theorem isSubspace_span {n : ℕ} (S : Set (Vec n)) :
+    IsSubspace ((Submodule.span ℝ S : Submodule ℝ (Vec n)) : Set (Vec n)) :=
+  (isSubspace_iff_exists_submodule _).2 ⟨Submodule.span ℝ S, rfl⟩
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{remark}
+If $V$ is a subspace and $v_1,\dots,v_k\in V$, then
+$\operatorname{span}(v_1,\dots,v_k)\subset V$. We say that
+$v_1,\dots,v_k$ \emph{span} $V$ if
+$\operatorname{span}(v_1,\dots,v_k)=V$.
+\end{remark}
+
+\begin{example}[Two planes in $\mathbb{R}^3$]
+\label{ex:3.9}
+The plane
+\[
+  P_1=\left\{s\begin{bmatrix}1\\-1\\2\end{bmatrix}
+    +t\begin{bmatrix}2\\0\\1\end{bmatrix}:s,t\in\mathbb{R}\right\}
+\]
+is the span of $v_1=(1,-1,2)$ and $v_2=(2,0,1)$. Hence $P_1$ is a
+subspace of $\mathbb{R}^3$. On the other hand, the plane
+\[
+  P_2=\left\{\begin{bmatrix}1\\0\\0\end{bmatrix}
+    +s\begin{bmatrix}1\\-1\\2\end{bmatrix}
+    +t\begin{bmatrix}2\\0\\1\end{bmatrix}:s,t\in\mathbb{R}\right\}
+\]
+is not a subspace. Indeed, $0\notin P_2$. If $0\in P_2$, then we could
+solve
+\[
+  \begin{bmatrix}0\\0\\0\end{bmatrix}
+  =\begin{bmatrix}1\\0\\0\end{bmatrix}
+   +s\begin{bmatrix}1\\-1\\2\end{bmatrix}
+   +t\begin{bmatrix}2\\0\\1\end{bmatrix}.
+\]
+This gives $s+2t=-1$, $-s=0$, and $2s+t=0$, which has no solution.
+\end{example}
+
+\begin{example}[Intersection of two planes]
+\label{ex:3.10}
+Let
+\[
+  P_1=\operatorname{span}\left(
+  \begin{bmatrix}1\\0\\0\end{bmatrix},
+  \begin{bmatrix}0\\1\\1\end{bmatrix}\right),
+  \qquad
+  P_2=\operatorname{span}\left(
+  \begin{bmatrix}-1\\1\\0\end{bmatrix},
+  \begin{bmatrix}2\\1\\2\end{bmatrix}\right).
+\]
+A vector $x$ lies in $P_1\cap P_2$ exactly when
+\[
+  x=a\begin{bmatrix}1\\0\\0\end{bmatrix}+b\begin{bmatrix}0\\1\\1\end{bmatrix}
+   =c\begin{bmatrix}-1\\1\\0\end{bmatrix}+d\begin{bmatrix}2\\1\\2\end{bmatrix}
+\]
+for some scalars $a,b,c,d$. Moving all terms to the left gives
+\[
+  \begin{bmatrix}
+    1&0&-1&2\\
+    0&1&1&1\\
+    0&1&0&2
+  \end{bmatrix}
+  \begin{bmatrix}-a\\-b\\c\\d\end{bmatrix}=0.
+\]
+The reduced echelon form of this matrix is
+\[
+  \begin{bmatrix}
+    1&0&0&1\\
+    0&1&0&2\\
+    0&0&1&-1
+  \end{bmatrix}.
+\]
+Thus every solution is a multiple of $(1,2,-1,1)$, and
+\[
+  P_1\cap P_2
+  =\operatorname{span}\left(\begin{bmatrix}1\\2\\2\end{bmatrix}\right).
+\]
+Two distinct planes through the origin in $\mathbb{R}^3$ meet in a line,
+as expected.
+\end{example}
+
+\begin{example}[The sum of two subspaces]
+\label{ex:3.11}
+Let $U,V\subset\mathbb{R}^n$ be subspaces. Define
+\[
+  U+V=\{x\in\mathbb{R}^n:x=u+v\text{ for some }u\in U,\ v\in V\}.
+\]
+Then $U+V$ is a subspace. Indeed, $0=0+0\in U+V$. If $x=u+v\in U+V$
+and $c\in\mathbb{R}$, then $cx=(cu)+(cv)\in U+V$. If $x=u+v$ and
+$y=u'+v'$ lie in $U+V$, then $x+y=(u+u')+(v+v')\in U+V$. Moreover,
+$U+V$ is the smallest subspace containing both $U$ and $V$.
+\end{example}
+
+\begin{definition}[Orthogonal complement]
+\label{def:3.12}
+Let $V\subset\mathbb{R}^n$ be a subspace. The \emph{orthogonal
+complement} of $V$ is
+\[
+  V^\perp=\{x\in\mathbb{R}^n:x\cdot v=0\text{ for every }v\in V\}.
+\]
+\end{definition}
+
+\begin{proposition}
+\label{prop:3.13}
+For every subspace $V\subset\mathbb{R}^n$, the set $V^\perp$ is a
+subspace of $\mathbb{R}^n$.
+\end{proposition}
+
+\begin{proof}
+First, $0\cdot v=0$ for every $v\in V$, so $0\in V^\perp$. Second, if
+$x\in V^\perp$ and $c\in\mathbb{R}$, then
+$(cx)\cdot v=c(x\cdot v)=0$ for every $v\in V$. Hence $cx\in V^\perp$.
+Third, if $x,y\in V^\perp$, then
+$(x+y)\cdot v=x\cdot v+y\cdot v=0$ for every $v\in V$, so
+$x+y\in V^\perp$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.isSubspace_orthCompl}
+\leancaption{Lean proof: the orthogonal complement of a set is a subspace}
+\begin{leancode}
+-- Lean proof: the orthogonal complement of a set is a subspace.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+def IsSubspace {n : ℕ} (S : Set (Vec n)) : Prop :=
+  (0 : Vec n) ∈ S ∧
+    (∀ (c : ℝ) (v : Vec n), v ∈ S → c • v ∈ S) ∧
+    (∀ v ∈ S, ∀ w ∈ S, v + w ∈ S)
+
+def orthCompl {n : ℕ} (S : Set (Vec n)) : Set (Vec n) :=
+  {x | ∀ v ∈ S, ⟪v, x⟫_ℝ = 0}
+
+theorem isSubspace_orthCompl {n : ℕ} (S : Set (Vec n)) :
+    IsSubspace (orthCompl S) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro v hv
+    exact inner_zero_right v
+  · intro c x hx v hv
+    rw [inner_smul_right, hx v hv, mul_zero]
+  · intro x hx y hy v hv
+    rw [inner_add_right, hx v hv, hy v hv, add_zero]
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{example}
+\label{ex:3.14}
+Let $V=\operatorname{span}(1,2,1)\subset\mathbb{R}^3$. Then
+\[
+  V^\perp=\{x\in\mathbb{R}^3:x_1+2x_2+x_3=0\}.
+\]
+This is a plane. We can also compute its orthogonal complement. The
+vectors $(-2,1,0)$ and $(-1,0,1)$ span the plane, so
+\[
+  W^\perp=\{x:(-2,1,0)\cdot x=0\text{ and }(-1,0,1)\cdot x=0\}.
+\]
+Row reduction of the coefficient matrix
+\[
+  \begin{bmatrix}-2&1&0\\-1&0&1\end{bmatrix}
+  \longrightarrow
+  \begin{bmatrix}1&0&-1\\0&1&-2\end{bmatrix}
+\]
+shows that every vector in $W^\perp$ is a multiple of $(1,2,1)$.
+Thus $W^\perp=V$.
+\end{example}
+
+\begin{definition}[Orthogonal subspaces]
+\label{def:3.15}
+Subspaces $V,W\subset\mathbb{R}^n$ are \emph{orthogonal} if
+$v\cdot w=0$ for every $v\in V$ and every $w\in W$.
+\end{definition}
+
+\begin{remark}
+\label{rem:3.16}
+If $V=W^\perp$ or $W=V^\perp$, then $V$ and $W$ are orthogonal. If $V$
+and $W$ are orthogonal, then $W\subset V^\perp$ and $V\subset W^\perp$.
+The inclusion may be strict. For example, let $V$ be the $x_1$-axis and
+let $W$ be the $x_2$-axis in $\mathbb{R}^3$. Then $V^\perp$ is the
+$x_2x_3$-plane, which contains $W$ and other vectors. We later show that
+$(V^\perp)^\perp=V$ in $\mathbb{R}^n$.
+\end{remark}
+
+\begin{exercise}
+\label{exc:3.1}
+Which of the following sets are subspaces of $\mathbb{R}^2$ or
+$\mathbb{R}^3$? Give reasons.
+\begin{enumerate}[label=(\alph*)]
+  \item $\{x\in\mathbb{R}^2:x_1+x_2=1\}$
+  \item $\{x\in\mathbb{R}^3:x_1+2x_2<0\}$
+  \item $\{x\in\mathbb{R}^3:x_1^2+x_2^2+x_3^2=1\}$
+  \item $\{x\in\mathbb{R}^3:x_1^2+x_2^2+x_3^2=0\}$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.2}
+Decide whether the following collections span $\mathbb{R}^3$:
+\begin{enumerate}[label=(\alph*)]
+  \item $(1,1,1),(1,2,2)$;
+  \item $(1,1,1),(1,2,2),(1,3,3)$;
+  \item $(1,0,1),(1,-1,1),(3,5,3),(2,3,2)$;
+  \item $(1,0,-1),(2,1,1),(0,1,5)$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.3}
+Criticize the following argument: for any vector $v$, we have $0v=0$.
+Therefore the first criterion for a subspace is a consequence of the
+second criterion and can be omitted.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.4}
+Let $A$ be an $n\times n$ matrix. Show that
+$V=\{x\in\mathbb{R}^n:Ax=3x\}$ is a subspace of $\mathbb{R}^n$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.5}
+Let $A$ and $B$ be $m\times n$ matrices. Show that
+$V=\{x\in\mathbb{R}^n:Ax=Bx\}$ is a subspace of $\mathbb{R}^n$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.6}
+Let $U$ and $V$ be subspaces of $\mathbb{R}^n$. Show that $U\cap V$ is
+a subspace. Is $U\cup V$ always a subspace? Give a proof or a
+counterexample.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.7}
+Let $U,V$ be subspaces of $\mathbb{R}^n$, and let $W$ be a subspace
+containing $U$ and $V$. Prove that $U+V\subset W$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.8}
+Let $v_1,\dots,v_k,v\in\mathbb{R}^n$. Prove that
+$\operatorname{span}(v_1,\dots,v_k)=\operatorname{span}(v_1,\dots,v_k,v)$
+if and only if $v\in\operatorname{span}(v_1,\dots,v_k)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.9}
+Let $V\subset\mathbb{R}^n$ be a subspace. Prove that
+$V\cap V^\perp=\{0\}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.10}
+Suppose $V$ and $W$ are orthogonal subspaces of $\mathbb{R}^n$. Prove
+that $V\cap W=\{0\}$ and that $V\subset W^\perp$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.11}
+Let $V\subset\mathbb{R}^n$ be a subspace. Show that
+$V\subset(V^\perp)^\perp$. If $V\subset W$, prove that
+$W^\perp\subset V^\perp$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.12}
+Suppose $U$ and $V$ are subspaces of $\mathbb{R}^n$. Prove that
+$(U+V)^\perp=U^\perp\cap V^\perp$.
+\end{exercise}
+
+\section{The Four Fundamental Subspaces}
+\label{sec:3.2}
+
+Two constructions from Chapter~1 give subspaces of $\mathbb{R}^n$: the span
+of a set of vectors and the solution set of a homogeneous system. Every
+$m\times n$ matrix $A$ therefore has four natural subspaces. We name them
+and study their relations.
+
+\begin{definition}[Nullspace]
+\label{def:3.17}
+The \emph{nullspace} of an $m\times n$ matrix $A$ is the solution set of
+the homogeneous system $Ax=0$:
+\[
+  \operatorname{N}(A)=\{x\in\mathbb{R}^n:Ax=0\}.
+\]
+\end{definition}
+
+\begin{definition}[Column space]
+\label{def:3.18}
+Let $A$ be an $m\times n$ matrix with column vectors $a_1,\dots,a_n\in
+\mathbb{R}^m$. The \emph{column space} of $A$ is the span of the columns:
+\[
+  \operatorname{C}(A)=\operatorname{span}(a_1,\dots,a_n)\subset\mathbb{R}^m.
+\]
+\end{definition}
+
+By Proposition~\ref{prop:3.5}, the nullspace is a subspace of
+$\mathbb{R}^n$. The column space is a subspace of $\mathbb{R}^m$ by
+Proposition~\ref{prop:3.7}.
+
+\begin{proposition}
+\label{prop:3.19}
+Let $A$ be an $m\times n$ matrix and let $b\in\mathbb{R}^m$. Then
+$b\in\operatorname{C}(A)$ if and only if the system $Ax=b$ is consistent.
+\end{proposition}
+
+\begin{proof}
+By definition, $b\in\operatorname{C}(A)$ if and only if $b$ is a linear
+combination of the columns of $A$. That is,
+$b=x_1a_1+\cdots+x_na_n$ for some scalars $x_1,\dots,x_n$. This equation
+is exactly $b=Ax$ for the vector $x=(x_1,\dots,x_n)$. Thus $b$ lies in the
+column space if and only if $Ax=b$ has a solution.
+\end{proof}
+
+\begin{remark}
+\label{rem:3.20}
+The map $\mu_A\colon\mathbb{R}^n\to\mathbb{R}^m$ given by
+$\mu_A(x)=Ax$ has image $\operatorname{C}(A)$. The nullspace
+$\operatorname{N}(A)$ lies in $\mathbb{R}^n$ and consists of inputs. The
+column space $\operatorname{C}(A)$ lies in $\mathbb{R}^m$ and consists of
+outputs.
+\end{remark}
+
+\begin{example}
+\label{ex:3.21}
+Let
+\[
+  A=\begin{bmatrix}1&-1&1&2\\1&0&1&1\\1&2&1&-1\end{bmatrix}.
+\]
+Its reduced echelon form is
+\[
+  R=\begin{bmatrix}1&0&1&1\\0&1&0&-1\\0&0&0&0\end{bmatrix}.
+\]
+Reading from $R$ gives $x_1=-x_3-x_4$ and $x_2=x_4$. Hence
+\[
+  x=x_3\begin{bmatrix}-1\\0\\1\\0\end{bmatrix}
+    +x_4\begin{bmatrix}-1\\1\\0\\1\end{bmatrix}.
+\]
+Thus $v_1=(-1,0,1,0)$ and $v_2=(-1,1,0,1)$ span
+$\operatorname{N}(A)$. The columns of $A$ span
+$\operatorname{C}(A)$. To find its Cartesian equations, reduce the
+augmented matrix $[A\mid b]$:
+\[
+  \left[\begin{array}{cccc|c}
+    1&-1&1&2&b_1\\
+    1&0&1&1&b_2\\
+    1&2&1&-1&b_3
+  \end{array}\right]
+  \longrightarrow
+  \left[\begin{array}{cccc|c}
+    1&-1&1&2&b_1\\
+    0&1&0&-1&b_2-b_1\\
+    0&0&0&0&2b_1-3b_2+b_3
+  \end{array}\right].
+\]
+The system is consistent exactly when $2b_1-3b_2+b_3=0$. Therefore
+\[
+  \operatorname{C}(A)=\{x\in\mathbb{R}^3:2x_1-3x_2+x_3=0\}.
+\]
+The row of coefficients $(2,-3,1)$ is orthogonal to every column of $A$.
+\end{example}
+
+\begin{definition}[Row space]
+\label{def:3.22}
+Let $A$ be an $m\times n$ matrix with row vectors $A_1,\dots,A_m\in
+\mathbb{R}^n$. The \emph{row space} of $A$ is
+\[
+  \operatorname{R}(A)=\operatorname{span}(A_1,\dots,A_m)\subset\mathbb{R}^n.
+\]
+\end{definition}
+
+\begin{definition}[Left nullspace]
+\label{def:3.23}
+The \emph{left nullspace} of an $m\times n$ matrix $A$ is
+\[
+  \operatorname{N}(A^\top)=\{x\in\mathbb{R}^m:A^\top x=0\}
+  =\{x\in\mathbb{R}^m:x^\top A=0^\top\}.
+\]
+\end{definition}
+
+Note that $\operatorname{R}(A)=\operatorname{C}(A^\top)$. The nullspace
+and row space both live in $\mathbb{R}^n$. The column space and left
+nullspace both live in $\mathbb{R}^m$. The next propositions describe how
+these pairs are related.
+
+\begin{proposition}
+\label{prop:3.24}
+Let $A$ be an $m\times n$ matrix. Then
+$\operatorname{N}(A)=\operatorname{R}(A)^\perp$.
+\end{proposition}
+
+\begin{proof}
+Suppose $x\in\operatorname{N}(A)$. Then $x$ is orthogonal to each row
+vector of $A$. Hence $x$ is orthogonal to every linear combination of
+the rows, so $x\in\operatorname{R}(A)^\perp$. Conversely, suppose
+$x\in\operatorname{R}(A)^\perp$. Then $x$ is orthogonal to every vector
+in $\operatorname{R}(A)$. In particular, $x$ is orthogonal to each row
+of $A$. Those rows are the entries of $Ax$, so $Ax=0$. Thus
+$x\in\operatorname{N}(A)$.
+\end{proof}
+
+\begin{proposition}
+\label{prop:3.25}
+Let $A$ be an $m\times n$ matrix. Then
+$\operatorname{N}(A^\top)=\operatorname{C}(A)^\perp$.
+\end{proposition}
+
+\begin{proof}
+Apply Proposition~\ref{prop:3.24} to $A^\top$. Since
+$\operatorname{C}(A)=\operatorname{R}(A^\top)$, we get
+$\operatorname{N}(A^\top)=\operatorname{R}(A^\top)^\perp
+=\operatorname{C}(A)^\perp$.
+\end{proof}
+
+\begin{example}
+\label{ex:3.26}
+Let
+\[
+  A=\begin{bmatrix}1&2\\1&1\\0&1\\1&2\end{bmatrix}.
+\]
+Reduction of the augmented matrix gives
+\[
+  [A\mid b]\longrightarrow
+  \left[\begin{array}{cc|c}
+    1&2&b_1\\
+    0&1&b_1-b_2\\
+    0&0&-b_1+b_2+b_3\\
+    0&0&-b_1+b_4
+  \end{array}\right].
+\]
+The constraint equations are
+$-b_1+b_2+b_3=0$ and $-b_1+b_4=0$. The coefficient vectors
+$c_1=(-1,1,1,0)$ and $c_2=(-1,0,0,1)$ lie in
+$\operatorname{N}(A^\top)$. They record linear combinations of the rows
+of $A$ that equal zero.
+\end{example}
+
+\begin{proposition}
+\label{prop:3.27}
+Let $A$ be an $m\times n$ matrix. Then
+$\operatorname{C}(A)=\operatorname{N}(A^\top)^\perp$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:3.25}, the spaces $\operatorname{C}(A)$ and
+$\operatorname{N}(A^\top)$ are orthogonal. Hence
+$\operatorname{C}(A)\subset\operatorname{N}(A^\top)^\perp$. For the other
+inclusion, let $c_1,\dots,c_k$ be coefficient vectors of constraint
+equations for $Ax=b$. Let $W=\operatorname{span}(c_1,\dots,c_k)$. Then
+$b\in\operatorname{C}(A)$ if and only if $b\in W^\perp$. Each $c_j$ lies
+in $\operatorname{C}(A)^\perp=\operatorname{N}(A^\top)$, so
+$W\subset\operatorname{N}(A^\top)$. It follows that
+$\operatorname{N}(A^\top)^\perp\subset W^\perp
+=\operatorname{C}(A)$. Thus
+$\operatorname{C}(A)=\operatorname{N}(A^\top)^\perp$.
+\end{proof}
+
+\begin{theorem}[Four fundamental subspaces]
+\label{thm:3.28}
+Let $A$ be an $m\times n$ matrix. Then
+\[
+  \operatorname{R}(A)^\perp=\operatorname{N}(A),\quad
+  \operatorname{N}(A)^\perp=\operatorname{R}(A),\quad
+  \operatorname{C}(A)^\perp=\operatorname{N}(A^\top),\quad
+  \operatorname{N}(A^\top)^\perp=\operatorname{C}(A).
+\]
+\end{theorem}
+
+\begin{proof}
+The first, third, and fourth identities are
+Propositions~\ref{prop:3.24}, \ref{prop:3.25}, and \ref{prop:3.27}.
+The second follows from Proposition~\ref{prop:3.27} by replacing $A$ with
+$A^\top$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.four_fundamental_subspaces_orthogonal}
+\leancaption{Lean proof: the orthogonality relations among the four fundamental subspaces}
+\begin{leancode}
+-- Lean proof: the orthogonality relations among the four fundamental subspaces.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+noncomputable section
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+def nullspace {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : Submodule ℝ (Vec n) :=
+  (Matrix.toEuclideanLin A).ker
+
+def columnSpace {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : Submodule ℝ (Vec m) :=
+  (Matrix.toEuclideanLin A).range
+
+def rowSpace {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : Submodule ℝ (Vec n) :=
+  (Matrix.toEuclideanLin Aᵀ).range
+
+def leftNullspace {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : Submodule ℝ (Vec m) :=
+  (Matrix.toEuclideanLin Aᵀ).ker
+
+theorem toEuclideanLin_transpose_eq_adjoint {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) :
+    Matrix.toEuclideanLin Aᵀ = (Matrix.toEuclideanLin A).adjoint := by
+  rw [← Matrix.conjTranspose_eq_transpose_of_trivial A]
+  exact Matrix.toEuclideanLin_conjTranspose_eq_adjoint A
+
+theorem nullspace_eq_orthogonal_rowSpace {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) :
+    nullspace A = (rowSpace A)ᗮ := by
+  rw [nullspace, rowSpace, toEuclideanLin_transpose_eq_adjoint]
+  rw [← LinearMap.orthogonal_ker (Matrix.toEuclideanLin A)]
+  exact (Submodule.orthogonal_orthogonal (Matrix.toEuclideanLin A).ker).symm
+
+theorem nullspace_transpose_eq_orthogonal_columnSpace {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) :
+    nullspace Aᵀ = (columnSpace A)ᗮ := by
+  rw [nullspace, columnSpace, toEuclideanLin_transpose_eq_adjoint]
+  exact (LinearMap.orthogonal_range (Matrix.toEuclideanLin A)).symm
+
+theorem four_fundamental_subspaces_orthogonal {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) :
+    (rowSpace A)ᗮ = nullspace A ∧
+    (nullspace A)ᗮ = rowSpace A ∧
+    (columnSpace A)ᗮ = nullspace Aᵀ ∧
+    (nullspace Aᵀ)ᗮ = columnSpace A := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact (nullspace_eq_orthogonal_rowSpace A).symm
+  · rw [nullspace_eq_orthogonal_rowSpace, Submodule.orthogonal_orthogonal]
+  · exact (nullspace_transpose_eq_orthogonal_columnSpace A).symm
+  · rw [nullspace_transpose_eq_orthogonal_columnSpace, Submodule.orthogonal_orthogonal]
+
+end
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+The four spaces fit together as follows. The nullspace is the orthogonal
+complement of the row space, and the left nullspace is the orthogonal
+complement of the column space. Chapter~2 showed that the row rank and
+column rank of $A$ are equal. We will use this equality in
+Section~\ref{sec:3.4} to prove that $\operatorname{R}(A)$ and
+$\operatorname{C}(A)$ have the same dimension.
+
+\begin{example}[Matrices with a prescribed row space]
+\label{ex:3.30}
+Let $W=\operatorname{span}\big((1,1,1),(1,-1,-1)\big)\subset\mathbb{R}^3$.
+We look for matrices whose row space is $W$.
+\begin{enumerate}[label=(\alph*)]
+  \item Can we choose $A$ so that $(1,2,-1)\in\operatorname{N}(A)$? No.
+        By Proposition~\ref{prop:3.24}, the nullspace is $W^\perp$. The
+        vector $(1,2,-1)$ is orthogonal to $(1,-1,-1)$ but not to
+        $(1,1,1)$, so it is not in $W^\perp$.
+  \item Can we make $\operatorname{C}(A)=\mathbb{R}^2$? Yes. Take
+        \[
+          A=\begin{bmatrix}1&1&1\\1&-1&-1\end{bmatrix}.
+        \]
+        Its row space is $W$, and its columns span $\mathbb{R}^2$.
+  \item Can we make the column space equal to
+        $\operatorname{span}(1,-1)$? No. Then
+        $\operatorname{C}(A)^\perp=\operatorname{N}(A^\top)$ would be
+        spanned by $(1,1)$. Hence $A_1+A_2=0$, so the two rows of $A$
+        would span a line, not a plane.
+  \item Can we make the column space equal to
+        $\operatorname{span}\big((1,0,1),(0,1,1)\big)$? Here $A$ must be
+        $3\times 3$. The vector $(1,1,-1)$ is orthogonal to both columns,
+        so it lies in $\operatorname{N}(A^\top)$. Thus the third row of
+        $A$ must be the sum of the first two rows. Take
+        \[
+          A=\begin{bmatrix}1&1&1\\1&-1&-1\\2&0&0\end{bmatrix}.
+        \]
+        Adding the first two columns gives $(2,0,2)$, and subtracting
+        them gives $(0,2,2)$. Hence the column space contains
+        $\operatorname{span}\big((1,0,1),(0,1,1)\big)$, which equals it.
+\end{enumerate}
+\end{example}
+
+\begin{exercise}
+\label{exc:3.13}
+Show that if $B$ is obtained from $A$ by row operations, then
+$\operatorname{R}(B)=\operatorname{R}(A)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.14}
+For each matrix, give constraint equations for its column space and
+check that their coefficients give linear combinations of the rows that
+equal zero:
+\[
+  A=\begin{bmatrix}3&-1\\6&-2\\-9&3\end{bmatrix},\qquad
+  B=\begin{bmatrix}1&1&1\\-1&1&2\\1&3&-5\end{bmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.15}
+For each matrix $A$, find matrices $X$ and $Y$ such that
+$\operatorname{C}(A)=\operatorname{N}(X)$ and
+$\operatorname{N}(A)=\operatorname{C}(Y)$:
+\[
+  A=\begin{bmatrix}1&1&0\\2&1&1\\1&-1&2\end{bmatrix},\qquad
+  A=\begin{bmatrix}1&2&1&1\\-1&0&3&4\\2&2&-2&-3\end{bmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.16}
+Let $A$ be an $m\times n$ matrix, and let
+$\mu_A\colon\mathbb{R}^n\to\mathbb{R}^m$ be $\mu_A(x)=Ax$. Show that
+$\mu_A$ is one-to-one if and only if $\operatorname{N}(A)=\{0\}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.17}
+Let $A$ be an $m\times n$ matrix and $B$ an $n\times p$ matrix. Prove
+that $\operatorname{N}(B)\subset\operatorname{N}(AB)$ and
+$\operatorname{C}(AB)\subset\operatorname{C}(A)$. Show that
+$\operatorname{N}(B)=\operatorname{N}(AB)$ when $A$ is nonsingular.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.18}
+Let $A$ be an $m\times n$ matrix. Prove that
+$\operatorname{N}(A^\top A)=\operatorname{N}(A)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.19}
+Suppose $A$ and $B$ are $m\times n$ matrices. Prove that
+$\operatorname{C}(A)$ and $\operatorname{C}(B)$ are orthogonal
+subspaces of $\mathbb{R}^m$ if and only if $A^\top B=O$.
+\end{exercise}
+
+\section{Linear Independence and Basis}
+\label{sec:3.3}
+
+Given vectors $v_1,\dots,v_k\in\mathbb{R}^n$ and a vector $v\in\mathbb{R}^n$,
+we may ask whether $v$ lies in $\operatorname{span}(v_1,\dots,v_k)$.
+If so, we may also ask whether the expression is unique. The next example
+shows both questions in a concrete case.
+
+\begin{example}[Two expressions for the same vector]
+\label{ex:3.31}
+Let
+\[
+  v_1=\begin{bmatrix}1\\1\\2\end{bmatrix},\quad
+  v_2=\begin{bmatrix}1\\-1\\0\end{bmatrix},\quad
+  v_3=\begin{bmatrix}1\\0\\1\end{bmatrix},\quad
+  v=\begin{bmatrix}1\\1\\0\end{bmatrix}.
+\]
+Is $v\in\operatorname{span}(v_1,v_2,v_3)$? Let $A=[v_1\ v_2\ v_3]$ and
+$b=v$. Row reduction gives
+\[
+  \left[\begin{array}{ccc|c}
+    1&1&1&1\\1&-1&0&1\\2&0&1&0
+  \end{array}\right]
+  \longrightarrow
+  \left[\begin{array}{ccc|c}
+    1&1&1&1\\0&2&1&0\\0&0&0&-2
+  \end{array}\right].
+\]
+The last row is $0=-2$, so the system is inconsistent. Hence
+$v\notin\operatorname{span}(v_1,v_2,v_3)$. Now let $w=(2,3,5)$. We have
+$w=3v_1-v_3$ and also $w=2v_1-v_2+v_3$. Setting these expressions equal
+gives $v_1+v_2-2v_3=0$. Thus $v_1=-v_2+2v_3$, and every linear
+combination of $v_1,v_2,v_3$ is a combination of $v_2,v_3$:
+\[
+  c_1v_1+c_2v_2+c_3v_3=(c_2-c_1)v_2+(c_3+2c_1)v_3.
+\]
+The vector $v_1$ is redundant, since
+$\operatorname{span}(v_1,v_2,v_3)=\operatorname{span}(v_2,v_3)$.
+The vector $w$ has a unique expression in terms of $v_2,v_3$: the
+augmented matrix $[v_2\ v_3\mid w]$ has rank $2$.
+\end{example}
+
+\begin{proposition}[Uniqueness of coefficients]
+\label{prop:3.32}
+Let $v_1,\dots,v_k\in\mathbb{R}^n$. Suppose the zero vector has only the
+trivial expression as a linear combination of $v_1,\dots,v_k$. That is,
+\[
+  c_1v_1+\cdots+c_kv_k=0\quad\Longrightarrow\quad
+  c_1=\cdots=c_k=0.
+\]
+Then every vector in $\operatorname{span}(v_1,\dots,v_k)$ has a unique
+expression as a linear combination of $v_1,\dots,v_k$.
+\end{proposition}
+
+\begin{proof}
+Suppose $v=c_1v_1+\cdots+c_kv_k$ and
+$v=d_1v_1+\cdots+d_kv_k$. Subtracting gives
+\[
+  0=(c_1-d_1)v_1+\cdots+(c_k-d_k)v_k.
+\]
+By hypothesis, every coefficient is zero. Thus $c_i=d_i$ for all $i$,
+and the two expressions agree.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.eq_of_linearIndependent}
+\leancaption{Lean proof: a vector has at most one expansion in a linearly independent family}
+\begin{leancode}
+-- Lean proof: a vector has at most one expansion in a linearly independent family.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem eq_of_linearIndependent {n : ℕ} {ι : Type*} [Fintype ι]
+    (v : ι → Vec n) (hli : LinearIndependent ℝ v) (x : Vec n)
+    {c d : ι → ℝ} (hc : ∑ i, c i • v i = x) (hd : ∑ i, d i • v i = x) :
+    c = d := by
+  funext i
+  have h0 : ∑ j, (c j - d j) • v j = 0 := by
+    calc ∑ j, (c j - d j) • v j
+        = ∑ j, (c j • v j - d j • v j) := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [sub_smul]
+      _ = (∑ j, c j • v j) - ∑ j, d j • v j :=
+          Finset.sum_sub_distrib (fun j => c j • v j) (fun j => d j • v j)
+      _ = x - x := by rw [hc, hd]
+      _ = 0 := sub_self x
+  exact sub_eq_zero.mp (Fintype.linearIndependent_iff.mp hli _ h0 i)
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{definition}[Linear independence]
+\label{def:3.33}
+A list of vectors $v_1,\dots,v_k$ is \emph{linearly independent} if
+\[
+  c_1v_1+\cdots+c_kv_k=0\quad\Longrightarrow\quad
+  c_1=\cdots=c_k=0.
+\]
+The list is \emph{linearly dependent} if it is not linearly independent.
+\end{definition}
+
+\begin{remark}
+\label{rem:3.34}
+Linear independence is a property of the whole list. When one vector
+appears twice, the list is dependent, even though the set of its values
+has one element. We often say ``the vectors $v_1,\dots,v_k$ are linearly
+independent'' for brevity.
+\end{remark}
+
+\begin{example}
+\label{ex:3.35}
+Let
+\[
+  v_1=\begin{bmatrix}1\\0\\1\\2\end{bmatrix},\quad
+  v_2=\begin{bmatrix}2\\1\\1\\1\end{bmatrix},\quad
+  v_3=\begin{bmatrix}1\\1\\0\\-1\end{bmatrix}\in\mathbb{R}^4.
+\]
+Suppose $c_1v_1+c_2v_2+c_3v_3=0$. This is the homogeneous system with
+coefficient matrix
+\[
+  \begin{bmatrix}1&2&1\\0&1&1\\1&1&0\\2&1&-1\end{bmatrix}.
+\]
+Its echelon form is
+\[
+  \begin{bmatrix}1&2&1\\0&1&1\\0&0&0\\0&0&0\end{bmatrix}.
+\]
+There are free variables, so the system has a nonzero solution. For
+example, $c_1=1$, $c_2=-1$, $c_3=1$. Thus the vectors are dependent.
+\end{example}
+
+\begin{example}
+\label{ex:3.36}
+Let $u,v,w\in\mathbb{R}^n$. Suppose $\{u,v,w\}$ is linearly independent.
+We show that $\{u+v,v+w,u+w\}$ is linearly independent. Suppose
+\[
+  c_1(u+v)+c_2(v+w)+c_3(u+w)=0.
+\]
+Expanding gives
+\[
+  (c_1+c_3)u+(c_1+c_2)v+(c_2+c_3)w=0.
+\]
+By independence, $c_1+c_3=0$, $c_1+c_2=0$, and $c_2+c_3=0$. The only
+solution is $c_1=c_2=c_3=0$.
+\end{example}
+
+\begin{example}
+\label{ex:3.37}
+If one vector in a list is zero, say $v_1=0$, then the list is
+dependent. Indeed, $1\cdot v_1=0$ is a nontrivial linear combination
+that gives zero.
+\end{example}
+
+\begin{example}
+\label{ex:3.38}
+Two nonzero vectors $u,v$ are dependent exactly when one is a scalar
+multiple of the other. Suppose $au+bv=0$ with $a\ne0$. Then
+$u=-(b/a)v$, so $u$ is a multiple of $v$. The two vectors are parallel.
+
+For three nonzero vectors $u,v,w$, suppose $au+bv+cw=0$ with at least one
+coefficient nonzero. If $a\ne0$, then
+\[
+  u=-\frac{b}{a}v-\frac{c}{a}w.
+\]
+Thus $u$ lies in $\operatorname{span}(v,w)$. The span of $u,v,w$ is then
+a line when all three vectors are parallel and a plane otherwise.
+\end{example}
+
+\begin{proposition}
+\label{prop:3.39}
+Suppose $v_1,\dots,v_k\in\mathbb{R}^n$ are linearly independent, and let
+$v\in\mathbb{R}^n$. Then $\{v_1,\dots,v_k,v\}$ is linearly independent
+if and only if $v\notin\operatorname{span}(v_1,\dots,v_k)$.
+\end{proposition}
+
+\begin{proof}
+We prove the equivalent statement with both sides negated.
+Suppose first that $v$ lies in the span of the $v_i$. Write
+$v=c_1v_1+\cdots+c_kv_k$ for scalars $c_i$. Hence
+\[
+  c_1v_1+\cdots+c_kv_k+(-1)v=0,
+\]
+and the last coefficient is nonzero. Thus the list is dependent.
+
+Conversely, suppose $\{v_1,\dots,v_k,v\}$ is dependent. Then
+\[
+  c_1v_1+\cdots+c_kv_k+cv=0
+\]
+with some coefficient nonzero. If $c=0$, then independence of
+$v_1,\dots,v_k$ forces all $c_i=0$, a contradiction. Thus $c\ne0$, and
+\[
+  v=-\frac{c_1}{c}v_1-\cdots-\frac{c_k}{c}v_k.
+\]
+Hence $v\in\operatorname{span}(v_1,\dots,v_k)$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.linearIndependent_option_iff_not_mem_span}
+\leancaption{Lean proof: adding a vector to an independent family}
+\begin{leancode}
+-- Lean proof: adding a vector to an independent family.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem linearIndependent_option_iff_not_mem_span {n : ℕ} {ι : Type*}
+    (v : ι → Vec n) (x : Vec n) (hv : LinearIndependent ℝ v) :
+    LinearIndependent ℝ (fun o : Option ι => Option.casesOn' o x v) ↔
+      x ∉ Submodule.span ℝ (Set.range v) := by
+  rw [linearIndependent_option']
+  exact ⟨fun h => h.2, fun h => ⟨hv, h⟩⟩
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{definition}[Basis]
+\label{def:3.40}
+A list $v_1,\dots,v_k$ of vectors in a subspace $V$ is a \emph{basis}
+for $V$ if it spans $V$ and is linearly independent. The plural of basis
+is bases.
+\end{definition}
+
+\begin{example}[The standard basis]
+\label{ex:3.41}
+Let $e_1=(1,0,\dots,0)$, $e_2=(0,1,0,\dots,0)$, and so on, up to
+$e_n=(0,\dots,0,1)$ in $\mathbb{R}^n$. Then $\{e_1,\dots,e_n\}$ is a
+basis for $\mathbb{R}^n$, called the \emph{standard basis}. Indeed, every
+$x=(x_1,\dots,x_n)$ equals $x_1e_1+\cdots+x_ne_n$. Also,
+$c_1e_1+\cdots+c_ne_n=(c_1,\dots,c_n)$, so this expression is zero only
+when all $c_i$ are zero.
+\end{example}
+
+\begin{example}
+\label{ex:3.42}
+Let $V=\{x\in\mathbb{R}^3:x_1-x_2+2x_3=0\}$. Solving for $x_1$ gives
+$x_1=x_2-2x_3$. Hence
+\[
+  x=x_2\begin{bmatrix}1\\1\\0\end{bmatrix}
+   +x_3\begin{bmatrix}-2\\0\\1\end{bmatrix}.
+\]
+So $v_1=(1,1,0)$ and $v_2=(-2,0,1)$ span $V$. If
+$c_1v_1+c_2v_2=0$, then the three entries give
+$c_1-2c_2=0$, $c_1=0$, and $c_2=0$. Thus they are independent and form
+a basis for $V$.
+\end{example}
+
+\begin{corollary}
+\label{cor:3.43}
+Let $V\subset\mathbb{R}^n$ be a subspace and let $v_1,\dots,v_k\in V$.
+Then $\{v_1,\dots,v_k\}$ is a basis for $V$ if and only if every vector
+of $V$ can be written uniquely as a linear combination of
+$v_1,\dots,v_k$.
+\end{corollary}
+
+\begin{proof}
+This follows directly from Proposition~\ref{prop:3.32} and the
+definition of a basis.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.basis_coordinates_unique}
+\leancaption{Lean proof: coordinates in a basis are unique}
+\begin{leancode}
+-- Lean proof: coordinates in a basis are unique.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem eq_of_linearIndependent {n : ℕ} {ι : Type*} [Fintype ι]
+    (v : ι → Vec n) (hli : LinearIndependent ℝ v) (x : Vec n)
+    {c d : ι → ℝ} (hc : ∑ i, c i • v i = x) (hd : ∑ i, d i • v i = x) :
+    c = d := by
+  funext i
+  have h0 : ∑ j, (c j - d j) • v j = 0 := by
+    calc ∑ j, (c j - d j) • v j
+        = ∑ j, (c j • v j - d j • v j) := by
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [sub_smul]
+      _ = (∑ j, c j • v j) - ∑ j, d j • v j :=
+          Finset.sum_sub_distrib (fun j => c j • v j) (fun j => d j • v j)
+      _ = x - x := by rw [hc, hd]
+      _ = 0 := sub_self x
+  exact sub_eq_zero.mp (Fintype.linearIndependent_iff.mp hli _ h0 i)
+
+theorem basis_coordinates_unique {n : ℕ} {ι : Type*} [Fintype ι]
+    (b : Module.Basis ι ℝ (Vec n)) (x : Vec n) (c : ι → ℝ)
+    (hx : ∑ i, c i • b i = x) :
+    c = fun i => b.repr x i := by
+  have hsum : ∑ i, (b.repr x) i • b i = x := b.sum_repr x
+  exact eq_of_linearIndependent (fun i => b i) b.linearIndependent x hx hsum
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{definition}[Coordinates]
+\label{def:3.44}
+Let $\{v_1,\dots,v_k\}$ be a basis for $V$. When
+$v=c_1v_1+\cdots+c_kv_k$, the scalars $c_1,\dots,c_k$ are the
+\emph{coordinates} of $v$ with respect to the ordered basis.
+\end{definition}
+
+\begin{example}[Computing coordinates]
+\label{ex:3.45}
+Let
+\[
+  v_1=\begin{bmatrix}1\\2\\1\end{bmatrix},\quad
+  v_2=\begin{bmatrix}1\\1\\2\end{bmatrix},\quad
+  v_3=\begin{bmatrix}1\\0\\2\end{bmatrix}.
+\]
+Row reduction of the augmented matrix gives
+\[
+  \begin{bmatrix}
+    1&1&1&b_1\\
+    2&1&0&b_2\\
+    1&2&2&b_3
+  \end{bmatrix}
+  \longrightarrow
+  \begin{bmatrix}
+    1&0&0&2b_1-b_3\\
+    0&1&0&-4b_1+b_2+2b_3\\
+    0&0&1&3b_1-b_2-b_3
+  \end{bmatrix}.
+\]
+Thus every $b\in\mathbb{R}^3$ has the unique expression
+\[
+  b=(2b_1-b_3)v_1+(-4b_1+b_2+2b_3)v_2+(3b_1-b_2-b_3)v_3.
+\]
+So $\{v_1,v_2,v_3\}$ is a basis of $\mathbb{R}^3$, with the displayed
+coefficients as coordinates.
+\end{example}
+
+\begin{proposition}
+\label{prop:3.46}
+An $n\times n$ matrix $A$ is nonsingular if and only if its column
+vectors form a basis for $\mathbb{R}^n$.
+\end{proposition}
+
+\begin{proof}
+Let $a_1,\dots,a_n$ be the columns of $A$. By
+Corollary~\ref{cor:3.43}, the columns form a basis exactly when every
+vector in $\mathbb{R}^n$ has a unique expression as a linear combination
+of $a_1,\dots,a_n$. This is equivalent to the statement that $Ax=b$ has
+a unique solution for every $b$. That property is equivalent to $A$
+being nonsingular.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.det_ne_zero_iff_columns_linearIndependent}
+\leancaption{Lean proof: a square matrix is nonsingular exactly when its columns are linearly independent}
+\begin{leancode}
+-- Lean proof: a square matrix is nonsingular exactly when its columns are linearly independent.
+import Mathlib
+
+open scoped Matrix
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+theorem det_ne_zero_iff_columns_linearIndependent {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ) :
+    A.det ≠ 0 ↔ LinearIndependent ℝ A.col := by
+  rw [Matrix.linearIndependent_col_iff]
+  exact (Matrix.nonsingular_iff_det_ne_zero).symm
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{example}
+\label{ex:3.47}
+Suppose $A$ is a nonsingular $n\times n$ matrix and $\{v_1,\dots,v_n\}$
+is a basis for $\mathbb{R}^n$. We show that
+$\{Av_1,\dots,Av_n\}$ is also a basis. First, suppose
+\[
+  c_1(Av_1)+\cdots+c_n(Av_n)=0.
+\]
+Linearity gives
+$A(c_1v_1+\cdots+c_nv_n)=0$. Since $A$ is nonsingular, the vector
+$c_1v_1+\cdots+c_nv_n$ is zero. Independence of $\{v_j\}$ then gives
+$c_1=\cdots=c_n=0$. So the images are independent. Next, let $b\in
+\mathbb{R}^n$. There is a unique $x$ with $Ax=b$. Write
+$x=c_1v_1+\cdots+c_nv_n$. Then
+\[
+  b=A(c_1v_1+\cdots+c_nv_n)=c_1(Av_1)+\cdots+c_n(Av_n).
+\]
+Thus the images span $\mathbb{R}^n$, so they form a basis.
+\end{example}
+
+\begin{theorem}
+\label{thm:3.48}
+Every subspace $V\subset\mathbb{R}^n$ other than $\{0\}$ has a basis.
+\end{theorem}
+
+\begin{proof}
+Choose a nonzero vector $v_1\in V$. If $v_1$ spans $V$, then $\{v_1\}$
+is a basis. Otherwise choose $v_2\in V\setminus
+\operatorname{span}(v_1)$. By Proposition~\ref{prop:3.39}, the list
+$\{v_1,v_2\}$ is independent. If it spans $V$, it is a basis. Otherwise
+choose $v_3\in V\setminus\operatorname{span}(v_1,v_2)$ and continue.
+This process must stop in at most $n$ steps. Indeed, any $n+1$ vectors
+in $\mathbb{R}^n$ are dependent by Exercise~\ref{exc:3.23} below.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.exists_basis_subspace}
+\leancaption{Lean proof: every subspace of $\mathbb{R}^n$ has a finite basis}
+\begin{leancode}
+-- Lean proof: every subspace of R^n has a finite basis.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem exists_basis_subspace {n : ℕ} (V : Submodule ℝ (Vec n)) :
+    Nonempty (Module.Basis (Fin (Module.finrank ℝ V)) ℝ V) :=
+  ⟨Module.finBasis ℝ V⟩
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{proposition}
+\label{prop:3.49}
+Let $V\subset\mathbb{R}^n$ be a subspace. Then $(V^\perp)^\perp=V$.
+\end{proposition}
+
+\begin{proof}
+Choose a basis $v_1,\dots,v_k$ for $V$. Let $A$ be the $k\times n$
+matrix whose rows are $v_1,\dots,v_k$. Then
+$V=\operatorname{R}(A)$. By Theorem~\ref{thm:3.28},
+$V^\perp=\operatorname{R}(A)^\perp=\operatorname{N}(A)$ and
+$\operatorname{N}(A)^\perp=\operatorname{R}(A)=V$. Hence
+$(V^\perp)^\perp=V$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.orthogonal_orthogonal_eq}
+\leancaption{Lean proof: the double orthogonal complement of a subspace equals the subspace}
+\begin{leancode}
+-- Lean proof: the double orthogonal complement of a subspace equals the subspace.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem orthogonal_orthogonal_eq {n : ℕ} (V : Submodule ℝ (Vec n)) :
+    Vᗮᗮ = V :=
+  Submodule.orthogonal_orthogonal V
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{example}[Bases for the four fundamental subspaces]
+\label{ex:3.50}
+Let
+\[
+  A=\begin{bmatrix}
+    1&1&0&1&4\\
+    1&2&1&1&6\\
+    0&1&1&1&3\\
+    2&2&0&1&7
+  \end{bmatrix}.
+\]
+Reduction gives
+\[
+  R=\begin{bmatrix}
+    1&0&-1&0&1\\
+    0&1&1&0&2\\
+    0&0&0&1&1\\
+    0&0&0&0&0
+  \end{bmatrix}.
+\]
+The nonzero rows of $R$ form a basis for
+$\operatorname{R}(A)$; their pivots lie in columns $1,2,4$. For the
+nullspace, solve $Rx=0$: $x_1=x_3-x_5$, $x_2=-x_3-2x_5$, and
+$x_4=-x_5$. Thus a basis for $\operatorname{N}(A)$ is
+\[
+  (1,-1,1,0,0),\qquad (-1,-2,0,-1,1).
+\]
+The pivot columns of $A$ give a basis for $\operatorname{C}(A)$:
+\[
+  \begin{bmatrix}1\\1\\0\\2\end{bmatrix},\quad
+  \begin{bmatrix}1\\2\\1\\2\end{bmatrix},\quad
+  \begin{bmatrix}1\\1\\1\\1\end{bmatrix}.
+\]
+The row combinations in the reduced matrix show that
+$-A_1-A_2+A_3+A_4=0$, so $(-1,-1,1,1)$ spans
+$\operatorname{N}(A^\top)$. These vectors are orthogonal to the bases
+above, as Theorem~\ref{thm:3.28} predicts.
+\end{example}
+
+\begin{exercise}
+\label{exc:3.20}
+Let $v_1=(1,2,3)$, $v_2=(2,4,5)$, and $v_3=(2,4,6)$ in
+$\mathbb{R}^3$. Decide whether these statements are correct:
+(a) $\{v_1,v_2,v_3\}$ is linearly dependent;
+(b) each vector can be written as a combination of the other two.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.21}
+Decide whether each set is linearly independent:
+\begin{enumerate}[label=(\alph*)]
+  \item $\{(1,4),(2,9)\}\subset\mathbb{R}^2$;
+  \item $\{(1,4,0),(2,9,0)\}\subset\mathbb{R}^3$;
+  \item $\{(1,1,1),(2,3,3),(0,1,2)\}\subset\mathbb{R}^3$;
+  \item $\{(1,1,1,3),(1,1,3,1),(1,3,1,1),(3,1,1,1)\}\subset\mathbb{R}^4$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.22}
+Decide whether each set is a basis for the stated space:
+\begin{enumerate}[label=(\alph*)]
+  \item $\{(1,2,1),(2,4,5),(1,2,3)\}$ for $\mathbb{R}^3$;
+  \item $\{(1,0,1),(1,2,4),(2,2,5),(2,2,-1)\}$ for $\mathbb{R}^3$;
+  \item $\{(1,0,2,3),(0,1,1,1),(1,1,4,4)\}$ for $\mathbb{R}^4$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.23}
+Suppose $k>n$. Prove that any $k$ vectors in $\mathbb{R}^n$ are linearly
+dependent. What can you conclude about $k$ linearly independent vectors
+in $\mathbb{R}^n$?
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.24}
+Suppose $v,w\in\mathbb{R}^n$ and $\{v,w\}$ is linearly independent.
+Prove that $\{v-w,2v+w\}$ is linearly independent.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.25}
+Suppose $u,v,w\in\mathbb{R}^n$ form a linearly independent set. Prove
+that $u+v$, $v+2w$, and $-u+v+w$ likewise form a linearly independent
+set.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.26}
+Suppose $v_1,\dots,v_k$ are nonzero vectors with $v_i\cdot v_j=0$ whenever
+$i\ne j$. Prove that $\{v_1,\dots,v_k\}$ is linearly independent.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.27}
+Suppose $v_1,\dots,v_n$ are nonzero, mutually orthogonal vectors in
+$\mathbb{R}^n$. Prove that they form a basis for $\mathbb{R}^n$. Give a
+formula for the coordinates of any $x\in\mathbb{R}^n$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.28}
+Prove that if $\{v_1,\dots,v_k\}$ is linearly dependent, then every
+vector in its span has infinitely many expressions as a linear
+combination of $v_1,\dots,v_k$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.29}
+Suppose $v_1,\dots,v_k\in\mathbb{R}^n$ form a linearly independent set.
+Show that for every $1\le \ell<k$, the set
+$\{v_1,\dots,v_\ell\}$ is linearly independent.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.30}
+Suppose $v_1,\dots,v_k\in\mathbb{R}^n$ form a linearly dependent set.
+Prove that one of the vectors can be written as a linear combination of
+the remaining vectors.
+\end{exercise}
+
+\section{Dimension and Its Consequences}
+\label{sec:3.4}
+
+Every subspace of $\mathbb{R}^n$ has a basis, and it has many bases. The
+main result of this section says that all bases of a given subspace have
+the same number of vectors. That number is the dimension of the subspace.
+
+\begin{proposition}
+\label{prop:3.51}
+Let $V\subset\mathbb{R}^n$ be a subspace with basis $v_1,\dots,v_k$. Let
+$w_1,\dots,w_\ell\in V$. If $\ell>k$, then $\{w_1,\dots,w_\ell\}$ is
+linearly dependent.
+\end{proposition}
+
+\begin{proof}
+Write each $w_j$ as a linear combination of the basis:
+\[
+  w_j=a_{1j}v_1+a_{2j}v_2+\cdots+a_{kj}v_k,\qquad j=1,\dots,\ell.
+\]
+Let $A=(a_{ij})$ be the $k\times\ell$ matrix of coefficients. Then
+\[
+  \begin{bmatrix}w_1&\cdots&w_\ell\end{bmatrix}
+  =\begin{bmatrix}v_1&\cdots&v_k\end{bmatrix}A.
+\]
+Since $\ell>k$, the matrix $A$ has at most $k$ pivots. Hence its columns
+are dependent: there is a nonzero vector $c\in\mathbb{R}^\ell$ with
+$Ac=0$. Multiplying the display by $c$ gives
+\[
+  c_1w_1+\cdots+c_\ell w_\ell=0.
+\]
+The coefficients are not all zero, so the list $w_1,\dots,w_\ell$ is
+linearly dependent.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.linearIndependent_card_le_finrank}
+\leancaption{Lean proof: a linearly independent family in a finite-dimensional space is no larger than the dimension}
+\begin{leancode}
+-- Lean proof: a linearly independent family in a finite-dimensional space is no larger than the dimension.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem linearIndependent_card_le_finrank {n : ℕ} {ι : Type*} [Fintype ι]
+    {V : Submodule ℝ (Vec n)} (v : ι → V) (hli : LinearIndependent ℝ v) :
+    Fintype.card ι ≤ Module.finrank ℝ V :=
+  LinearIndependent.fintype_card_le_finrank hli
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{theorem}
+\label{thm:3.52}
+Let $V\subset\mathbb{R}^n$ be a subspace, and let $\{v_1,\dots,v_k\}$ and
+$\{w_1,\dots,w_\ell\}$ be two bases for $V$. Then $k=\ell$.
+\end{theorem}
+
+\begin{proof}
+The first basis spans $V$, and the second is linearly independent by
+definition. Proposition~\ref{prop:3.51} gives $\ell\le k$. Interchanging
+the two bases gives $k\le\ell$. Hence $k=\ell$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.basis_card_eq}
+\leancaption{Lean proof: any two bases of a subspace have the same number of vectors}
+\begin{leancode}
+-- Lean proof: any two bases of a subspace have the same number of vectors.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem basis_card_eq {n : ℕ} {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (b₁ : Module.Basis ι ℝ (Vec n)) (b₂ : Module.Basis κ ℝ (Vec n)) :
+    Fintype.card ι = Fintype.card κ := by
+  rw [← Module.finrank_eq_card_basis b₁, ← Module.finrank_eq_card_basis b₂]
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{definition}[Dimension]
+\label{def:3.53}
+The \emph{dimension} of a subspace $V\subset\mathbb{R}^n$ is the number
+of vectors in any basis for $V$, written $\dim V$. By convention,
+$\dim\{0\}=0$.
+\end{definition}
+
+\begin{example}
+\label{ex:3.54}
+The standard basis shows that $\dim\mathbb{R}^n=n$. A line through the
+origin has dimension $1$, and a plane through the origin has dimension
+$2$.
+\end{example}
+
+\begin{proposition}
+\label{prop:3.55}
+Suppose $V$ and $W$ are subspaces of $\mathbb{R}^n$ with $W\subset V$. If
+$\dim V=\dim W$, then $W=V$.
+\end{proposition}
+
+\begin{proof}
+Let $\dim W=k$ and let $\{w_1,\dots,w_k\}$ be a basis for $W$. If
+$W\ne V$, choose $v\in V$ with $v\notin W$. By
+Proposition~\ref{prop:3.39}, the list $\{w_1,\dots,w_k,v\}$ is linearly
+independent. Proposition~\ref{prop:3.51} then gives
+$\dim V\ge k+1$, a contradiction. Hence $W=V$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.eq_of_le_of_finrank_eq}
+\leancaption{Lean proof: a subspace with the same dimension as the whole space is the whole space}
+\begin{leancode}
+-- Lean proof: a subspace with the same dimension as the whole space is the whole space.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem eq_of_le_of_finrank_eq {n : ℕ} {W V : Submodule ℝ (Vec n)}
+    (hle : W ≤ V) (hdim : Module.finrank ℝ W = Module.finrank ℝ V) :
+    W = V :=
+  Submodule.eq_of_le_of_finrank_eq hle hdim
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{proposition}
+\label{prop:3.56}
+Let $V\subset\mathbb{R}^n$ be a $k$-dimensional subspace. Then any $k$
+vectors that span $V$ are linearly independent. Also, any $k$ linearly
+independent vectors in $V$ span $V$.
+\end{proposition}
+
+\begin{proof}
+Suppose $w_1,\dots,w_k$ span $V$. If they were dependent, one of them,
+say $w_j$, would lie in the span of the others. Removing it would leave
+a spanning set with fewer than $k$ vectors. A basis chosen from that
+smaller set would have fewer than $k$ vectors, contradicting
+Theorem~\ref{thm:3.52}.
+
+Now suppose $v_1,\dots,v_k$ are linearly independent and do not span
+$V$. Choose $v\in V$ outside their span. By
+Proposition~\ref{prop:3.39}, the list $v_1,\dots,v_k,v$ is linearly
+independent and has $k+1$ vectors. This contradicts
+Proposition~\ref{prop:3.51}.
+\end{proof}
+
+\begin{example}
+\label{ex:3.57}
+Let $V=\operatorname{span}(v_1,v_2,v_3,v_4)\subset\mathbb{R}^3$, where
+\[
+  v_1=\begin{bmatrix}1\\1\\2\end{bmatrix},\quad
+  v_2=\begin{bmatrix}2\\2\\4\end{bmatrix},\quad
+  v_3=\begin{bmatrix}0\\1\\1\end{bmatrix},\quad
+  v_4=\begin{bmatrix}3\\4\\7\end{bmatrix}.
+\]
+Since $\dim\mathbb{R}^3=3$, the four vectors are dependent. Solve
+$c_1v_1+\cdots+c_4v_4=0$. The reduced echelon form is
+\[
+  \begin{bmatrix}1&2&0&3\\0&0&1&1\\0&0&0&0\end{bmatrix}.
+\]
+Free variables $c_2,c_4$ give $-2v_1+v_2=0$ and $-3v_1-v_3+v_4=0$.
+Thus $v_2=2v_1$ and $v_4=3v_1+v_3$. The span is
+$\operatorname{span}(v_1,v_3)$, and $\{v_1,v_3\}$ is independent because
+their first two coordinates are not proportional. So $\{v_1,v_3\}$ is a
+basis for $V$.
+\end{example}
+
+\begin{example}
+\label{ex:3.58}
+Let
+\[
+  v_1=\begin{bmatrix}1\\1\\1\\1\end{bmatrix},\qquad
+  v_2=\begin{bmatrix}0\\1\\3\\-1\end{bmatrix}\in\mathbb{R}^4.
+\]
+We extend $\{v_1,v_2\}$ to a basis of $\mathbb{R}^4$. Let $A$ have rows
+$v_1^\top$ and $v_2^\top$. Then $A$ reduces to
+\[
+  \begin{bmatrix}1&0&-2&2\\0&1&3&-1\end{bmatrix}.
+\]
+A basis for $\operatorname{N}(A)=\operatorname{R}(A)^\perp$ is
+\[
+  v_3=\begin{bmatrix}2\\-3\\1\\0\end{bmatrix},\qquad
+  v_4=\begin{bmatrix}-2\\1\\0\\1\end{bmatrix}.
+\]
+We claim $\{v_1,v_2,v_3,v_4\}$ is a basis. Suppose
+$c_1v_1+c_2v_2+c_3v_3+c_4v_4=0$. Then
+$c_1v_1+c_2v_2=-(c_3v_3+c_4v_4)$. The left side lies in $V$ and the
+right side lies in $V^\perp$. Since $V\cap V^\perp=\{0\}$, both sides
+are zero. Independence of $\{v_1,v_2\}$ and of $\{v_3,v_4\}$ gives
+$c_1=\cdots=c_4=0$. Thus the four vectors form a basis of
+$\mathbb{R}^4$.
+\end{example}
+
+We now give explicit bases for the four fundamental subspaces.
+
+\begin{theorem}
+\label{thm:3.59}
+Let $A$ be an $m\times n$ matrix. Let $U$ and $R$ be an echelon form and
+the reduced echelon form of $A$, respectively, and write $EA=U$.
+\begin{enumerate}[label=(\arabic*)]
+  \item The transposes of the nonzero rows of $U$ (or of $R$) form a
+        basis for $\operatorname{R}(A)$.
+  \item In the general solution of $Ax=0$ read from $Rx=0$, set each
+        free variable equal to $1$ and the others equal to $0$. The
+        resulting vectors form a basis for $\operatorname{N}(A)$.
+  \item The pivot columns of $A$ form a basis for $\operatorname{C}(A)$.
+  \item The transposes of the rows of $E$ that correspond to the zero
+        rows of $U$ form a basis for $\operatorname{N}(A^\top)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For simplicity, suppose the pivots of $R$ lie in the first $r$ columns.
+Then
+\[
+  R=\left[\begin{array}{cccccc}
+    1&\cdots&0&b_{1,r+1}&\cdots&b_{1n}\\
+    \vdots&\ddots&\vdots&\vdots&&\vdots\\
+    0&\cdots&1&b_{r,r+1}&\cdots&b_{rn}\\
+    0&\cdots&0&0&\cdots&0
+  \end{array}\right].
+\]
+For (1), row operations preserve the row space. The nonzero rows
+$U_1,\dots,U_r$ span $\operatorname{R}(U)$ and are independent because
+their pivot entries are nonzero and the earlier entries of later rows are
+zero. Thus they form a basis.
+
+For (2), the equations $Rx=0$ express $x_1,\dots,x_r$ in terms of the
+free variables $x_{r+1},\dots,x_n$:
+\[
+  x_i=-\sum_{j=r+1}^n b_{ij}x_j,\qquad i=1,\dots,r.
+\]
+Setting one free variable equal to $1$ and the others to $0$ gives the
+vectors
+\[
+  \begin{bmatrix}-b_{1,r+1}\\ \vdots\\ -b_{r,r+1}\\ 1\\ 0\\ \vdots\\ 0\end{bmatrix},
+  \quad\dots,\quad
+  \begin{bmatrix}-b_{1n}\\ \vdots\\ -b_{rn}\\ 0\\ \vdots\\ 0\\ 1\end{bmatrix}.
+\]
+They span $\operatorname{N}(A)$ by the formula above. Their free-variable
+entries show that they are independent.
+
+For (3), the first $r$ columns of $A$ are independent because the only
+solution of $c_1a_1+\cdots+c_ra_r=0$ is $c_1=\cdots=c_r=0$; look at the
+first $r$ columns of $R$. Also, each basis vector of
+$\operatorname{N}(A)$ gives a relation
+\[
+  -b_{1j}a_1-\cdots-b_{rj}a_r+a_j=0,\qquad j=r+1,\dots,n.
+\]
+Thus every other column is a combination of $a_1,\dots,a_r$, and the
+pivot columns span $\operatorname{C}(A)$.
+
+For (4), the first $r$ rows of $U$ are independent, while the last $m-r$
+rows are zero. From $EA=U$, the last $m-r$ rows of $E$ are the
+coefficients of relations among the rows of $A$ that give zero. They
+span $\operatorname{N}(A^\top)$ and are independent because $E$ is
+nonsingular. Hence they form a basis.
+\end{proof}
+
+\begin{example}
+\label{ex:3.60}
+Let
+\[
+  A=\begin{bmatrix}
+    1&1&2&0&0\\
+    0&1&1&-1&-1\\
+    1&1&2&1&2\\
+    2&1&3&-1&-3
+  \end{bmatrix}.
+\]
+The reduced echelon form is
+\[
+  R=\begin{bmatrix}
+    1&0&1&0&-1\\
+    0&1&1&0&1\\
+    0&0&0&1&2\\
+    0&0&0&0&0
+  \end{bmatrix},
+\]
+and $U$ is obtained by one row operation:
+\[
+  U=\begin{bmatrix}
+    1&1&2&0&0\\
+    0&1&1&-1&-1\\
+    0&0&0&1&2\\
+    0&0&0&0&0
+  \end{bmatrix},\qquad
+  E=\begin{bmatrix}
+    1&0&0&0\\
+    0&1&0&0\\
+    -1&0&1&0\\
+    -4&1&2&1
+  \end{bmatrix}.
+\]
+By Theorem~\ref{thm:3.59}, a basis for $\operatorname{R}(A)$ is
+$(1,1,2,0,0)^\top$, $(0,1,1,-1,-1)^\top$, $(0,0,0,1,2)^\top$. A basis
+for $\operatorname{N}(A)$ is $(-1,-1,1,0,0)^\top$ and
+$(1,-1,0,-2,1)^\top$. The pivot columns $1,2,4$ of $A$ form a basis for
+$\operatorname{C}(A)$. Finally, the bottom row of $E$ gives
+$(-4,1,2,1)^\top$ as a basis for $\operatorname{N}(A^\top)$. Note that
+$\dim\operatorname{R}(A)=\dim\operatorname{C}(A)=3$,
+$\dim\operatorname{N}(A)=2$, and
+$\dim\operatorname{N}(A^\top)=1$.
+\end{example}
+
+\begin{theorem}
+\label{thm:3.61}
+Let $A$ be an $m\times n$ matrix of rank $r$. Then
+\[
+  \dim\operatorname{R}(A)=\dim\operatorname{C}(A)=r,\qquad
+  \dim\operatorname{N}(A)=n-r,\qquad
+  \dim\operatorname{N}(A^\top)=m-r.
+\]
+\end{theorem}
+
+\begin{proof}
+There are $r$ pivots, one in each nonzero row of an echelon form, so
+$\dim\operatorname{R}(A)=r$. Also, $\operatorname{C}(A)$ has one basis
+vector for each pivot, so $\dim\operatorname{C}(A)=r$. The nullspace has
+one basis vector for each free variable. There are $n-r$ free variables,
+so $\dim\operatorname{N}(A)=n-r$. Finally, an echelon form has $m-r$
+zero rows, so the basis of Theorem~\ref{thm:3.59}(4) has $m-r$ vectors.
+\end{proof}
+
+\begin{corollary}[Nullity-rank theorem]
+\label{cor:3.62}
+Let $A$ be an $m\times n$ matrix. Then
+\[
+  \operatorname{nullity}(A)+\operatorname{rank}(A)=n,
+\]
+where $\operatorname{nullity}(A)=\dim\operatorname{N}(A)$.
+\end{corollary}
+
+\begin{proof}
+This is the second identity in Theorem~\ref{thm:3.61}.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.finrank_nullspace_add_finrank_columnSpace}
+\leancaption{Lean proof: the rank-nullity theorem for a matrix as a linear map}
+\begin{leancode}
+-- Lean proof: the rank-nullity theorem for a matrix as a linear map.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+noncomputable section
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+def nullspace {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : Submodule ℝ (Vec n) :=
+  (Matrix.toEuclideanLin A).ker
+
+def columnSpace {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) : Submodule ℝ (Vec m) :=
+  (Matrix.toEuclideanLin A).range
+
+theorem finrank_nullspace_add_finrank_columnSpace {m n : ℕ}
+    (A : Matrix (Fin m) (Fin n) ℝ) :
+    Module.finrank ℝ (nullspace A) + Module.finrank ℝ (columnSpace A) = n := by
+  change Module.finrank ℝ (Matrix.toEuclideanLin A).ker +
+    Module.finrank ℝ (Matrix.toEuclideanLin A).range = n
+  rw [add_comm]
+  have h := LinearMap.finrank_range_add_finrank_ker (Matrix.toEuclideanLin A)
+  rw [finrank_euclideanSpace_fin] at h
+  exact h
+
+end
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{proposition}
+\label{prop:3.63}
+Let $V\subset\mathbb{R}^n$ be a $k$-dimensional subspace. Then
+$\dim V^\perp=n-k$.
+\end{proposition}
+
+\begin{proof}
+Choose a basis $v_1,\dots,v_k$ for $V$, and let $A$ be the $k\times n$
+matrix whose rows are these vectors. Then $\operatorname{R}(A)=V$ and
+$\operatorname{rank}(A)=k$. By Proposition~\ref{prop:3.24},
+$V^\perp=\operatorname{N}(A)$. Theorem~\ref{thm:3.61} gives
+$\dim V^\perp=\dim\operatorname{N}(A)=n-k$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.finrank_orthogonal_eq_sub}
+\leancaption{Lean proof: the orthogonal complement of a k-dimensional subspace has dimension n - k}
+\begin{leancode}
+-- Lean proof: the orthogonal complement of a k-dimensional subspace has dimension n - k.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem finrank_orthogonal_eq_sub {n k : ℕ} (V : Submodule ℝ (Vec n))
+    (hk : Module.finrank ℝ V = k) :
+    Module.finrank ℝ Vᗮ = n - k := by
+  have hn : Module.finrank ℝ (Vec n) = n := finrank_euclideanSpace_fin
+  have h' : k + Module.finrank ℝ Vᗮ = n := by
+    calc k + Module.finrank ℝ Vᗮ
+        = Module.finrank ℝ V + Module.finrank ℝ Vᗮ := by rw [hk]
+      _ = Module.finrank ℝ (Vec n) := Submodule.finrank_add_finrank_orthogonal V
+      _ = n := hn
+  exact (Nat.add_sub_cancel_left k (Module.finrank ℝ Vᗮ)).symm.trans
+    (congrArg (fun m => m - k) h')
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{theorem}
+\label{thm:3.64}
+Let $V\subset\mathbb{R}^n$ be a subspace. Then every vector in
+$\mathbb{R}^n$ can be written uniquely as the sum of a vector in $V$ and
+a vector in $V^\perp$. In particular,
+$\mathbb{R}^n=V+V^\perp$.
+\end{theorem}
+
+\begin{proof}
+Let $v_1,\dots,v_k$ be a basis for $V$, and let $v_{k+1},\dots,v_n$ be a
+basis for $V^\perp$; here we use Proposition~\ref{prop:3.63} to see that
+there are $n-k$ such vectors. Suppose
+\[
+  c_1v_1+\cdots+c_nv_n=0.
+\]
+Then $c_1v_1+\cdots+c_kv_k=-(c_{k+1}v_{k+1}+\cdots+c_nv_n)$. The left
+side lies in $V$ and the right side lies in $V^\perp$. Since
+$V\cap V^\perp=\{0\}$, both sides are zero. Independence of the two
+bases gives $c_1=\cdots=c_n=0$. Thus the combined list is an independent
+set of $n$ vectors in $\mathbb{R}^n$. By Proposition~\ref{prop:3.56}, it
+spans $\mathbb{R}^n$. Hence every $x\in\mathbb{R}^n$ can be written as
+\[
+  x=(c_1v_1+\cdots+c_kv_k)+(c_{k+1}v_{k+1}+\cdots+c_nv_n),
+\]
+a sum of a vector in $V$ and a vector in $V^\perp$. Uniqueness follows
+from $V\cap V^\perp=\{0\}$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.existsUnique_add_orthogonal}
+\leancaption{Lean proof: every vector is a unique sum of a vector in V and a vector in V perp}
+\begin{leancode}
+-- Lean proof: every vector is a unique sum of a vector in V and a vector in V perp.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+abbrev Vec (n : ℕ) := EuclideanSpace ℝ (Fin n)
+
+theorem existsUnique_add_orthogonal {n : ℕ} (V : Submodule ℝ (Vec n))
+    (x : Vec n) :
+    ∃ (u : V) (v : Vᗮ), (u : Vec n) + v = x ∧
+      ∀ (r : V) (s : Vᗮ), (r : Vec n) + s = x → r = u ∧ s = v :=
+  Submodule.existsUnique_add_of_isCompl (Submodule.isCompl_orthogonal V) x
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{example}
+\label{ex:3.65}
+Let $V=\operatorname{span}(v_1,v_2)\subset\mathbb{R}^4$, where
+\[
+  v_1=\begin{bmatrix}1\\0\\1\\-1\end{bmatrix},\qquad
+  v_2=\begin{bmatrix}0\\1\\1\\1\end{bmatrix}.
+\]
+Let $A=\begin{bmatrix}1&0&1&-1\\0&1&1&1\end{bmatrix}$, so
+$V=\operatorname{R}(A)$ and $V^\perp=\operatorname{N}(A)$. A basis for
+$V^\perp$ is $v_3=(-1,-1,1,0)^\top$ and $v_4=(1,-1,0,1)^\top$. To write
+$b=(b_1,b_2,b_3,b_4)$ as a sum of a vector in $V$ and a vector in
+$V^\perp$, solve for coordinates in the basis $v_1,\dots,v_4$:
+\[
+  b=\frac{b_1-b_3+b_4}{3}v_1
+   +\frac{b_2+b_3+b_4}{3}v_2
+   +\frac{-b_1-b_2+b_3}{3}v_3
+   +\frac{b_1-b_2+b_4}{3}v_4.
+\]
+The first two terms lie in $V$ and the last two lie in $V^\perp$. In this
+example the four vectors are mutually orthogonal, so each coordinate
+$c_i$ is $(b\cdot v_i)/\|v_i\|^2$.
+\end{example}
+
+\begin{proposition}
+\label{prop:3.66}
+Let $A$ be an $m\times n$ matrix. For each $b\in\operatorname{C}(A)$,
+there is a unique vector $x_0\in\operatorname{R}(A)$ such that
+$Ax_0=b$.
+\end{proposition}
+
+\begin{proof}
+Let $v_1,\dots,v_r$ be a basis for $\operatorname{R}(A)$. Then
+$Av_1,\dots,Av_r$ are $r$ vectors in $\operatorname{C}(A)$. They are
+linearly independent: if $\sum c_iAv_i=0$, then
+$A(\sum c_iv_i)=0$, so $\sum c_iv_i\in\operatorname{R}(A)\cap
+\operatorname{N}(A)=\{0\}$, and independence of the $v_i$ gives all
+$c_i=0$. By $\dim\operatorname{C}(A)=r$, these vectors span
+$\operatorname{C}(A)$. Thus every $b\in\operatorname{C}(A)$ equals
+$Ax_0$ for some $x_0\in\operatorname{R}(A)$. If also $Ax_1=b$ with
+$x_1\in\operatorname{R}(A)$, then $x_0-x_1\in\operatorname{R}(A)\cap
+\operatorname{N}(A)=\{0\}$, so $x_0=x_1$.
+\end{proof}
+
+The restriction $\mu_A|_{\operatorname{R}(A)}$ is a bijection from
+$\operatorname{R}(A)$ onto $\operatorname{C}(A)$. If
+$\pi_{\operatorname{R}(A)}$ denotes the projection onto
+$\operatorname{R}(A)$ along $\operatorname{N}(A)$, then the following
+diagram commutes:
+\[
+\begin{tikzcd}
+\mathbb{R}^n \arrow[r, "\mu_A"] \arrow[d, "\pi_{\operatorname{R}(A)}"'] &
+\mathbb{R}^m \\
+\operatorname{R}(A) \arrow[ru, "\mu_A|_{\operatorname{R}(A)}"'] &
+\end{tikzcd}
+\]
+
+\begin{remark}
+\label{rem:3.67}
+The vector $x_0\in\operatorname{R}(A)$ from
+Proposition~\ref{prop:3.66} has least length among all solutions of
+$Ax=b$. Indeed, every solution has the form $x_0+z$ with
+$z\in\operatorname{N}(A)=(\operatorname{R}(A))^\perp$. Then
+$x_0\cdot z=0$, so
+\[
+  \|x_0+z\|^2=\|x_0\|^2+\|z\|^2\ge\|x_0\|^2.
+\]
+Equality holds only when $z=0$.
+\end{remark}
+
+\begin{exercise}
+\label{exc:3.31}
+Find a basis for each subspace and its dimension:
+\begin{enumerate}[label=(\alph*)]
+  \item $\operatorname{span}\{(1,2,3),(3,4,7),(5,-2,3)\}\subset\mathbb{R}^3$;
+  \item $\{x\in\mathbb{R}^4:x_1+x_2+x_3+x_4=0,\ x_2+x_4=0\}$;
+  \item $\operatorname{span}\{(1,2,3)\}^\perp\subset\mathbb{R}^3$;
+  \item $\{x\in\mathbb{R}^5:x_1=x_2,\ x_3=x_4\}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.32}
+For each matrix, give bases for $\operatorname{R}(A)$,
+$\operatorname{N}(A)$, $\operatorname{C}(A)$, and
+$\operatorname{N}(A^\top)$. Check dimensions and orthogonality.
+\[
+  A=\begin{bmatrix}1&2&3\\2&4&6\end{bmatrix},\qquad
+  A=\begin{bmatrix}2&1&3\\4&3&5\\3&3&3\end{bmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.33}
+Find a basis for the intersection of the subspaces
+$\operatorname{span}\{(1,0,1,1),(2,1,1,2)\}$ and
+$\operatorname{span}\{(0,1,1,0),(2,0,1,2)\}$ in $\mathbb{R}^4$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.34}
+Give a basis for the orthogonal complement of each subspace of
+$\mathbb{R}^4$:
+\begin{enumerate}[label=(\alph*)]
+  \item $\operatorname{span}\{(1,0,3,4),(0,1,2,-5)\}$;
+  \item $\{x:x_1+3x_3+4x_4=0,\ x_2+2x_3-5x_4=0\}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.35}
+Let $A$ be a matrix of rank $1$. Show that $A=uv^\top$ for nonzero
+vectors $u,v$. Describe the four fundamental subspaces of $A$ in terms
+of $u$ and $v$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.36}
+Let $V\subset\mathbb{R}^n$ be a subspace, let $\{v_1,\dots,v_k\}$ be a
+basis for $V$, and let $w_1,\dots,w_\ell\in V$ span $V$. Prove that
+$\ell\ge k$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.37}
+Let $V\subset\mathbb{R}^n$ be a subspace, and let
+$\{v_1,\dots,v_k\}\subset V$ be linearly independent. If $\dim V>k$,
+prove that there are vectors $v_{k+1},\dots,v_\ell\in V$ such that
+$\{v_1,\dots,v_\ell\}$ is a basis for $V$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.38}
+Suppose $V$ and $W$ are subspaces of $\mathbb{R}^n$ and $W\subset V$.
+Prove that $\dim W\le\dim V$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.39}
+Let $U$ and $V$ be subspaces of $\mathbb{R}^n$. Prove that
+\[
+  \dim(U+V)=\dim U+\dim V-\dim(U\cap V).
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.40}
+Let $A$ be an $m\times n$ matrix and $B$ an $n\times p$ matrix. Prove
+that $\operatorname{rank}(AB)\le\operatorname{rank}(A)$ and
+$\operatorname{rank}(AB)\le\operatorname{rank}(B)$.
+\end{exercise}
+
+\section{A Graphic Example}
+\label{sec:3.5}
+
+The four fundamental subspaces have a natural meaning in graph theory.
+Let $G$ be a directed graph with $m$ edges and $n$ nodes. Each edge starts
+at one node and ends at another node. Edges meet only at nodes. We number
+the edges $1,\dots,m$ and the nodes $1,\dots,n$.
+
+\begin{definition}[Incidence matrix]
+\label{def:3.68}
+The \emph{incidence matrix} $A$ of a directed graph is the $m\times n$
+matrix with entries
+\[
+  a_{ij}=\begin{cases}
+    -1,&\text{if edge }i\text{ starts at node }j,\\
+    +1,&\text{if edge }i\text{ ends at node }j,\\
+    0,&\text{otherwise}.
+  \end{cases}
+\]
+\end{definition}
+
+Each row of $A$ has one $+1$, one $-1$, and all other entries zero.
+For the triangle with edges $1:1\to2$, $2:2\to3$, $3:3\to1$, the
+incidence matrix is
+\[
+  A=\begin{bmatrix}-1&1&0\\0&-1&1\\1&0&-1\end{bmatrix}.
+\]
+For the graph with four nodes and six edges shown in the source, we get a
+$6\times4$ matrix with two nonzero entries in each row.
+
+\begin{example}[Four interpretations of $Ax=y$]
+\label{ex:3.69}
+If $x_1,\dots,x_n$ are electric potentials at the nodes, then
+$y_1,\dots,y_m$ are the potential differences across the edges. If the
+nodes are points on a mountain road, then $x_j$ can be the elevation of
+node $j$, and $y_i$ is the change in elevation along edge $i$. If the
+edges are pipes and the nodes are joints, then $x_j$ is the water
+pressure at joint $j$, and $y_i$ is the pressure difference across pipe
+$i$.
+\end{example}
+
+By the definition of $A$, the vector $Ax$ has entries
+\[
+  (Ax)_i=x_{\text{end}(i)}-x_{\text{start}(i)}.
+\]
+Thus $x\in\operatorname{N}(A)$ exactly when the potential has the same
+value at the two ends of every edge. When the graph is connected, this
+forces all potentials to be equal. So the constant vector
+$\mathbf{1}=(1,\dots,1)^\top$ spans $\operatorname{N}(A)$. In general,
+$\dim\operatorname{N}(A)$ equals the number of connected pieces of the
+graph.
+
+\lean{LinearAlgebraBook.Chapter3.incidenceMatrix_mulVec_eq_zero_iff}
+\leancaption{Lean proof: the kernel of an incidence matrix consists of potentials constant on every edge}
+\begin{leancode}
+-- Lean proof: the kernel of an incidence matrix consists of potentials constant on every edge.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+def incidenceMatrix {m n : ℕ} (src dst : Fin m → Fin n) :
+    Matrix (Fin m) (Fin n) ℝ :=
+  fun e j => (if j = dst e then (1 : ℝ) else 0) -
+    (if j = src e then (1 : ℝ) else 0)
+
+theorem incidenceMatrix_mulVec_apply {m n : ℕ} (src dst : Fin m → Fin n)
+    (x : Fin n → ℝ) (e : Fin m) :
+    (incidenceMatrix src dst *ᵥ x) e = x (dst e) - x (src e) := by
+  simp only [incidenceMatrix, Matrix.mulVec, dotProduct, sub_mul,
+    Finset.sum_sub_distrib, ite_mul, one_mul, zero_mul,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+
+theorem incidenceMatrix_mulVec_eq_zero_iff {m n : ℕ} (src dst : Fin m → Fin n)
+    (x : Fin n → ℝ) :
+    incidenceMatrix src dst *ᵥ x = 0 ↔ ∀ e : Fin m, x (dst e) = x (src e) := by
+  constructor
+  · intro h e
+    have he := congrFun h e
+    rw [incidenceMatrix_mulVec_apply] at he
+    exact sub_eq_zero.mp he
+  · intro h
+    funext e
+    rw [incidenceMatrix_mulVec_apply, h e, sub_self]
+    rfl
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+Now consider the transpose $A^\top$. A path in the graph can be encoded
+by a vector $z=(z_1,\dots,z_m)$, where $z_i$ is the net number of times
+edge $i$ is traversed in its direction. Then $A^\top z$ records the
+starting and ending nodes of the path. For example, the path
+$1\to2\to4\to3$ in a four-node graph gives a vector $z$ with
+$A^\top z=(0,-1,1,0)^\top$. Thus the path starts at node $2$ and ends at
+node $3$.
+
+A path is a loop when $A^\top z=0$. Hence vectors in
+$\operatorname{N}(A^\top)$ describe loops in the graph. More generally,
+$\operatorname{N}(A^\top)$ is spanned by vectors that record linear
+combinations of the rows of $A$ equal to zero. For the triangle, the
+vector $(1,1,1)^\top$ lies in $\operatorname{N}(A^\top)$.
+
+What is the column space of $A$? By
+Theorem~\ref{thm:3.28}, $\operatorname{C}(A)=
+\operatorname{N}(A^\top)^\perp$. Hence $y\in\operatorname{C}(A)$ if and
+only if $y$ is orthogonal to every loop vector. For the triangle, this
+gives the constraint
+\[
+  y_1+y_2+y_3=0.
+\]
+This is Kirchhoff's second law: the net voltage drop around any loop is
+zero. For the second graph in the source, the three constraint equations
+are
+\[
+  y_1+y_3+y_6=0,\qquad y_2-y_3+y_4=0,\qquad y_1+y_2+y_5=0.
+\]
+Now let $z_i$ be the current in wire $i$. Kirchhoff's first law says that
+the total current entering a node equals the total current leaving it.
+In matrix form this is
+\[
+  A^\top z=0.
+\]
+For the triangle, the equations are $-z_1+z_3=0$, $z_1-z_2=0$, and
+$z_2-z_3=0$. Thus the currents are equal on all three edges.
+
+\begin{exercise}
+\label{exc:3.41}
+Show that in any graph with $n$ nodes and $n$ edges there is a loop. A
+graph with no loops is a tree. Show that a tree with $n$ nodes has at
+most $n-1$ edges.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.42}
+Let $A$ be the incidence matrix of a connected graph with $n$ nodes.
+Explain why $\operatorname{rank}(A)=n-1$ and why
+$\dim\operatorname{N}(A)=1$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.43}
+For the incidence matrix $A$ of a graph, compute the entries of
+$A^\top A$. Interpret the diagonal entries and the off-diagonal entries
+in terms of the graph.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.44}
+Let $A$ be the incidence matrix of a graph with $m$ edges and $n$ nodes.
+Show that each row of $A$ sums to zero, so
+$A\mathbf{1}=\mathbf{0}$.
+\end{exercise}
+
+\section{Abstract Vector Spaces}
+\label{sec:3.6}
+
+Subspaces of $\mathbb{R}^n$ have addition and scalar multiplication, and
+they obey the same algebra rules as $\mathbb{R}^n$. Many other sets obey
+these rules too, even when they do not look like vectors in Euclidean
+space. Examples include spaces of matrices, spaces of polynomials, and
+spaces of functions. We now give the general definition.
+
+\begin{definition}[Real vector space]
+\label{def:3.73}
+A \emph{real vector space} is a set $V$ with two operations, addition and
+scalar multiplication, satisfying eight properties for all $u,v,w\in V$
+and all $c,d\in\mathbb{R}$:
+\begin{enumerate}[label=(\arabic*)]
+  \item $u+v=v+u$;
+  \item $(u+v)+w=u+(v+w)$;
+  \item there is $0\in V$ with $0+u=u$;
+  \item for each $u\in V$ there is $-u\in V$ with $u+(-u)=0$;
+  \item $c(du)=(cd)u$;
+  \item $c(u+v)=cu+cv$;
+  \item $(c+d)u=cu+du$;
+  \item $1u=u$.
+\end{enumerate}
+\end{definition}
+
+\begin{example}
+\label{ex:3.74}
+We list several vector spaces.
+\begin{enumerate}[label=(\alph*)]
+  \item $\mathbb{R}^n$ is a vector space, and so is every subspace of
+        $\mathbb{R}^n$.
+  \item The empty set is not a vector space, because it has no zero
+        vector.
+  \item Let $M_{m\times n}$ be the set of all $m\times n$ matrices with
+        the usual addition and scalar multiplication. This is a vector
+        space with zero matrix $O$.
+  \item Let $F(I)$ be the set of all real-valued functions on an
+        interval $I\subset\mathbb{R}$. Define
+        $(cf)(t)=cf(t)$ and $(f+g)(t)=f(t)+g(t)$. The zero vector is
+        the zero function. The vector space rules follow from the rules
+        for real numbers at each point $t$.
+  \item Let $\mathbb{R}^\omega$ be the set of all infinite sequences
+        $x=(x_1,x_2,\dots)$ of real numbers. Define operations
+        componentwise: $cx=(cx_1,cx_2,\dots)$ and
+        $x+y=(x_1+y_1,x_2+y_2,\dots)$.
+\end{enumerate}
+\end{example}
+
+\begin{definition}[Subspace of a vector space]
+\label{def:3.75}
+Let $V$ be a vector space. A set $W\subset V$ is a \emph{subspace} if
+$0\in W$, and $W$ is closed under scalar multiplication and addition.
+\end{definition}
+
+\begin{proposition}
+\label{prop:3.76}
+If $V$ is a vector space and $W\subset V$ is a subspace, then $W$ is a
+vector space with the operations of $V$.
+\end{proposition}
+
+\begin{proof}
+All eight rules hold in $W$ because they already hold in $V$. We only need
+to check that each operation gives a result in $W$. Closure under
+addition and scalar multiplication gives this. The additive inverse of
+$w\in W$ is $(-1)w$, which lies in $W$.
+\end{proof}
+
+\begin{example}
+\label{ex:3.77}
+In $M_{n\times n}$, the set $U$ of upper triangular matrices, the set
+$D$ of diagonal matrices, and the set $L$ of lower triangular matrices
+are subspaces.
+\end{example}
+
+\begin{example}
+\label{ex:3.78}
+Fix an $n\times n$ matrix $M$, and let $W=\{A\in M_{n\times n}:AM=MA\}$.
+Then $O\in W$. If $A\in W$ and $c\in\mathbb{R}$, then
+$(cA)M=c(AM)=c(MA)=M(cA)$, so $cA\in W$. If $A,B\in W$, then
+$(A+B)M=AM+BM=MA+MB=M(A+B)$. Thus $W$ is a subspace.
+\end{example}
+
+\begin{example}
+\label{ex:3.79}
+Let $C^0(I)$ be the space of continuous functions on $I$. It is a
+subspace of $F(I)$, because sums and scalar multiples of continuous
+functions are continuous, and the zero function is continuous. The space
+$D(I)$ of functions with a derivative is a subspace of $C^0(I)$. The
+spaces $C^k(I)$ of functions with $k$ continuous derivatives form a
+decreasing chain
+\[
+  C^0(I)\supset C^1(I)\supset C^2(I)\supset\cdots\supset C^\infty(I).
+\]
+Each is a subspace of the previous one.
+\end{example}
+
+\begin{example}
+\label{ex:3.80}
+Let $W\subset\mathbb{R}^\omega$ be the set of sequences that are
+eventually zero: $x_k=0$ for all large $k$. Then $W$ is a subspace.
+Indeed, the zero sequence is in $W$. If $x_k=0$ for $k>n$, then
+$(cx)_k=0$ for $k>n$. If $x_k=0$ for $k>n$ and $y_k=0$ for $k>p$, then
+$(x+y)_k=0$ for $k>\max(n,p)$.
+\end{example}
+
+Let $P$ be the space of all polynomials in the variable $t$. Let $P_k$
+be the subspace of polynomials of degree at most $k$, together with the
+zero polynomial. Scalar multiplication and addition are defined in the
+usual way. Note that the sum of two polynomials of degree $k$ can have
+smaller degree.
+
+\begin{definition}
+\label{def:3.81}
+Let $V$ be a vector space and $v_1,\dots,v_k\in V$. Their \emph{span} is
+\[
+  \operatorname{span}(v_1,\dots,v_k)
+  =\{c_1v_1+\cdots+c_kv_k:c_i\in\mathbb{R}\}.
+\]
+They are \emph{linearly independent} if
+$c_1v_1+\cdots+c_kv_k=0$ implies $c_1=\cdots=c_k=0$. A \emph{basis} is a
+linearly independent list that spans $V$.
+\end{definition}
+
+\begin{example}
+\label{ex:3.82}
+Let $p_1(t)=t+1$, $p_2(t)=t^2+2$, and $p_3(t)=t^2-t$. Suppose
+$c_1p_1+c_2p_2+c_3p_3=0$. Evaluating at $t=-1,0,1$ gives
+\[
+  3c_2+2c_3=0,\qquad c_1+2c_2=0,\qquad 2c_1+3c_2=0.
+\]
+The only solution is $c_1=c_2=c_3=0$. Thus $\{p_1,p_2,p_3\}$ is
+linearly independent in $P$.
+\end{example}
+
+\begin{definition}
+\label{def:3.83}
+A vector space $V$ is \emph{finite-dimensional} if it has a finite basis.
+Otherwise it is \emph{infinite-dimensional}.
+\end{definition}
+
+\begin{example}
+\label{ex:3.84}
+For each positive integer $n$, the space $\mathbb{R}^n$ is a subspace of
+$\mathbb{R}^\omega$ by padding with zeros. Hence $\mathbb{R}^\omega$
+contains subspaces of every dimension and is infinite-dimensional. The
+same argument applies to the space $W$ of eventually zero sequences.
+\end{example}
+
+\begin{proposition}
+\label{prop:3.85}
+Let $V$ be a finite-dimensional vector space with basis $v_1,\dots,v_k$.
+If $w_1,\dots,w_\ell\in V$ and $\ell>k$, then $w_1,\dots,w_\ell$ are
+linearly dependent.
+\end{proposition}
+
+\begin{proof}
+Write $w_j=\sum_{i=1}^k a_{ij}v_i$ and form the $k\times\ell$ matrix
+$A=(a_{ij})$. Since $\ell>k$, there is a nonzero vector $c$ with
+$Ac=0$. Then
+\[
+  \sum_{j=1}^\ell c_jw_j
+  =\sum_{j=1}^\ell c_j\sum_{i=1}^k a_{ij}v_i
+  =\sum_{i=1}^k\left(\sum_{j=1}^\ell a_{ij}c_j\right)v_i
+  =0,
+\]
+which gives a nontrivial relation among the $w_j$.
+\end{proof}
+
+The proof of Theorem~\ref{thm:3.52} now works for every
+finite-dimensional vector space. Hence dimension and the exchange
+arguments carry over.
+
+\begin{proposition}
+\label{prop:3.86}
+Let $f_0(t)=1$, $f_1(t)=t$, $f_2(t)=t^2$, and so on up to $f_k(t)=t^k$.
+Then $\{f_0,f_1,\dots,f_k\}$ is a basis for $P_k$. Thus $\dim P_k=k+1$.
+\end{proposition}
+
+\begin{proof}
+Every polynomial of degree at most $k$ has the form
+$p(t)=a_0+a_1t+\cdots+a_kt^k$, so it lies in the span of the $f_j$.
+Suppose $c_0+c_1t+\cdots+c_kt^k=0$ for every $t$. A nonzero polynomial
+of degree at most $k$ has at most $k$ roots. Since this polynomial is
+zero for all real $t$, it must be the zero polynomial. Thus
+$c_0=c_1=\cdots=c_k=0$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.finrank_degreeLT}
+\leancaption{Lean proof: the monomials form a basis of polynomials of degree at most k}
+\begin{leancode}
+-- Lean proof: the monomials form a basis of polynomials of degree at most k.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+theorem finrank_degreeLT (k : ℕ) :
+    Module.finrank ℝ (Polynomial.degreeLT ℝ (k + 1)) = k + 1 := by
+  rw [Module.finrank_eq_card_basis (Polynomial.degreeLT.basis ℝ (k + 1))]
+  exact Fintype.card_fin (k + 1)
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{example}
+\label{ex:3.87}
+We show directly that $\{1,t,t^2,t^3\}$ is linearly independent.
+Suppose $p(t)=c_0+c_1t+c_2t^2+c_3t^3=0$ for all $t$. Evaluating at $0$
+gives $c_0=0$. Differentiating gives $c_1+2c_2t+3c_3t^2=0$, and
+evaluating at $0$ gives $c_1=0$. A second derivative gives
+$2c_2+6c_3t=0$, so $c_2=0$. A third derivative gives $6c_3=0$, so
+$c_3=0$.
+\end{example}
+
+\begin{example}
+\label{ex:3.88}
+Let $V=\{f\in C^1(\mathbb{R}):f'(t)=f(t)\text{ for all }t\}$. The zero
+function, scalar multiples, and sums of solutions are again solutions.
+So $V$ is a subspace of $C^1(\mathbb{R})$. The function $e^t$ lies in
+$V$. We show that $e^t$ spans $V$. Let $f\in V$ and set
+$g(t)=f(t)e^{-t}$. Then
+\[
+  g'(t)=f'(t)e^{-t}-f(t)e^{-t}=(f'(t)-f(t))e^{-t}=0.
+\]
+By the Mean Value Theorem, $g$ is constant. Thus $f(t)=ce^t$ for some
+constant $c$, so $e^t$ is a basis for $V$.
+\end{example}
+
+\begin{definition}[Inner product space]
+\label{def:3.89}
+A real vector space $V$ is an \emph{inner product space} if every pair
+$u,v\in V$ has a real number $\langle u,v\rangle$ satisfying
+\begin{enumerate}[label=(\roman*)]
+  \item $\langle u,v\rangle=\langle v,u\rangle$;
+  \item $\langle cu,v\rangle=c\langle u,v\rangle$;
+  \item $\langle u+v,w\rangle=\langle u,w\rangle+\langle v,w\rangle$;
+  \item $\langle v,v\rangle\ge0$, with equality only when $v=0$.
+\end{enumerate}
+\end{definition}
+
+\begin{example}
+\label{ex:3.90}
+We give several inner products.
+\begin{enumerate}[label=(\alph*)]
+  \item The dot product on $\mathbb{R}^n$ is an inner product.
+  \item Fix distinct numbers $t_1,\dots,t_{k+1}$, and define on $P_k$
+        \[
+          \langle p,q\rangle=\sum_{i=1}^{k+1}p(t_i)q(t_i).
+        \]
+        If $\langle p,p\rangle=0$, then $p(t_i)=0$ for all $i$. A
+        polynomial of degree at most $k$ with $k+1$ roots is zero.
+  \item On $C^0([a,b])$, define
+        \[
+          \langle f,g\rangle=\int_a^b f(t)g(t)\,dt.
+        \]
+        All four properties follow from properties of the integral.
+\end{enumerate}
+\end{example}
+
+We define length by $\|v\|=\sqrt{\langle v,v\rangle}$ and say that $v$
+and $w$ are orthogonal when $\langle v,w\rangle=0$. The Cauchy-Schwarz
+inequality
+\[
+  |\langle v,w\rangle|\le\|v\|\|w\|
+\]
+holds in every inner product space by the same proof as in $\mathbb{R}^n$.
+It allows us to define the angle between two nonzero vectors.
+
+\lean{LinearAlgebraBook.Chapter3.cauchy_schwarz}
+\leancaption{Lean proof: the Cauchy-Schwarz inequality in a real inner product space}
+\begin{leancode}
+-- Lean proof: the Cauchy-Schwarz inequality in a real inner product space.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+theorem cauchy_schwarz {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (x y : E) : |⟪x, y⟫_ℝ| ≤ ‖x‖ * ‖y‖ :=
+  abs_real_inner_le_norm x y
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{example}
+\label{ex:3.91}
+Let $V=C^0([-1,1])$ with the inner product
+$\langle f,g\rangle=\int_{-1}^1f(t)g(t)\,dt$. Let $U$ be the subspace of
+even functions and $W$ the subspace of odd functions. If $g\in U$ and
+$h\in W$, then
+\[
+  \langle g,h\rangle
+  =\int_{-1}^1g(t)h(t)\,dt
+  =\int_0^1g(t)h(t)\,dt+\int_{-1}^0g(t)h(t)\,dt.
+\]
+Substituting $s=-t$ in the second integral and using $g(-s)=g(s)$ and
+$h(-s)=-h(s)$ shows that the two parts cancel. Hence $U$ and $W$ are
+orthogonal. Every function is a sum of an even and an odd function:
+\[
+  f(t)=\frac{f(t)+f(-t)}{2}+\frac{f(t)-f(-t)}{2}.
+\]
+Thus $V=U+W$. If $f\in U^\perp$, write $f=f_1+f_2$ with $f_1\in U$ and
+$f_2\in W$. Then
+\[
+  0=\langle f,f_1\rangle=\langle f_1,f_1\rangle,
+\]
+so $f_1=0$ and $f\in W$. Hence $W=U^\perp$. Similarly $U=W^\perp$.
+\end{example}
+
+\begin{theorem}[Lagrange interpolation formula]
+\label{thm:3.92}
+Let $(t_1,b_1),\dots,(t_{k+1},b_{k+1})$ be $k+1$ points in the plane
+with distinct $t_i$. Then there is exactly one polynomial $p\in P_k$
+whose graph passes through these points.
+\end{theorem}
+
+\begin{proof}
+For each $i$, define
+\[
+  p_i(t)=\prod_{j\ne i}\frac{t-t_j}{t_i-t_j}.
+\]
+Then $p_i(t_i)=1$ and $p_i(t_j)=0$ for $j\ne i$. Also, $p_i\in P_k$.
+The polynomials $p_1,\dots,p_{k+1}$ have length $1$ and are mutually
+orthogonal for the inner product of Example~\ref{ex:3.90}(b). Hence they
+are linearly independent and form a basis of $P_k$.
+
+Set $p=b_1p_1+\cdots+b_{k+1}p_{k+1}$. Then $p(t_i)=b_i$ for every $i$.
+If $q\in P_k$ also satisfies $q(t_i)=b_i$ for all $i$, then $p-q$ has
+$k+1$ roots. Since $p-q\in P_k$, it must be the zero polynomial. Thus
+$p=q$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter3.lagrange_interpolation_unique}
+\leancaption{Lean proof: the Lagrange interpolation formula for distinct nodes}
+\begin{leancode}
+-- Lean proof: the Lagrange interpolation formula for distinct nodes.
+import Mathlib
+
+open scoped Matrix RealInnerProductSpace InnerProductSpace
+open Matrix
+
+namespace LinearAlgebraBook.Chapter3
+
+theorem lagrange_interpolation_unique {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (t : ι → ℝ) (ht : Set.InjOn t Set.univ) (b : ι → ℝ) :
+    ∃! p : Polynomial.degreeLT ℝ (Fintype.card ι),
+      ∀ i, (p : Polynomial ℝ).eval (t i) = b i := by
+  have hvs : Set.InjOn t (Finset.univ : Finset ι) := by
+    simpa only [Finset.coe_univ] using ht
+  let P : Polynomial ℝ := Lagrange.interpolate Finset.univ t b
+  have hlt : P.degree < Fintype.card ι :=
+    Lagrange.degree_interpolate_lt (s := Finset.univ) (v := t) b hvs
+  refine ⟨⟨P, Polynomial.mem_degreeLT.mpr hlt⟩, ?_, ?_⟩
+  · intro i
+    exact Lagrange.eval_interpolate_at_node b hvs (Finset.mem_univ i)
+  · intro p hp
+    apply Subtype.ext
+    have hpdeg : (p : Polynomial ℝ).degree <
+        Finset.card (Finset.univ : Finset ι) := by
+      have hmem : (p : Polynomial ℝ) ∈
+          Polynomial.degreeLT ℝ (Fintype.card ι) := p.property
+      simpa using (Polynomial.mem_degreeLT.mp hmem)
+    exact Lagrange.eq_interpolate_of_eval_eq b hvs hpdeg (fun i _ => hp i)
+
+end LinearAlgebraBook.Chapter3
+\end{leancode}
+
+\begin{remark}
+\label{rem:3.93}
+If we use the standard basis $1,t,\dots,t^k$ instead, the condition
+$p(t_i)=b_i$ becomes the linear system
+\[
+  \begin{bmatrix}
+    1&t_1&t_1^2&\cdots&t_1^k\\
+    1&t_2&t_2^2&\cdots&t_2^k\\
+    \vdots&\vdots&\vdots&&\vdots\\
+    1&t_{k+1}&t_{k+1}^2&\cdots&t_{k+1}^k
+  \end{bmatrix}
+  \begin{bmatrix}a_0\\a_1\\\vdots\\a_k\end{bmatrix}
+  =\begin{bmatrix}b_1\\b_2\\\vdots\\b_{k+1}\end{bmatrix}.
+\]
+Theorem~\ref{thm:3.92} says that this coefficient matrix is nonsingular
+whenever the $t_i$ are distinct. This is the Vandermonde matrix.
+\end{remark}
+
+\begin{exercise}
+\label{exc:3.45}
+Use the definition of a vector space to prove that $0u=0$ and
+$-u=(-1)u$ for every vector $u\in V$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.46}
+Decide whether each set is linearly independent:
+\begin{enumerate}[label=(\alph*)]
+  \item $\left\{\begin{bmatrix}1&0\\0&1\end{bmatrix},
+    \begin{bmatrix}0&1\\1&0\end{bmatrix},
+    \begin{bmatrix}1&1\\1&-1\end{bmatrix}\right\}\subset M_{2\times2}$;
+  \item $\{t,t+1,t+2\}\subset P_1$;
+  \item $\{1,\cos t,\sin t\}\subset C^\infty(\mathbb{R})$;
+  \item $\{1,\sin^2t,\cos^2t\}\subset C^0(\mathbb{R})$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.47}
+Decide whether each set is a subspace of $M_{2\times2}$. If so, give a
+basis.
+(a) $\{A:A(1,2)^\top=0\}$;
+(b) $\{A:(1,2)^\top\in\operatorname{C}(A)\}$;
+(c) $\{A:\operatorname{rank}(A)=1\}$;
+(d) $\{A:\operatorname{rank}(A)\le1\}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.48}
+Find the dimension of $M_{m\times n}$ and give a basis.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.49}
+Check that the spaces $U,D,L$ of Example~\ref{ex:3.77} are subspaces
+of $M_{n\times n}$. Find their dimensions.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.50}
+Decide whether each set is a subspace of $C^0(\mathbb{R})$. If so, give
+a basis and its dimension.
+(a) $\{f:f(1)=2\}$;
+(b) $\{f\in P_2:\int_0^1f(t)\,dt=0\}$;
+(c) $\{f\in C^2(\mathbb{R}):f''(t)+f(t)=0\}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.51}
+Define the trace of an $n\times n$ matrix by
+$\operatorname{tr}(A)=\sum_{i=1}^na_{ii}$. Show that
+$\operatorname{tr}(A)=\operatorname{tr}(A^\top)$,
+$\operatorname{tr}(A+B)=\operatorname{tr}A+\operatorname{tr}B$, and
+$\operatorname{tr}(cA)=c\operatorname{tr}A$. Prove that
+$\operatorname{tr}(AB)=\operatorname{tr}(BA)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.52}
+Let $A,B\in M_{n\times n}$. Show that
+$\langle A,B\rangle=\operatorname{tr}(A^\top B)$ defines an inner product
+on $M_{n\times n}$. Show that symmetric and skew-symmetric matrices are
+orthogonal complements under this inner product.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.53}
+Show that a polynomial of degree $k$ has at most $k$ roots unless it is
+the zero polynomial. Use the root-factor theorem: if $p(c)=0$, then
+$p(t)=(t-c)q(t)$ for some polynomial $q$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.54}
+Let $g(t)=1$. Using the inner product on $C^0([-1,1])$ from
+Example~\ref{ex:3.90}(c), find the orthogonal complement of
+$\operatorname{span}(g)$ in $P_1$ and in $P_2$.
+\end{exercise}
+
+\begin{exercise}
+\label{exc:3.55}
+Use the inner product from Example~\ref{ex:3.90}(c) to show that
+$1$, $\cos t$, $\sin t$, $\cos 2t$, $\sin 2t$, $\dots$, $\cos nt$,
+$\sin nt$ are orthogonal in $C^\infty([-\pi,\pi])$.
+\end{exercise}
+
+\section*{Selected Answers}
+\addcontentsline{toc}{section}{Selected Answers}
+
+\begin{enumerate}[label={},leftmargin=0pt]
+\item[\textbf{3.1}] (a) No, it does not contain $0$. (b) No, a scalar
+multiple of a vector can leave the set. (c) No, it does not contain $0$.
+(d) Yes, it is $\{0\}$.
+\item[\textbf{3.2}] (a) No, the two vectors span a plane. (b) No, the
+three vectors lie in the plane $x_3=x_1$. (c) Yes. (d) Yes.
+\item[\textbf{3.3}] The second criterion says nothing when the set is
+empty. Also, $0v=0$ needs the scalar $0$, which is a number and not a
+vector. The proof uses properties of the vector space.
+\item[\textbf{3.6}] $U\cap V$ is a subspace: it contains $0$, and sums
+and multiples stay in both spaces. The union need not be a subspace.
+Take the two coordinate axes in $\mathbb{R}^2$.
+\item[\textbf{3.7}] Every $u+v$ with $u\in U$ and $v\in V$ lies in $W$,
+because $W$ is closed under addition. Hence $U+V\subset W$.
+\item[\textbf{3.9}] If $v\in V\cap V^\perp$, then $v\cdot v=0$, so
+$v=0$.
+\item[\textbf{3.11}] If $v\in V$ and $w\in V^\perp$, then $v\cdot w=0$,
+so $v\in(V^\perp)^\perp$. If $V\subset W$ and $x\in W^\perp$, then $x$
+is orthogonal to every vector of $W$, hence to every vector of $V$.
+\item[\textbf{3.12}] A vector is orthogonal to every $u+v$ if and only
+if it is orthogonal to all $u\in U$ and all $v\in V$.
+\item[\textbf{3.21}] (a) Yes. (b) Yes. (c) Yes, determinant $-1$.
+(d) Yes, determinant $16$.
+\item[\textbf{3.23}] Put the $k$ vectors as columns of an $n\times k$
+matrix. The matrix has rank at most $n<k$, so the system has a nonzero
+solution. Thus at most $n$ vectors can be linearly independent.
+\item[\textbf{3.24}] Suppose $a(v-w)+b(2v+w)=0$. Then
+$(a+2b)v+(-a+b)w=0$. Independence gives $a+2b=0$ and $-a+b=0$, so
+$a=b=0$.
+\item[\textbf{3.26}] Dot the relation $\sum c_iv_i=0$ with $v_j$.
+Orthogonality gives $c_j\|v_j\|^2=0$, so $c_j=0$.
+\item[\textbf{3.27}] Independence follows from Exercise~\ref{exc:3.26}.
+There are $n$ independent vectors in $\mathbb{R}^n$, so they span. The
+coordinate of $x$ in the $v_i$-slot is
+$(x\cdot v_i)/\|v_i\|^2$.
+\item[\textbf{3.29}] Extend a relation among the first $\ell$ vectors by
+zero coefficients for the remaining vectors.
+\item[\textbf{3.34}] (a) Solve $x_1+3x_3+4x_4=0$ and
+$x_2+2x_3-5x_4=0$. A basis is $(-3,-2,1,0)$ and
+$(-4,5,0,1)$.
+\item[\textbf{3.36}] A basis of $V$ is an independent set, so it has at
+most $\ell$ vectors by Proposition~\ref{prop:3.51}. Hence $k\le\ell$.
+\item[\textbf{3.39}] Start with a basis of $U\cap V$, extend it to a
+basis of $U$, and also extend it to a basis of $V$. The union spans
+$U+V$ and is independent; count its vectors.
+\item[\textbf{3.46}] (a) Yes. (b) No, $f_1-2f_2+f_3=0$. (c) Yes.
+(d) No, $1=\sin^2t+\cos^2t$.
+\item[\textbf{3.49}] Their dimensions are $n(n+1)/2$, $n$, and
+$n(n+1)/2$. Use the matrix units $E_{ij}$ with $i\le j$, $i=j$, and
+$i\ge j$.
+\item[\textbf{3.51}] $\operatorname{tr}(AB)=\sum_i\sum_j a_{ij}b_{ji}
+=\sum_j\sum_i b_{ji}a_{ij}=\operatorname{tr}(BA)$.
+\item[\textbf{3.54}] In $P_1$ the complement is spanned by $t$. In $P_2$
+it is spanned by $t$ and $t^2-1/3$.
+\item[\textbf{3.55}] Use the product-to-sum formulas for $\cos$ and
+$\sin$. Integrals of $\cos kt$ and $\sin kt$ over a full period are
+zero.
+\end{enumerate}

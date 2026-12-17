@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Linear Algebra: A Geometric Approach — An Undergraduate Rewrite</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 8.5in; height: 11in; overflow: hidden; }
+  body {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    font-family: 'Inter', 'DejaVu Sans', sans-serif;
+    color: #101c3d;
+    background:
+      linear-gradient(rgba(16,28,61,0.045) 1px, transparent 1px) 0 0 / 0.25in 0.25in,
+      linear-gradient(90deg, rgba(16,28,61,0.045) 1px, transparent 1px) 0 0 / 0.25in 0.25in,
+      radial-gradient(75% 55% at 92% 6%, rgba(224,71,90,0.10) 0%, rgba(224,71,90,0) 58%),
+      radial-gradient(70% 55% at 62% 100%, rgba(37,87,214,0.12) 0%, rgba(37,87,214,0) 62%),
+      #f4f6fb;
+    position: relative;
+  }
+  .rail {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 1.02in;
+    background: linear-gradient(180deg, #0d1838 0%, #16338a 48%, #2557d6 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 0.52in 0 0.5in 0;
+  }
+  .rail .mark { width: 0.50in; height: 0.50in; }
+  .rail .vtext {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font-size: 9pt; letter-spacing: 0.30em; text-transform: uppercase;
+    color: rgba(255,255,255,0.88); font-weight: 600;
+  }
+  .rail .dot { width: 0.11in; height: 0.11in; border-radius: 50%; background: #e0475a; }
+  .content {
+    position: absolute; left: 1.42in; right: 0.62in; top: 0.54in; bottom: 0.50in;
+    display: flex; flex-direction: column;
+  }
+  .kicker { font-size: 8.8pt; letter-spacing: 0.22em; text-transform: uppercase; color: #4a5b82; font-weight: 600; }
+  .kicker .slash { color: #e0475a; padding: 0 0.35em; }
+  h1 { margin: 0.22in 0 0 0; font-family: 'Inter Display', 'Inter', sans-serif; font-weight: 800; font-size: 58pt; line-height: 0.94; letter-spacing: -0.026em; color: #101c3d; }
+  h1 .second { color: #2557d6; }
+  h1 .tick { color: #e0475a; }
+  .subtitle { margin-top: 0.18in; display: flex; align-items: center; gap: 0.16in; }
+  .subtitle .bar { width: 0.62in; height: 4px; background: #e0475a; border-radius: 2px; }
+  .subtitle .txt { font-family: 'EB Garamond', 'DejaVu Serif', serif; font-style: italic; font-size: 25.5pt; color: #1f315e; line-height: 1; }
+  .hero {
+    position: relative; flex: 1; margin-top: 0.20in;
+    border: 1.3px solid rgba(16,28,61,0.32); border-radius: 10px;
+    background: rgba(255,255,255,0.72);
+    box-shadow: 0 10px 26px rgba(16,28,61,0.08);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: ""; position: absolute; left: 0; top: 0; width: 0.72in; height: 0.20in;
+    background: #2557d6; border-bottom-right-radius: 8px;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: 0; bottom: 0; width: 0.20in; height: 0.72in;
+    background: #e0475a; border-top-left-radius: 8px;
+  }
+  #stage { position: absolute; inset: 0.14in 0.12in 0.10in 0.12in; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+  #overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  #overlay .lbl { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; color: #101c3d; font-size: 18pt; }
+  #overlay .lbl.small { font-size: 15pt; }
+  #overlay .lbl.cobalt { color: #2557d6; }
+  #overlay .lbl.coral { color: #e0475a; }
+  #overlay .lbl.slate { color: #56688f; }
+  #overlay .lbl.ink { color: #101c3d; }
+  .eq {
+    margin-top: 0.16in; padding-top: 0.12in;
+    border-top: 1.4px solid rgba(16,28,61,0.28);
+    text-align: center; color: #1f315e;
+  }
+  .eq .katex { font-size: 11.8pt !important; }
+  .foot { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 0.16in; }
+  .author { font-size: 17.5pt; font-weight: 700; letter-spacing: -0.005em; color: #101c3d; }
+  .affil { font-size: 8.6pt; line-height: 1.35; color: #4a5b82; margin-top: 4px; }
+  .meta { font-size: 8.3pt; letter-spacing: 0.11em; text-transform: uppercase; color: #6c7a99; margin-top: 6px; }
+  .meta .v { color: #e0475a; font-weight: 700; }
+  .support { display: flex; align-items: center; gap: 0.14in; text-align: right; }
+  .support img { width: 0.58in; height: 0.58in; border-radius: 50%; }
+  .support .txt { font-size: 9.2pt; line-height: 1.35; color: #31446f; }
+  .support .txt b { display: block; font-weight: 600; color: #101c3d; }
+  .url { font-size: 7.4pt; color: #56688f; margin-top: 5px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="rail">
+  <svg class="mark" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="7" y="7" width="34" height="34" rx="4"/>
+      <path d="M24 12v24M12 24h24"/>
+    </g>
+    <circle cx="24" cy="24" r="3.6" fill="#e0475a"/>
+  </svg>
+  <div class="vtext">Linear Algebra &middot; A Geometric Approach</div>
+  <div class="dot"></div>
+</div>
+
+<div class="content">
+  <div class="kicker">Undergraduate Rewrite <span class="slash">/</span> Vectors, Matrices, Spaces</div>
+  <h1>Linear<br><span class="second">Algebra<span class="tick">.</span></span></h1>
+  <div class="subtitle">
+    <div class="bar"></div>
+    <div class="txt">A Geometric Approach</div>
+  </div>
+
+  <div class="hero">
+    <div id="stage">
+      <div id="overlay"></div>
+    </div>
+  </div>
+
+  <div class="eq" id="eq"></div>
+
+  <div class="foot">
+    <div>
+      <div class="author">Abderrahim Adrabi</div>
+      <div class="affil">Faculty of Sciences and Faculty of Educational Sciences<br>Mohammed V University in Rabat, Morocco</div>
+      <div class="meta">Chapters 1&ndash;7&ensp;&middot;&ensp;Lean 4 companion&ensp;&middot;&ensp;<span class="v">Version v0.1</span></div>
+    </div>
+    <div class="support">
+      <div class="txt"><b>Supported by</b>Open Math OS</div>
+      <img src="openmathos-logo.png" alt="Open Math OS">
+    </div>
+  </div>
+  <div class="url" style="text-align:right">github.com/abderrahim-lectures/linear-algebra</div>
+</div>
+
+<script src="katex/katex.min.js"></script>
+<script type="module">
+import * as THREE from './three/three.module.min.js';
+
+const stage = document.getElementById('stage');
+const overlay = document.getElementById('overlay');
+const W = stage.clientWidth, H = stage.clientHeight;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(26, W / H, 0.1, 100);
+camera.position.set(2.35, 2.55, 4.55);
+camera.lookAt(0.42, 0.34, 0.16);
+camera.updateMatrixWorld();
+camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(3);
+renderer.setSize(W, H, false);
+renderer.domElement.style.width = '100%';
+renderer.domElement.style.height = '100%';
+stage.insertBefore(renderer.domElement, overlay);
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+const key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(5, 8, 7); scene.add(key);
+const fill = new THREE.DirectionalLight(0xbcd0ff, 0.9); fill.position.set(-6, 3, 4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffc7cf, 0.75); rim.position.set(-2, 4, -6); scene.add(rim);
+
+const INK = 0x101c3d, COBALT = 0x2557d6, CORAL = 0xe0475a, SLATE = 0x7188c4;
+
+// The plane W = span{u, v} and a point b in R^3 with its orthogonal
+// projection p = proj_W b. The residual r = b - p is orthogonal to W.
+const u = new THREE.Vector3(1.35, 0.15, 0.25);
+const v = new THREE.Vector3(-0.25, 0.95, -0.75);
+const b = new THREE.Vector3(0.95, 1.00, 1.15);
+const uu = u.dot(u), vv = v.dot(v), uv = u.dot(v);
+const det = uu * vv - uv * uv;
+const bu = b.dot(u), bv = b.dot(v);
+const c1 = (bu * vv - bv * uv) / det;
+const c2 = (uu * bv - uv * bu) / det;
+const p = u.clone().multiplyScalar(c1).add(v.clone().multiplyScalar(c2));
+const r = b.clone().sub(p);
+
+function point(s, t) {
+  return u.clone().multiplyScalar(s).add(v.clone().multiplyScalar(t));
+}
+const A0 = -0.55, A1 = 1.45, B0 = -0.55, B1 = 1.40;
+
+// Plane patch.
+const P00 = point(A0, B0), P10 = point(A1, B0), P11 = point(A1, B1), P01 = point(A0, B1);
+const quadGeo = new THREE.BufferGeometry();
+quadGeo.setAttribute('position', new THREE.Float32BufferAttribute([
+  ...P00.toArray(), ...P10.toArray(), ...P11.toArray(),
+  ...P00.toArray(), ...P11.toArray(), ...P01.toArray(),
+], 3));
+quadGeo.computeVertexNormals();
+const quadMat = new THREE.MeshStandardMaterial({
+  color: COBALT, transparent: true, opacity: 0.13, side: THREE.DoubleSide,
+  roughness: 0.9, metalness: 0.0, depthWrite: false,
+});
+scene.add(new THREE.Mesh(quadGeo, quadMat));
+
+// Plane grid lines.
+function line(a, b, color, opacity) {
+  const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+  const m = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  scene.add(new THREE.Line(g, m));
+}
+for (let i = 0; i <= 5; i++) {
+  const s = A0 + (A1 - A0) * i / 5;
+  line(point(s, B0), point(s, B1), COBALT, 0.20);
+}
+for (let j = 0; j <= 5; j++) {
+  const t = B0 + (B1 - B0) * j / 5;
+  line(point(A0, t), point(A1, t), COBALT, 0.20);
+}
+line(P00, P10, COBALT, 0.55);
+line(P10, P11, COBALT, 0.55);
+line(P11, P01, COBALT, 0.55);
+line(P01, P00, COBALT, 0.55);
+
+function arrow(a, bEnd, color, opts = {}) {
+  const radius = opts.radius || 0.024;
+  const headR = opts.headR || 0.070;
+  const headL = opts.headL || 0.21;
+  const gap = 0.075;
+  const dir = new THREE.Vector3().subVectors(bEnd, a);
+  const len = dir.length();
+  dir.normalize();
+  const start = a.clone().addScaledVector(dir, gap);
+  const tip = bEnd.clone().addScaledVector(dir, -gap);
+  const shaftEnd = tip.clone().addScaledVector(dir, -headL);
+  const shaftLen = Math.max(0.02, start.distanceTo(shaftEnd));
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.22 });
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, shaftLen, 20), mat);
+  shaft.position.copy(start).addScaledVector(dir, shaftLen / 2);
+  shaft.quaternion.copy(q);
+  scene.add(shaft);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(headR, headL, 24), mat);
+  cone.position.copy(shaftEnd).addScaledVector(dir, headL / 2);
+  cone.quaternion.copy(q);
+  scene.add(cone);
+}
+
+const O = new THREE.Vector3(0, 0, 0);
+arrow(O, u, SLATE, { radius: 0.019, headR: 0.058, headL: 0.18 });
+arrow(O, v, SLATE, { radius: 0.019, headR: 0.058, headL: 0.18 });
+arrow(O, p, COBALT, { radius: 0.028, headR: 0.080, headL: 0.23 });
+arrow(O, b, CORAL, { radius: 0.030, headR: 0.086, headL: 0.24 });
+arrow(p, b, INK, { radius: 0.022, headR: 0.066, headL: 0.20 });
+
+// Right-angle marker at p: square in the plane of directions (p -> O) and r.
+const d1 = O.clone().sub(p).normalize();
+const d2 = r.clone().normalize();
+const sz = 0.17;
+const M0 = p.clone().addScaledVector(d1, sz);
+const M1 = p.clone().addScaledVector(d1, sz).addScaledVector(d2, sz);
+const M2 = p.clone().addScaledVector(d2, sz);
+line(M0, M1, INK, 0.55);
+line(M1, M2, INK, 0.55);
+
+// Small spheres at the origin, p and b.
+const dotMat = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.3, metalness: 0.5 });
+const dotCobalt = new THREE.MeshStandardMaterial({ color: COBALT, roughness: 0.3, metalness: 0.5 });
+const dotCoral = new THREE.MeshStandardMaterial({ color: CORAL, roughness: 0.3, metalness: 0.5 });
+for (const [pt, mat, rad] of [[O, dotMat, 0.055], [p, dotCobalt, 0.070], [b, dotCoral, 0.075]]) {
+  const s = new THREE.Mesh(new THREE.SphereGeometry(rad, 28, 20), mat);
+  s.position.copy(pt);
+  scene.add(s);
+}
+
+function project(pt) {
+  const q = pt.clone().project(camera);
+  return [(q.x * 0.5 + 0.5) * W, (-q.y * 0.5 + 0.5) * H];
+}
+function addLabel(tex, pt, dx, dy, cls, small) {
+  const el = document.createElement('span');
+  el.className = 'lbl ' + cls + (small ? ' small' : '');
+  katex.render(tex, el, { throwOnError: false });
+  overlay.appendChild(el);
+  const [x, y] = project(pt);
+  el.style.left = (x + dx) + 'px';
+  el.style.top = (y + dy) + 'px';
+}
+
+addLabel('\\mathbf{u}', u, 20, 12, 'slate', false);
+addLabel('\\mathbf{v}', v, -22, 8, 'slate', false);
+addLabel('\\mathbf{p}', p, 26, 16, 'cobalt', false);
+addLabel('\\mathbf{b}', b, 2, -36, 'coral', false);
+addLabel('\\mathbf{b}-\\mathbf{p}', p.clone().add(b).multiplyScalar(0.5), 14, -30, 'ink', true);
+addLabel('W', point(1.28, 1.18), 0, 0, 'slate', true);
+addLabel('O', O, -16, 16, 'ink', true);
+
+katex.render(
+  '\\mathbf{b} = \\operatorname{proj}_W \\mathbf{b} + (\\mathbf{b} - \\operatorname{proj}_W \\mathbf{b}),' +
+  '\\qquad \\operatorname{proj}_W \\mathbf{b} \\in W, \\qquad \\mathbf{b} - \\operatorname{proj}_W \\mathbf{b} \\in W^{\\perp}',
+  document.getElementById('eq'), { throwOnError: false });
+
+function draw() { renderer.render(scene, camera); }
+draw();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+setTimeout(draw, 300);
+setTimeout(draw, 900);
+window.__coverReady = true;
+</script>
+</body>
+</html>

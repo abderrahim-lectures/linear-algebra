@@ -1,0 +1,1740 @@
+\chapter{Eigenvalues and Eigenvectors}
+\label{chap:6}
+
+In Chapter 5 we used determinants to decide when a matrix is invertible. In
+this chapter we use determinants to find the directions that a linear
+transformation keeps fixed. These directions lead to eigenvalues and
+eigenvectors. They also give a basis in which the transformation is diagonal.
+We study when such a basis exists, how to compute it, and how to use it. We
+then apply the theory to sequences, Markov processes, symmetric matrices and
+quadratic surfaces. We follow Shifrin \cite[Chapter 6]{linear-algebra}.
+
+\section{The Characteristic Polynomial}
+\label{sec:6.1}
+
+Some linear transformations act on an entire line in a very simple way. The
+following example shows the idea.
+
+\begin{example}
+\label{ex:6.1}
+Let
+\[
+  A=\begin{pmatrix} 4 & 0 \\ 0 & 1 \end{pmatrix}.
+\]
+Then
+\[
+  A\begin{pmatrix}1\\0\end{pmatrix}=4\begin{pmatrix}1\\0\end{pmatrix},
+  \qquad
+  A\begin{pmatrix}0\\1\end{pmatrix}=\begin{pmatrix}0\\1\end{pmatrix}.
+\]
+The matrix fixes the two coordinate lines. On the first line it multiplies
+every nonzero vector by $4$. On the second line it keeps every vector fixed.
+\end{example}
+
+The two lines in Example \ref{ex:6.1} are the simplest examples of the
+objects we now name.
+
+\begin{definition}
+\label{def:6.2}
+Let $T\colon V\to V$ be a linear transformation. A nonzero vector
+$\mathbf{v}\in V$ is an \emph{eigenvector} of $T$ if there is a scalar
+$\lambda$ with
+\[
+  T(\mathbf{v})=\lambda\mathbf{v}.
+\]
+The scalar $\lambda$ is the \emph{eigenvalue} of $T$ associated with
+$\mathbf{v}$.
+\end{definition}
+
+An eigenvector of $T$ is a nonzero vector that $T$ multiplies by a scalar, possibly in the
+negative direction. The line through the vector is the same as the line
+through its image.
+
+Recall that a linear transformation $T\colon V\to V$ is diagonalizable if
+there is an ordered basis $\mathcal{B}=(\mathbf{v}_1,\dots,\mathbf{v}_n)$ of
+$V$ for which the matrix of $T$ is diagonal. In symbols, there are scalars
+$\lambda_1,\dots,\lambda_n$ with
+\[
+  T(\mathbf{v}_1)=\lambda_1\mathbf{v}_1,\quad
+  T(\mathbf{v}_2)=\lambda_2\mathbf{v}_2,\quad\dots,\quad
+  T(\mathbf{v}_n)=\lambda_n\mathbf{v}_n.
+\]
+For a matrix $A$ we apply the same words to the linear map
+$\mu_A\colon\mathbb{R}^n\to\mathbb{R}^n$ given by $\mu_A(\mathbf{x})=A\mathbf{x}$.
+If $P$ is the matrix whose columns are $\mathbf{v}_1,\dots,\mathbf{v}_n$,
+and $\Lambda$ is the diagonal matrix with entries $\lambda_1,\dots,\lambda_n$,
+then
+\[
+  AP=P\Lambda, \qquad\text{so}\qquad P^{-1}AP=\Lambda.
+\]
+This is the change-of-basis formula of Chapter 4.
+
+\begin{proposition}
+\label{prop:6.3}
+A linear transformation $T\colon V\to V$ is diagonalizable if and only if
+there is a basis of $V$ consisting of eigenvectors of $T$.
+\end{proposition}
+
+\begin{proof}
+If $T$ is diagonalizable, the basis vectors in the diagonal matrix
+satisfy $T(\mathbf{v}_i)=\lambda_i\mathbf{v}_i$. Each $\mathbf{v}_i$ is
+nonzero, so each is an eigenvector. Conversely, suppose that
+$\mathbf{v}_1,\dots,\mathbf{v}_n$ is a basis of eigenvectors. Write
+$T(\mathbf{v}_i)=\lambda_i\mathbf{v}_i$. The matrix of $T$ in this basis
+has columns $\lambda_i\mathbf{e}_i$, and this matrix is diagonal.
+\end{proof}
+
+\begin{example}
+\label{ex:6.4}
+In Example 8 of Section 3 of Chapter 4 we studied a linear transformation
+with eigenvectors $\mathbf{v}_1$ and $\mathbf{v}_2$. A direct calculation
+gave $T(\mathbf{v}_1)=4\mathbf{v}_1$ and $T(\mathbf{v}_2)=\mathbf{v}_2$.
+Thus $\mathbf{v}_1$ and $\mathbf{v}_2$ are eigenvectors with eigenvalues
+$4$ and $1$.
+\end{example}
+
+To find eigenvectors, it helps to fix an eigenvalue and collect all its
+eigenvectors.
+
+\begin{lemma}
+\label{lem:6.5}
+Let $A$ be an $n\times n$ matrix, and let $\lambda$ be a scalar. Then
+\[
+  E(\lambda)=\{\mathbf{x}\in\mathbb{R}^n: A\mathbf{x}=\lambda\mathbf{x}\}
+  =\operatorname{N}(A-\lambda I)
+\]
+is a subspace of $\mathbb{R}^n$. Moreover, $E(\lambda)\neq\{\mathbf{0}\}$ if
+and only if $\lambda$ is an eigenvalue of $A$. In that case we call
+$E(\lambda)$ the \emph{$\lambda$-eigenspace} of $A$.
+\end{lemma}
+
+\begin{proof}
+For any matrix $M$, the nullspace $\operatorname{N}(M)$ is a subspace.
+Apply this to $M=A-\lambda I$. The equation $(A-\lambda I)\mathbf{x}=\mathbf{0}$
+is the same as $A\mathbf{x}=\lambda\mathbf{x}$. Thus $E(\lambda)$ is a
+subspace. It is nonzero exactly when there is a nonzero vector $\mathbf{x}$
+with $A\mathbf{x}=\lambda\mathbf{x}$. This is the definition of an
+eigenvalue.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter6.IsEigenvector}
+\lean{LinearAlgebraBook.Chapter6.eigenspace}
+\lean{LinearAlgebraBook.Chapter6.mem_eigenspace_iff}
+\lean{LinearAlgebraBook.Chapter6.hasEigenvalue_iff_eigenspace_ne_bot}
+\leancaption{Lean definitions and proof: eigenspaces and the eigenvalue criterion}
+\begin{leancode}
+-- Lean definitions and proof: eigenspaces and the eigenvalue criterion.
+import Mathlib.LinearAlgebra.Eigenspace.Basic
+
+namespace LinearAlgebraBook.Chapter6
+
+variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+
+/-- An eigenvector of `T` with eigenvalue `lam` is a nonzero vector `v` with
+`T v = lam v`. (Definition 6.2.) -/
+def IsEigenvector (T : V →ₗ[K] V) (lam : K) (v : V) : Prop :=
+  v ≠ 0 ∧ T v = lam • v
+
+/-- The `lam`-eigenspace of `T` is the kernel of `T - lam I`. (Lemma 6.5.) -/
+def eigenspace (T : V →ₗ[K] V) (lam : K) : Submodule K V :=
+  LinearMap.ker (T - lam • LinearMap.id)
+
+/-- A vector lies in the `lam`-eigenspace exactly when `T v = lam v`. -/
+theorem mem_eigenspace_iff (T : V →ₗ[K] V) (lam : K) (v : V) :
+    v ∈ eigenspace T lam ↔ T v = lam • v := by
+  rw [eigenspace, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
+    LinearMap.id_apply, sub_eq_zero]
+
+/-- A scalar is an eigenvalue exactly when its eigenspace is nonzero. -/
+theorem hasEigenvalue_iff_eigenspace_ne_bot (T : V →ₗ[K] V) (lam : K) :
+    (∃ v, IsEigenvector T lam v) ↔ eigenspace T lam ≠ ⊥ := by
+  constructor
+  · rintro ⟨v, hv0, hv⟩ hbot
+    have hmem : v ∈ eigenspace T lam := (mem_eigenspace_iff T lam v).mpr hv
+    rw [hbot] at hmem
+    exact hv0 (by simpa using hmem)
+  · intro hne
+    obtain ⟨v, hv, hv0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+    exact ⟨v, hv0, (mem_eigenspace_iff T lam v).mp hv⟩
+
+end LinearAlgebraBook.Chapter6
+\end{leancode}
+
+\begin{proposition}
+\label{prop:6.6}
+Let $A$ be an $n\times n$ matrix. Then $\lambda$ is an eigenvalue of $A$ if
+and only if $\det(A-\lambda I)=0$.
+\end{proposition}
+
+\begin{proof}
+By Lemma \ref{lem:6.5}, the scalar $\lambda$ is an eigenvalue if and only
+if the matrix $A-\lambda I$ has a nonzero nullspace. A square matrix has a
+nonzero nullspace exactly when it is singular. By the determinant criterion
+of Chapter 5, the matrix $A-\lambda I$ is singular exactly when
+$\det(A-\lambda I)=0$.
+\end{proof}
+
+Once we know the eigenvalues, we find the eigenvectors by solving the
+homogeneous system $(A-\lambda I)\mathbf{x}=\mathbf{0}$.
+
+\begin{example}
+\label{ex:6.7}
+Let
+\[
+  A=\begin{pmatrix} 3 & 1 \\ -3 & 7 \end{pmatrix}.
+\]
+We compute
+\[
+  \det(A-tI)=\det\begin{pmatrix} 3-t & 1 \\ -3 & 7-t \end{pmatrix}
+  =(3-t)(7-t)+3=t^2-10t+24.
+\]
+Since $t^2-10t+24=(t-4)(t-6)$, the eigenvalues are $4$ and $6$.
+
+For $\lambda=4$ we have
+\[
+  A-4I=\begin{pmatrix} -1 & 1 \\ -3 & 3 \end{pmatrix},
+\]
+so a basis of $E(4)$ is $\mathbf{v}_1=(1,1)$. For $\lambda=6$ we have
+\[
+  A-6I=\begin{pmatrix} -3 & 1 \\ -3 & 1 \end{pmatrix},
+\]
+so a basis of $E(6)$ is $\mathbf{v}_2=(1,3)$. The vectors
+$\mathbf{v}_1,\mathbf{v}_2$ are linearly independent. Hence they form a
+basis of $\mathbb{R}^2$. With
+$P=\begin{pmatrix}1&1\\1&3\end{pmatrix}$ we get
+\[
+  P^{-1}AP=\begin{pmatrix}4&0\\0&6\end{pmatrix}.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:6.8}
+Let
+\[
+  A=\begin{pmatrix} 1 & 2 & 1 \\ 0 & 1 & 0 \\ 1 & 3 & 1 \end{pmatrix}.
+\]
+Expanding along the second row gives
+\[
+  \det(A-tI)=(1-t)\bigl((1-t)^2-1\bigr)=(1-t)(t^2-2t)=-t(t-1)(t-2).
+\]
+Thus the eigenvalues are $0,1,2$.
+
+For $\lambda=0$, row reduction of $A$ gives the basis vector
+$\mathbf{v}_1=(-1,0,1)$ of $E(0)$. For $\lambda=1$, the matrix $A-I$ has
+rows $(0,2,1)$, $(0,0,0)$ and $(1,3,0)$. The vector
+$\mathbf{v}_2=(3,-1,2)$ is a basis of $E(1)$. For $\lambda=2$, the matrix
+$A-2I$ gives the basis vector $\mathbf{v}_3=(1,0,1)$ of $E(2)$. The three
+vectors are linearly independent, and they form a basis of $\mathbb{R}^3$.
+Thus $A$ is diagonalizable.
+\end{example}
+
+\begin{example}
+\label{ex:6.9}
+Let
+\[
+  A=\begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}.
+\]
+Then
+\[
+  \det(A-tI)=\det\begin{pmatrix} -t & -1 \\ 1 & -t \end{pmatrix}=t^2+1.
+\]
+For every real number $t$ we have $t^2+1\geq 1$. So no real scalar
+$\lambda$ satisfies $\det(A-\lambda I)=0$. Thus $A$ has no real
+eigenvalue. Geometrically, $A$ rotates the plane by $\pi/2$. For every
+nonzero vector $\mathbf{x}$, the vector $A\mathbf{x}$ is perpendicular to
+$\mathbf{x}$. It is therefore not a scalar multiple of $\mathbf{x}$. Over
+the complex numbers, the eigenvalues are $\pm i$.
+\end{example}
+
+The eigenvalues of a matrix $A$ are the roots of a polynomial.
+
+\begin{definition}
+\label{def:6.10}
+Let $A$ be a square matrix. The polynomial
+\[
+  p(t)=p_A(t)=\det(A-tI)
+\]
+is the \emph{characteristic polynomial} of $A$.
+\end{definition}
+
+The characteristic polynomial of an $n\times n$ matrix has degree $n$. One
+can check this by expanding the determinant in cofactors.
+
+\begin{lemma}
+\label{lem:6.11}
+If $A$ and $B$ are similar matrices, then $p_A(t)=p_B(t)$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $B=P^{-1}AP$. Then
+\[
+  p_B(t)=\det(B-tI)=\det(P^{-1}AP-tI)
+  =\det\bigl(P^{-1}(A-tI)P\bigr)=\det(A-tI)=p_A(t),
+\]
+using the product rule for determinants from Chapter 5.
+\end{proof}
+
+For a linear transformation $T$ on a finite-dimensional vector space, we
+define $p_T(t)$ to be the characteristic polynomial of the matrix of $T$ in
+any basis. The change-of-basis formula and Lemma \ref{lem:6.11} show that
+this polynomial does not depend on the basis.
+
+\begin{remark}
+\label{rem:6.12}
+For a large matrix, one usually computes eigenvalues by a numerical method,
+such as the QR algorithm. The characteristic polynomial is still the main
+tool for proofs and for small matrices.
+\end{remark}
+
+When a matrix has integer entries, its eigenvalues are often integers. The
+next test helps to find integer roots.
+
+\begin{proposition}[Rational Roots Test]
+\label{prop:6.13}
+Let $p(t)=a_nt^n+a_{n-1}t^{n-1}+\cdots+a_1t+a_0$ be a polynomial with
+integer coefficients. If $t=r/s$ is a rational root in lowest terms, then
+$r$ divides $a_0$ and $s$ divides $a_n$.
+\end{proposition}
+
+For a characteristic polynomial the leading coefficient is $\pm 1$. Thus
+every rational root is an integer. It must divide the constant term
+$p(0)=\det A$. In practice we test the positive and negative factors of
+$\det A$. Once we find a root $\lambda$, we divide $p(t)$ by $t-\lambda$ to
+lower the degree.
+
+\begin{example}
+\label{ex:6.14}
+Let
+\[
+  A=\begin{pmatrix} 4 & -3 & 3 \\ 0 & 1 & 4 \\ 2 & -2 & 1 \end{pmatrix}.
+\]
+Its characteristic polynomial is $p(t)=-t^3+6t^2-11t+6$. The factors of
+$6$ are $\pm1,\pm2,\pm3,\pm6$. Since $p(1)=0$, $1$ is a root. Now
+\[
+  \frac{-p(t)}{t-1}=t^2-5t+6=(t-2)(t-3).
+\]
+Thus the eigenvalues of $A$ are $1,2,3$.
+\end{example}
+
+\begin{remark}
+\label{rem:6.15}
+For a $2\times2$ matrix $A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$ we have
+\[
+  p_A(t)=t^2-(\operatorname{tr}A)t+\det A.
+\]
+For a $3\times3$ matrix $A=(a_{ij})$, a cofactor expansion gives
+\[
+  p_A(t)=-t^3+(\operatorname{tr}A)t^2-F(A)t+\det A.
+\]
+Here $F(A)$ is the sum of the three principal $2\times2$ minors of $A$.
+In general, an $n\times n$ matrix $A$ satisfies
+\[
+  p_A(t)=(-1)^nt^n+(-1)^{n-1}(\operatorname{tr}A)t^{n-1}
+  +(-1)^{n-2}F(A)t^{n-2}+\cdots+\det A.
+\]
+The constant term is $\det A$ because $p_A(0)=\det A$.
+\end{remark}
+
+\begin{example}
+\label{ex:6.16}
+Let
+\[
+  A=\begin{pmatrix} 2 & 0 & 0 \\ 1 & 2 & 1 \\ 0 & 1 & 2 \end{pmatrix},
+  \qquad
+  B=\begin{pmatrix} 2 & 0 & 1 \\ 1 & 3 & 1 \\ 1 & 1 & 2 \end{pmatrix}.
+\]
+Expanding along the first row of $A-tI$ gives
+\[
+  p_A(t)=(2-t)\bigl((2-t)^2-1\bigr)=(2-t)(t-1)(t-3).
+\]
+For $B$ we expand along the first row and get
+\[
+  p_B(t)=(2-t)\bigl((3-t)(2-t)-1\bigr)+\bigl(1-(3-t)\bigr)
+  =(2-t)(t^2-5t+4)=(2-t)(t-1)(t-4).
+\]
+\end{example}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+\label{exer:6.1.1}
+Find the eigenvalues and eigenvectors of the following matrices.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $\begin{pmatrix}1&5\\2&4\end{pmatrix}$;
+  \item $\begin{pmatrix}10&-6\\18&-11\end{pmatrix}$;
+  \item $\begin{pmatrix}0&1\\-1&0\end{pmatrix}$;
+  \item $\begin{pmatrix}1&1\\-1&3\end{pmatrix}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.1.2}
+Show that $0$ is an eigenvalue of $A$ if and only if $A$ is singular.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.1.3}
+Show that the eigenvalues of an upper triangular or lower triangular matrix
+are its diagonal entries.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.1.4}
+What are the eigenvalues and eigenvectors of a projection? What are they
+for a reflection?
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.1.5}
+Let $\lambda$ be an eigenvalue of the $2\times2$ matrix
+$A=\begin{pmatrix}a&b\\c&d\end{pmatrix}$. Suppose that $b\neq0$ or
+$\lambda\neq a$. Show that $\mathbf{v}=(b,\lambda-a)$ is an eigenvector of
+$A$ with eigenvalue $\lambda$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.1.6}
+Suppose that $A$ is nonsingular. Prove that the eigenvalues of $A^{-1}$ are the numbers
+$1/\lambda$, where $\lambda$ runs over the eigenvalues of $A$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.1.7}
+Suppose that $\mathbf{x}$ is an eigenvector of $A$ with eigenvalue $\lambda$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Prove that $\mathbf{x}$ is an eigenvector of $A^n$ with eigenvalue
+        $\lambda^n$ for every positive integer $n$.
+  \item Prove or give a counterexample: $\mathbf{x}$ is an eigenvector of
+        $A+I$.
+  \item Prove or give a counterexample: if $\mathbf{x}$ is an eigenvector of
+        $B$ with eigenvalue $\mu$, then $\lambda+\mu$ is an eigenvalue of
+        $A+B$.
+  \item Prove or give a counterexample: if $\lambda$ is an eigenvalue of $A$
+        and $\mu$ is an eigenvalue of $B$, then $\lambda+\mu$ is an
+        eigenvalue of $A+B$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.1.8}
+Prove or give a counterexample: if $A$ and $B$ have the same characteristic
+polynomial, then $A$ and $B$ are similar.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.1.9}
+Let $\mathbf{x}$ be an eigenvector of $A$ with eigenvalue $\lambda$, and let
+$\mathbf{y}$ be an eigenvector of $A^{\top}$ with eigenvalue $\mu$. Show that
+if $\lambda\neq\mu$, then $\mathbf{x}\cdot\mathbf{y}=0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.1.10}
+Prove or give a counterexample.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $A$ and $A^{\top}$ have the same eigenvalues.
+  \item $A$ and $A^{\top}$ have the same eigenvectors.
+\end{enumerate}
+\end{exercise}
+
+\section*{Selected answers}
+\addcontentsline{toc}{section}{Selected answers}
+
+\noindent\textbf{Exercise \ref{exer:6.1.1}.}
+(a) The eigenvalues are $6$ and $-1$, with eigenvectors $(1,1)$ and
+$(5,-2)$. (b) The eigenvalues are $1$ and $-2$, with eigenvectors $(2,3)$
+and $(1,2)$. (c) The characteristic polynomial is $t^2+1$, so there is no
+real eigenvalue. (d) The only eigenvalue is $2$, and $E(2)$ is spanned by
+$(1,1)$.
+
+\noindent\textbf{Exercise \ref{exer:6.1.2}.}
+$0$ is an eigenvalue if and only if there is a nonzero vector
+$\mathbf{x}$ with $A\mathbf{x}=0$. This is exactly the condition that $A$
+is singular.
+
+\noindent\textbf{Exercise \ref{exer:6.1.3}.}
+The determinant of $A-tI$ is the product of the diagonal entries of
+$A-tI$, because the matrix is triangular. Thus the roots are the diagonal
+entries.
+
+\noindent\textbf{Exercise \ref{exer:6.1.5}.}
+We compute
+\[
+  A\begin{pmatrix}b\\ \lambda-a\end{pmatrix}
+  =\begin{pmatrix}ab+b(\lambda-a)\\cb+d(\lambda-a)\end{pmatrix}
+  =\begin{pmatrix}\lambda b\\cb+d\lambda-da\end{pmatrix}.
+\]
+The second entry equals $\lambda(\lambda-a)$ because
+$\lambda^2-(a+d)\lambda+(ad-bc)=0$. The vector is nonzero because $b\neq0$
+or $\lambda\neq a$.
+
+\noindent\textbf{Exercise \ref{exer:6.1.7}.}
+(a) Apply induction to $A^n\mathbf{x}=\lambda^n\mathbf{x}$.
+(b) False: take $A=0$. (c) False in general. (d) False: take
+$A=\begin{pmatrix}1&0\\0&0\end{pmatrix}$ and
+$B=\begin{pmatrix}0&0\\0&1\end{pmatrix}$.
+
+\noindent\textbf{Exercise \ref{exer:6.1.8}.}
+The matrices $\begin{pmatrix}2&1\\0&2\end{pmatrix}$ and
+$\begin{pmatrix}2&0\\0&2\end{pmatrix}$ both have characteristic polynomial
+$(t-2)^2$. They are not similar, since the second is scalar.
+
+\section{Diagonalizability}
+\label{sec:6.2}
+
+Examples suggest that $n$ distinct eigenvalues give $n$ linearly independent
+eigenvectors. We first prove a slightly stronger statement.
+
+\begin{theorem}
+\label{thm:6.17}
+Let $T\colon V\to V$ be a linear transformation. Suppose that
+$\mathbf{v}_1,\dots,\mathbf{v}_k$ are eigenvectors of $T$ with distinct
+eigenvalues $\lambda_1,\dots,\lambda_k$. Then the set
+$\{\mathbf{v}_1,\dots,\mathbf{v}_k\}$ is linearly independent.
+\end{theorem}
+
+\begin{proof}
+Let $m$ be the largest integer between $1$ and $k$ such that
+$\{\mathbf{v}_1,\dots,\mathbf{v}_m\}$ is linearly independent. We claim
+that $m=k$. Suppose instead that $m<k$. Then the set
+$\{\mathbf{v}_1,\dots,\mathbf{v}_m,\mathbf{v}_{m+1}\}$ is linearly
+dependent, while its first $m$ vectors are independent. Thus
+\[
+  \mathbf{v}_{m+1}=c_1\mathbf{v}_1+\cdots+c_m\mathbf{v}_m
+\]
+for some scalars $c_1,\dots,c_m$. Apply $T-\lambda_{m+1}I$ to both sides.
+Since $T(\mathbf{v}_i)=\lambda_i\mathbf{v}_i$, we get
+\[
+  0=(T-\lambda_{m+1}I)\mathbf{v}_{m+1}
+   =c_1(\lambda_1-\lambda_{m+1})\mathbf{v}_1+\cdots
+    +c_m(\lambda_m-\lambda_{m+1})\mathbf{v}_m.
+\]
+The scalars $\lambda_i-\lambda_{m+1}$ are nonzero for $i\leq m$. The vectors
+$\mathbf{v}_1,\dots,\mathbf{v}_m$ are linearly independent. Hence every
+$c_i$ is zero. This gives $\mathbf{v}_{m+1}=\mathbf{0}$, which contradicts
+the definition of an eigenvector. Therefore $m=k$, and the whole set is
+linearly independent.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter6.eigenvectors_linearIndependent}
+\leancaption{Lean proof of Theorem~\ref{thm:6.17} (eigenvectors with distinct eigenvalues)}
+\begin{leancode}
+-- Lean proof of Theorem 6.17: eigenvectors with distinct eigenvalues are
+-- linearly independent.
+import Mathlib.LinearAlgebra.Eigenspace.Basic
+
+namespace LinearAlgebraBook.Chapter6
+
+variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+
+/-- An eigenvector of `T` with eigenvalue `lam`. (Definition 6.2.) -/
+def IsEigenvector (T : V →ₗ[K] V) (lam : K) (v : V) : Prop :=
+  v ≠ 0 ∧ T v = lam • v
+
+/-- The Mathlib eigenvector predicate agrees with our definition. -/
+theorem isEigenvector_iff_hasEigenvector (T : V →ₗ[K] V) (lam : K) (v : V) :
+    Module.End.HasEigenvector T lam v ↔ IsEigenvector T lam v := by
+  rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff,
+    IsEigenvector, and_comm]
+
+/-- Eigenvectors of `T` with distinct eigenvalues are linearly independent. -/
+theorem eigenvectors_linearIndependent {ι : Type*} (T : V →ₗ[K] V) (lam : ι → K)
+    (v : ι → V) (hlam : Function.Injective lam)
+    (hv : ∀ i, IsEigenvector T (lam i) (v i)) : LinearIndependent K v := by
+  apply Module.End.eigenvectors_linearIndependent' T lam hlam v
+  intro i
+  exact (isEigenvector_iff_hasEigenvector T (lam i) (v i)).mpr (hv i)
+
+end LinearAlgebraBook.Chapter6
+\end{leancode}
+
+\begin{remark}
+\label{rem:6.18}
+If $\mathbf{v}\in E(\lambda)\cap E(\mu)$, then
+$T(\mathbf{v})=\lambda\mathbf{v}=\mu\mathbf{v}$. If $\lambda\neq\mu$, then
+$\mathbf{v}=\mathbf{0}$. Thus $E(\lambda)\cap E(\mu)=\{\mathbf{0}\}$ for
+distinct eigenvalues.
+\end{remark}
+
+\begin{corollary}
+\label{cor:6.19}
+Suppose that $V$ is an $n$-dimensional vector space over $\mathbb{R}$ and
+that $T\colon V\to V$ has $n$ distinct real eigenvalues. Then $T$ is
+diagonalizable.
+\end{corollary}
+
+\begin{proof}
+Choose one eigenvector for each eigenvalue. By Theorem \ref{thm:6.17} the $n$
+eigenvectors are linearly independent. Since $\dim V=n$, they form a basis.
+Proposition \ref{prop:6.3} shows that $T$ is diagonalizable.
+\end{proof}
+
+\begin{remark}
+\label{rem:6.20}
+Repeated eigenvalues do not always prevent diagonalization. The identity
+matrix and the diagonal matrix
+$\operatorname{diag}(2,3,2)$ have repeated eigenvalues. Both are diagonal,
+so both are diagonalizable.
+\end{remark}
+
+The hypotheses of Corollary \ref{cor:6.19} can fail in two ways. The
+characteristic polynomial may have complex roots, or it may have repeated
+roots. We now study both cases.
+
+\begin{example}
+\label{ex:6.21}
+Consider the rotation matrix
+\[
+  A=\frac{1}{\sqrt{2}}\begin{pmatrix}1&-1\\1&1\end{pmatrix}.
+\]
+The map $\mu_A$ rotates the plane by $\pi/4$. Its characteristic polynomial
+is $p(t)=t^2-\sqrt{2}\,t+1$. The quadratic formula gives the roots
+\[
+  \lambda=\frac{\sqrt{2}\pm\sqrt{-2}}{2}=\frac{1\pm i}{\sqrt{2}}.
+\]
+There is no real eigenvalue. Geometrically, a rotation by $\pi/4$ keeps no
+line through the origin fixed.
+\end{example}
+
+\begin{example}
+\label{ex:6.22}
+Let
+\[
+  A=\begin{pmatrix}1&1\\-1&3\end{pmatrix}.
+\]
+Then $p(t)=t^2-4t+4=(t-2)^2$, so $2$ is a repeated eigenvalue. The
+eigenspace is
+\[
+  E(2)=\operatorname{N}(A-2I)
+  =\operatorname{N}\begin{pmatrix}-1&1\\-1&1\end{pmatrix},
+\]
+which is spanned by $(1,1)$. This space has dimension $1$. Thus there is no
+basis of eigenvectors, and $A$ is not diagonalizable.
+\end{example}
+
+\begin{example}
+\label{ex:6.23}
+Let
+\[
+  A=\begin{pmatrix}
+    2&0&0&0\\ 0&2&0&0\\ 0&0&3&1\\ 0&0&0&3
+  \end{pmatrix}
+  \qquad\text{and}\qquad
+  B=\begin{pmatrix}
+    2&1&0&0\\ 0&2&0&0\\ 0&0&3&0\\ 0&0&0&3
+  \end{pmatrix}.
+\]
+Both matrices have characteristic polynomial $(t-2)^2(t-3)^2$. For $A$,
+the eigenvalue $2$ has two independent eigenvectors, while $3$ has only one.
+For $B$, the eigenvalue $3$ has two independent eigenvectors, while $2$ has
+only one. Thus neither matrix is diagonalizable.
+\end{example}
+
+We need names for these two counts.
+
+\begin{definition}
+\label{def:6.24}
+Let $\lambda$ be an eigenvalue of a linear transformation. The
+\emph{algebraic multiplicity} of $\lambda$ is its multiplicity as a root of
+the characteristic polynomial. The \emph{geometric multiplicity} of
+$\lambda$ is $\dim E(\lambda)$.
+\end{definition}
+
+\begin{example}
+\label{ex:6.25}
+For the matrices in Example \ref{ex:6.23}, both eigenvalues $2$ and $3$
+have algebraic multiplicity $2$. For $A$, the eigenspaces have dimensions $2$ and $1$.
+For $B$, they have dimensions $1$ and $2$.
+\end{example}
+
+The geometric multiplicity never exceeds the algebraic multiplicity.
+
+\begin{proposition}
+\label{prop:6.26}
+Let $\lambda$ be an eigenvalue of algebraic multiplicity $m$ and geometric
+multiplicity $d$. Then $1\leq d\leq m$.
+\end{proposition}
+
+\begin{proof}
+By definition $d=\dim E(\lambda)\geq 1$. Choose a basis
+$\mathbf{v}_1,\dots,\mathbf{v}_d$ of $E(\lambda)$ and extend it to a basis
+$\mathcal{B}$ of $V$. In this basis the matrix of $T$ has the block form
+\[
+  A=\begin{pmatrix}\lambda I_d & B\\ O & C\end{pmatrix}.
+\]
+By an exercise in Chapter 5, the characteristic polynomial is
+\[
+  p_A(t)=\det(A-tI)=\det\bigl((\lambda-t)I_d\bigr)\det(C-tI)
+  =(\lambda-t)^d\det(C-tI).
+\]
+Thus $(\lambda-t)^d$ divides $p_A(t)$. Since the characteristic polynomial
+does not depend on the basis, $d\leq m$.
+\end{proof}
+
+We can now characterize diagonalizable transformations.
+
+\begin{theorem}
+\label{thm:6.27}
+Let $T\colon V\to V$ be a linear transformation over $\mathbb{R}$. Let its
+distinct eigenvalues be $\lambda_1,\dots,\lambda_k$, and suppose that all of
+them are real. Let $d_i$ be the geometric multiplicity and $m_i$ the
+algebraic multiplicity of $\lambda_i$. Then $T$ is diagonalizable if and
+only if $d_i=m_i$ for every $i$.
+\end{theorem}
+
+\begin{proof}
+Let $n=\dim V$. The characteristic polynomial has degree $n$ and factors as
+\[
+  p(t)=\pm(t-\lambda_1)^{m_1}\cdots(t-\lambda_k)^{m_k}.
+\]
+Hence $n=\sum_{i=1}^k m_i$.
+
+Suppose first that $T$ is diagonalizable. There is a basis of eigenvectors.
+At most $d_i$ basis vectors lie in $E(\lambda_i)$. Therefore
+$n\leq\sum_{i=1}^k d_i$. By Proposition \ref{prop:6.26}, each $d_i\leq m_i$.
+Thus
+\[
+  n\leq\sum_{i=1}^k d_i\leq\sum_{i=1}^k m_i=n.
+\]
+So equality holds at every step, and $d_i=m_i$ for all $i$.
+
+Conversely, suppose that $d_i=m_i$ for all $i$. Choose a basis
+$\mathcal{B}_i$ of each eigenspace $E(\lambda_i)$, and let
+$\mathcal{B}=\mathcal{B}_1\cup\cdots\cup\mathcal{B}_k$. This set has
+$\sum d_i=\sum m_i=n$ vectors. We show that it is linearly independent.
+Suppose that
+\[
+  \mathbf{w}_1+\cdots+\mathbf{w}_k=\mathbf{0},
+  \qquad \mathbf{w}_i\in E(\lambda_i).
+\]
+For a fixed index $j$, apply the operator
+$\prod_{i\neq j}(T-\lambda_iI)$ to both sides. Every term with $i\neq j$
+becomes zero. The $j$-th term gives
+\[
+  \prod_{i\neq j}(\lambda_j-\lambda_i)\mathbf{w}_j=\mathbf{0}.
+\]
+The product is nonzero because the eigenvalues are distinct. Thus
+$\mathbf{w}_j=\mathbf{0}$ for every $j$. The $n$ vectors are independent,
+so they form a basis of eigenvectors. Therefore $T$ is diagonalizable.
+\end{proof}
+
+\begin{example}
+\label{ex:6.28}
+Let
+\[
+  A=\begin{pmatrix}-1&4&2\\-1&3&1\\-1&2&2\end{pmatrix},
+  \qquad
+  B=\begin{pmatrix}0&3&1\\-1&3&1\\0&1&1\end{pmatrix}.
+\]
+Both matrices have characteristic polynomial $-(t-1)^2(t-2)$. The eigenvalue
+$1$ has algebraic multiplicity $2$, and $2$ has multiplicity $1$. The
+matrix
+\[
+  A-I=\begin{pmatrix}-2&4&2\\-1&2&1\\-1&2&1\end{pmatrix}
+\]
+has rank $1$. Thus $\dim E_A(1)=3-1=2$, and Theorem \ref{thm:6.27} shows
+that $A$ is diagonalizable. For example, a basis of eigenvectors is
+$\{(1,0,1),(1,1,-1),(2,1,1)\}$. On the other hand,
+\[
+  B-I=\begin{pmatrix}-1&3&1\\-1&2&1\\0&1&0\end{pmatrix}
+\]
+has rank $2$. Thus $\dim E_B(1)=1$, and $B$ is not diagonalizable.
+\end{example}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+\label{exer:6.2.1}
+Decide whether each matrix in Exercise \ref{exer:6.1.1} is diagonalizable.
+Give your reasoning.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.2}
+Prove or give a counterexample for each statement.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item If $A$ is an $n\times n$ real matrix with $n$ distinct eigenvalues,
+        then $A$ is diagonalizable.
+  \item If $A$ is diagonalizable and $AB=BA$, then $B$ is diagonalizable.
+  \item If $A=P^{-1}BP$ for an invertible matrix $P$, then $A$ and $B$ have
+        the same eigenvalues.
+  \item If $A$ and $B$ have the same eigenvalues, then $A=P^{-1}BP$ for some
+        invertible matrix $P$.
+  \item There is no real $2\times2$ matrix $A$ with $A^2=-I$.
+  \item If $A$ and $B$ are diagonalizable with the same eigenvalues, counting repeats, then $A=P^{-1}BP$ for some invertible matrix $P$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.3}
+Suppose that $A$ is a $2\times2$ matrix with integer eigenvalues and
+$\det A=120$. Explain why $A$ must be diagonalizable.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.4}
+Consider the differentiation operator $D\colon\mathcal{P}_k\to\mathcal{P}_k$.
+Is $D$ diagonalizable?
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.5}
+Let $f_1(t)=e^t$, $f_2(t)=te^t$, $f_3(t)=t^2e^t$, and let
+$V=\operatorname{span}(f_1,f_2,f_3)$. Let $T\colon V\to V$ be given by
+$T(f)=f''-2f'+f$. Decide whether $T$ is diagonalizable.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.6}
+Is the linear transformation $T\colon M_{n\times n}\to M_{n\times n}$ given
+by $T(X)=X^{\top}$ diagonalizable?
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.7}
+Let $A=\begin{pmatrix}1&1\\-1&3\end{pmatrix}$. We saw in Example
+\ref{ex:6.22} that $A$ has the repeated eigenvalue $2$, and that
+$\mathbf{v}_1=(1,1)$ spans $E(2)$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Calculate $(A-2I)^2$.
+  \item Solve $(A-2I)\mathbf{v}_2=\mathbf{v}_1$ for a vector $\mathbf{v}_2$.
+  \item Give the matrix of $A$ in the basis $\{\mathbf{v}_1,\mathbf{v}_2\}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.8}
+Calculate the complex eigenvalues and complex eigenvectors of the rotation
+matrix
+\[
+  A_\theta=\begin{pmatrix}\cos\theta&-\sin\theta\\
+  \sin\theta&\cos\theta\end{pmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.9}
+Prove that if $\lambda$ is an eigenvalue of $A$ with geometric multiplicity
+$d$, then $\lambda$ is an eigenvalue of $A^{\top}$ with geometric
+multiplicity $d$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.10}
+Suppose that $A$ is an $n\times n$ matrix with $A^2=A$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Show that every eigenvalue of $A$ is $0$ or $1$.
+  \item Prove that $A$ is diagonalizable.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.11}
+Suppose that $A$ is an $n\times n$ matrix with $A^2=I$.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item Show that every eigenvalue of $A$ is $1$ or $-1$.
+  \item Prove that
+        $E(1)=\{\mathbf{x}:\mathbf{x}=\tfrac12(\mathbf{u}+A\mathbf{u})\}$
+        and
+        $E(-1)=\{\mathbf{x}:\mathbf{x}=\tfrac12(\mathbf{u}-A\mathbf{u})\}$.
+  \item Prove that $E(1)+E(-1)=\mathbb{R}^n$, and deduce that $A$ is
+        diagonalizable.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.2.12}
+Suppose that $A$ is diagonalizable with characteristic polynomial $p_A$.
+Show that $p_A(A)=O$. This is a special case of the Cayley--Hamilton
+Theorem.
+\end{exercise}
+
+\section*{Selected answers}
+\addcontentsline{toc}{section}{Selected answers}
+
+\noindent\textbf{Exercise \ref{exer:6.2.1}.}
+(a) Yes, the eigenvalues are distinct. (b) Yes, the eigenvalues are $1$ and
+$-2$. (c) No, there is no real basis of eigenvectors. (d) No, the geometric
+multiplicity of $2$ is $1$ while its algebraic multiplicity is $2$.
+
+\noindent\textbf{Exercise \ref{exer:6.2.2}.}
+(a) True by Corollary \ref{cor:6.19}. (b) False in general. (c) True,
+because similar matrices have the same characteristic polynomial.
+(d) False. (e) True: a real eigenvalue of $A^2$ would be negative.
+(f) True: both are similar to the same diagonal matrix.
+
+\noindent\textbf{Exercise \ref{exer:6.2.3}.}
+The two eigenvalues are integers with product $120$. They cannot be equal,
+because no integer squares to $120$. Thus they are distinct, so $A$ is
+diagonalizable.
+
+\noindent\textbf{Exercise \ref{exer:6.2.4}.}
+No. Every eigenvalue of $D$ is $0$, while the nullspace of $D$ consists of
+the constant polynomials and has dimension $1$. For $k\geq1$ this is less
+than $k+1$.
+
+\noindent\textbf{Exercise \ref{exer:6.2.7}.}
+(a) $(A-2I)^2=O$. (b) One solution is $\mathbf{v}_2=(0,1)$.
+(c) The matrix is $\begin{pmatrix}2&1\\0&2\end{pmatrix}$.
+
+\noindent\textbf{Exercise \ref{exer:6.2.8}.}
+The eigenvalues are $e^{\pm i\theta}$. Eigenvectors for $e^{i\theta}$ are
+multiples of $(1,-i)$, and eigenvectors for $e^{-i\theta}$ are multiples of
+$(1,i)$.
+
+\noindent\textbf{Exercise \ref{exer:6.2.10}.}
+(a) If $A\mathbf{x}=\lambda\mathbf{x}$ with $\mathbf{x}\neq0$, then
+$\lambda^2\mathbf{x}=A^2\mathbf{x}=A\mathbf{x}=\lambda\mathbf{x}$. Thus
+$\lambda=0$ or $1$. (b) For every $\mathbf{x}$ we have
+$\mathbf{x}=(\mathbf{x}-A\mathbf{x})+A\mathbf{x}$ with
+$A\mathbf{x}\in E(1)$ and $\mathbf{x}-A\mathbf{x}\in E(0)$. So
+$V=E(0)\oplus E(1)$, and $A$ is diagonalizable.
+
+\noindent\textbf{Exercise \ref{exer:6.2.12}.}
+Diagonalize $A=P\Lambda P^{-1}$. Then $p_A(A)=Pp_A(\Lambda)P^{-1}$. The
+matrix $p_A(\Lambda)$ is diagonal with entries $p_A(\lambda_i)=0$. Hence
+$p_A(A)=O$.
+
+\section{Applications}
+\label{sec:6.3}
+
+Suppose that $A$ is diagonalizable. Then $A=P\Lambda P^{-1}$ for an
+invertible matrix $P$ and a diagonal matrix
+$\Lambda=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$. We can compute
+powers of $A$ easily:
+\[
+  A=P\Lambda P^{-1},\qquad
+  A^2=P\Lambda(P^{-1}P)\Lambda P^{-1}=P\Lambda^2P^{-1},
+\]
+and in general $A^k=P\Lambda^kP^{-1}$. This gives a formula for solutions of
+difference equations.
+
+\begin{example}[The Cat/Mouse Problem]
+\label{ex:6.29}
+Let $c_k$ be the cat population and $m_k$ the mouse population at month $k$.
+Set $\mathbf{x}_k=(c_k,m_k)$. Suppose that
+\[
+  \mathbf{x}_{k+1}=A\mathbf{x}_k,
+  \qquad
+  A=\begin{pmatrix}0.7&0.2\\-0.6&1.4\end{pmatrix}.
+\]
+The characteristic polynomial is
+$p(t)=t^2-2.1t+1.1=(t-1)(t-1.1)$. Thus the eigenvalues are $1$ and $1.1$.
+Corresponding eigenvectors are $\mathbf{v}_1=(2,3)$ and
+$\mathbf{v}_2=(1,2)$. Let
+$P=\begin{pmatrix}2&1\\3&2\end{pmatrix}$. Then
+\[
+  P^{-1}AP=\Lambda=\begin{pmatrix}1&0\\0&1.1\end{pmatrix},
+  \qquad
+  P^{-1}=\begin{pmatrix}2&-1\\-3&2\end{pmatrix}.
+\]
+Hence
+\[
+  A^k=P\Lambda^kP^{-1}
+  =\begin{pmatrix}2&1\\3&2\end{pmatrix}
+   \begin{pmatrix}1&0\\0&(1.1)^k\end{pmatrix}
+   \begin{pmatrix}2&-1\\-3&2\end{pmatrix}.
+\]
+For $\mathbf{x}_0=(c_0,m_0)$ we get
+\[
+  \mathbf{x}_k=(2c_0-m_0)\begin{pmatrix}2\\3\end{pmatrix}
+  +(-3c_0+2m_0)(1.1)^k\begin{pmatrix}1\\2\end{pmatrix}.
+\]
+If $3c_0=2m_0$, the second term vanishes and the population vector is
+constant. If $3c_0<2m_0$, the second term grows exponentially. Its mouse
+part is twice its cat part. If $3c_0>2m_0$, the second term decreases and
+changes sign, so the mouse population disappears first.
+\end{example}
+
+For any diagonalizable matrix $A=P\Lambda P^{-1}$, write the columns of $P$
+as $\mathbf{v}_1,\dots,\mathbf{v}_n$. If
+$P^{-1}\mathbf{x}_0=(c_1,\dots,c_n)$, then
+\[
+  \mathbf{x}_k=A^k\mathbf{x}_0
+  =c_1\lambda_1^k\mathbf{v}_1+\cdots+c_n\lambda_n^k\mathbf{v}_n. \tag{$*$}
+\]
+This formula contains all the information about the sequence.
+
+\begin{example}[The Fibonacci Sequence]
+\label{ex:6.30}
+The Fibonacci numbers satisfy $a_{k+2}=a_k+a_{k+1}$ with $a_0=a_1=1$. Set
+$\mathbf{x}_k=(a_k,a_{k+1})$ and
+\[
+  A=\begin{pmatrix}0&1\\1&1\end{pmatrix}.
+\]
+Then $\mathbf{x}_{k+1}=A\mathbf{x}_k$ and
+$\mathbf{x}_0=(1,1)$. The characteristic polynomial is
+$p(t)=t^2-t-1$. Its roots are
+\[
+  \lambda_1=\frac{1-\sqrt5}{2},\qquad
+  \lambda_2=\frac{1+\sqrt5}{2}.
+\]
+The eigenvectors are $\mathbf{v}_1=(1,\lambda_1)$ and
+$\mathbf{v}_2=(1,\lambda_2)$. Solving $P\mathbf{c}=\mathbf{x}_0$ gives
+\[
+  c_1=-\frac{\lambda_1}{\sqrt5},\qquad
+  c_2=\frac{\lambda_2}{\sqrt5}.
+\]
+Formula $(*)$ gives, in the first coordinate,
+\[
+  a_k=\frac{\lambda_2^{k+1}-\lambda_1^{k+1}}{\sqrt5}
+     =\frac{1}{\sqrt5}\left(\left(\frac{1+\sqrt5}{2}\right)^{k+1}
+       -\left(\frac{1-\sqrt5}{2}\right)^{k+1}\right).
+\]
+Since $|\lambda_1|\approx0.618$, we have $\lambda_1^k\to0$. Thus
+\[
+  \lim_{k\to\infty}\frac{a_{k+1}}{a_k}
+  =\lambda_2=\frac{1+\sqrt5}{2}\approx1.618.
+\]
+This number is the golden ratio.
+\end{example}
+
+\begin{example}[The Cribbage Match]
+\label{ex:6.31}
+Suppose that Fred wins the next game with probability $0.60$ after a win,
+and with probability $0.45$ after a loss. Let $p_k$ be the probability that
+Fred wins game $k$, and let $q_k=1-p_k$. Then
+\[
+  \begin{pmatrix}p_{k+1}\\q_{k+1}\end{pmatrix}
+  =\begin{pmatrix}0.60&0.45\\0.40&0.55\end{pmatrix}
+   \begin{pmatrix}p_k\\q_k\end{pmatrix}.
+\]
+Let $A$ be this matrix. Its characteristic polynomial is
+$p(t)=t^2-1.15t+0.15=(t-1)(t-0.15)$. The eigenvectors are
+$\mathbf{v}_1=(9,8)$ and $\mathbf{v}_2=(-1,1)$, and
+\[
+  P=\begin{pmatrix}9&-1\\8&1\end{pmatrix},\qquad
+  P^{-1}=\frac{1}{17}\begin{pmatrix}1&1\\-8&9\end{pmatrix}.
+\]
+Formula $(*)$ gives
+\[
+  \mathbf{x}_k=c_1\begin{pmatrix}9\\8\end{pmatrix}
+  +c_2(0.15)^k\begin{pmatrix}-1\\1\end{pmatrix}.
+\]
+Since $0.15^k\to0$, the limit does not depend on $\mathbf{x}_0$. The vector
+$\mathbf{x}_0$ is a probability vector, so $c_1=(p_0+q_0)/17=1/17$. Thus
+\[
+  \lim_{k\to\infty}\mathbf{x}_k=\frac{1}{17}\begin{pmatrix}9\\8\end{pmatrix}.
+\]
+In the long run Fred wins $9/17$ of the games and loses $8/17$.
+\end{example}
+
+\subsection{Markov Processes}
+
+We now study the matrices in Example \ref{ex:6.31} in general.
+
+\begin{definition}
+\label{def:6.32}
+A vector $\mathbf{x}\in\mathbb{R}^n$ is a \emph{probability vector} if
+$x_i\geq0$ for all $i$ and $\sum_{i=1}^n x_i=1$. A square matrix $A$ is a
+\emph{stochastic matrix} if each column is a probability vector. A
+stochastic matrix $A$ is \emph{regular} if all entries of $A^r$ are positive
+for some $r\geq1$.
+\end{definition}
+
+\begin{lemma}
+\label{lem:6.33}
+If $A$ is a stochastic matrix, then $(1,1,\dots,1)$ is an eigenvector of
+$A^{\top}$ with eigenvalue $1$. Consequently, $1$ is an eigenvalue of $A$.
+\end{lemma}
+
+\begin{proof}
+Since each column of $A$ sums to $1$, the vector $\mathbf{1}=(1,\dots,1)$
+satisfies $A^{\top}\mathbf{1}=\mathbf{1}$. Thus $1$ is an eigenvalue of
+$A^{\top}$. Determinants are unchanged by transposition, so
+\[
+  \det(A-I)=\det\bigl((A-I)^{\top}\bigr)=\det(A^{\top}-I)=0.
+\]
+Hence $1$ is an eigenvalue of $A$ as well.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter6.one_hasEigenvector_of_stochastic}
+\leancaption{Lean proof of Lemma~\ref{lem:6.33} (a stochastic matrix has eigenvalue $1$)}
+\begin{leancode}
+-- Lean proof of Lemma 6.33: a stochastic matrix has eigenvalue 1.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+
+open scoped Matrix
+
+namespace LinearAlgebraBook.Chapter6
+
+/-- A stochastic matrix, whose columns each sum to `1`, has `1` as an
+eigenvalue. -/
+theorem one_hasEigenvector_of_stochastic {n : Type*} [Fintype n] [DecidableEq n]
+    [Nonempty n] (A : Matrix n n ℝ) (hA : ∀ j, ∑ i, A i j = 1) :
+    ∃ v : n → ℝ, v ≠ 0 ∧ A *ᵥ v = v := by
+  have hsum : (Aᵀ - 1) *ᵥ (fun _ => (1 : ℝ)) = 0 := by
+    funext i
+    rw [Matrix.mulVec, dotProduct]
+    simp only [Matrix.sub_apply, Matrix.transpose_apply, Matrix.one_apply,
+      mul_one, Pi.zero_apply, Finset.sum_sub_distrib, Finset.sum_ite_eq,
+      Finset.mem_univ, ite_true, hA i, sub_self]
+  have hdetT : (Aᵀ - 1).det = 0 :=
+    Matrix.exists_mulVec_eq_zero_iff.mp ⟨fun _ => (1 : ℝ), one_ne_zero, hsum⟩
+  have hdet : (A - 1).det = 0 := by
+    rw [← Matrix.det_transpose (A - 1), Matrix.transpose_sub, Matrix.transpose_one]
+    exact hdetT
+  obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet
+  refine ⟨v, hv0, ?_⟩
+  rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at hv
+  exact hv
+
+end LinearAlgebraBook.Chapter6
+\end{leancode}
+
+\begin{proposition}
+\label{prop:6.34}
+Suppose that $A$ is a regular stochastic matrix. Then the eigenvalue $1$
+has geometric multiplicity $1$.
+\end{proposition}
+
+\begin{proof}
+Since $A$ is regular, there is an integer $r\geq1$ such that $B=A^r$ has
+all entries positive. One checks that the eigenvalue $1$ of $B^{\top}$ has
+geometric multiplicity $1$. By the transpose result of Exercise
+\ref{exer:6.2.9}, the eigenvalue $1$ of $B$ also has geometric multiplicity
+$1$. If $A\mathbf{x}=\mathbf{x}$, then $A^r\mathbf{x}=\mathbf{x}$. Thus
+$E_A(1)\subset E_{A^r}(1)$. Hence $\dim E_A(1)\leq\dim E_B(1)=1$. Since
+$1$ is an eigenvalue of $A$, the dimension is $1$.
+\end{proof}
+
+\begin{theorem}
+\label{thm:6.35}
+Let $A$ be a regular stochastic $n\times n$ matrix with $n\geq2$. Then
+\[
+  \lim_{k\to\infty}A^k=
+  \begin{pmatrix}|&|&&|\\ \mathbf{v}&\mathbf{v}&\cdots&\mathbf{v}\\
+  |&|&&|\end{pmatrix},
+\]
+where $\mathbf{v}$ is the unique probability vector in $E(1)$. Moreover,
+every other eigenvalue $\lambda$ of $A$ satisfies $|\lambda|<1$.
+\end{theorem}
+
+\begin{proof}
+For each row $i$ of $A^k$, let $M_k$ be its largest entry and $m_k$ its
+smallest entry. First suppose that all entries of $A$ are positive, and let
+$\alpha$ be the smallest entry of $A$. Then $\alpha\leq1/n$. For
+$a_{ij}^{(k+1)}=\sum_q a_{iq}^{(k)}a_{qj}$, one estimates
+\[
+  M_{k+1}-m_{k+1}\leq(M_k-m_k)(1-2\alpha).
+\]
+Thus $M_k-m_k\leq(1-2\alpha)^{k-1}(M_1-m_1)\to0$. As $k$ grows, the entries
+in each row of $A^k$ approach one another. Hence the columns of $A^k$
+approach a single vector $\boldsymbol{\xi}^{(k)}$.
+
+Let $\mathbf{x}\in E(1)$ with $\sum x_i=1$. Since $A^k\mathbf{x}=\mathbf{x}$
+and $A^k\mathbf{x}$ is close to $\sum_i x_i\boldsymbol{\xi}^{(k)}$, the
+vector $\mathbf{x}$ is close to $\boldsymbol{\xi}^{(k)}$. The vector
+$\boldsymbol{\xi}^{(k)}$ has non-negative entries, so $\mathbf{x}$ also has
+non-negative entries. Thus $\mathbf{x}$ is the probability vector
+$\mathbf{v}$. This shows that $A^k$ converges to the matrix with every
+column equal to $\mathbf{v}$, and that $\mathbf{v}$ is unique. For a
+general regular matrix, apply this argument to $A^r$ and use
+$A^{k+r}=A^kA^r$. The same estimate gives $\lim_{k\to\infty}(M_k-m_k)=0$.
+
+Now let $\mathbf{x}\in E(\lambda)$ with $\lambda\neq1$. If
+$\sum x_i\neq0$, then $A^k\mathbf{x}=\lambda^k\mathbf{x}$ approaches
+$\bigl(\sum x_i\bigr)\mathbf{v}$. This forces $\lambda^k$ to have a limit.
+If $\sum x_i=0$, then $A^k\mathbf{x}=0$ in the limit, so $|\lambda|<1$.
+In both cases $|\lambda|<1$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:6.36}
+If $A$ is an $n\times n$ regular stochastic matrix and $\mathbf{x}_0$ is a
+probability vector, then $\lim_{k\to\infty}A^k\mathbf{x}_0=\mathbf{v}$.
+The vector $\mathbf{v}$ is the unique probability vector in $E(1)$.
+\end{corollary}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+\label{exer:6.3.1}
+Let $A=\begin{pmatrix}2&5\\1&-2\end{pmatrix}$. Calculate $A^k$ for all
+$k\geq1$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.3.2}
+Each day $30\%$ of the oxygen in the atmosphere becomes carbon dioxide, and
+the remaining $70\%$ stays oxygen. Also, $40\%$ of the carbon dioxide
+becomes oxygen, and $60\%$ stays carbon dioxide. Find the steady-state
+ratio of oxygen to carbon dioxide.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.3.3}
+Each month trucks are driven among Atlanta, St.\ Louis and Poughkeepsie.
+Half the trucks in Atlanta stay there, and the rest split evenly between
+the other two cities. One third of the trucks in St.\ Louis stay there,
+half go to Atlanta and one sixth go to Poughkeepsie. One fifth of the
+trucks in Poughkeepsie stay there, one fifth go to St.\ Louis and three
+fifths go to Atlanta. Show that the distribution approaches a steady state,
+and find it.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.3.4}
+Jane, Dick and Spot play Frisbee. Dick is equally likely to throw to Jane
+or Spot. Jane always throws to Spot. Spot is three times as likely to throw
+to Jane as to Dick. In the long run, what is the probability that Dick gets
+the Frisbee?
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.3.5}
+Suppose that each of two tubs contains two bottles of beer: two are
+Budweiser and two are Beck's. Each minute Freddy picks one bottle from each
+tub at random and swaps them. After a long time, what portion of the time
+is there exactly one bottle of Beck's in the first tub? What portion has at
+least one bottle of Beck's in the first tub?
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.3.6}
+If $a_0=2$, $a_1=3$ and $a_{k+1}=3a_k-2a_{k-1}$, find a formula for $a_k$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.3.7}
+If $a_0=a_1=1$ and $a_{k+1}=a_k+6a_{k-1}$, find a formula for $a_k$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.3.8}
+If $a_0=0$, $a_1=1$ and $a_{k+1}=3a_k+4a_{k-1}$, find a formula for $a_k$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.3.9}
+If $a_0=0$, $a_1=1$ and $a_{k+1}=4a_k-4a_{k-1}$, find a formula for $a_k$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.3.10}
+Show that if $\mathbf{x}$ is a probability vector and $A$ is a stochastic
+matrix, then $A\mathbf{x}$ is another probability vector.
+\end{exercise}
+
+\section*{Selected answers}
+\addcontentsline{toc}{section}{Selected answers}
+
+\noindent\textbf{Exercise \ref{exer:6.3.1}.}
+The eigenvalues are $3$ and $-3$, with eigenvectors $(5,1)$ and $(1,-1)$.
+Thus
+\[
+  A^k=\frac16\begin{pmatrix}
+    5\cdot3^k+(-3)^k & 3^k-(-3)^k\\
+    5\cdot3^k-(-3)^k & 3^k+5(-3)^k
+  \end{pmatrix}.
+\]
+
+\noindent\textbf{Exercise \ref{exer:6.3.2}.}
+The steady state solves $0.7O+0.4C=O$ and $0.3O+0.6C=C$. Thus
+$0.3O=0.4C$, so $O:C=4:3$.
+
+\noindent\textbf{Exercise \ref{exer:6.3.3}.}
+The transition matrix has columns
+\[
+  (1/2,1/4,1/4),\quad (1/2,1/3,1/6),\quad (3/5,1/5,1/5).
+\]
+The steady-state vector is $(12/23,6/23,5/23)$.
+
+\noindent\textbf{Exercise \ref{exer:6.3.4}.}
+The steady-state probabilities are proportional to $2:7:8$ for Dick,
+Jane and Spot. Thus Dick gets the Frisbee with probability $2/17$.
+
+\noindent\textbf{Exercise \ref{exer:6.3.5}.}
+Let $k$ be the number of Beck's bottles in the first tub. From $k=0$ or
+$k=2$ the next state is always $k=1$. From $k=1$, the probabilities are
+$1/4$ for $k=0$, $1/2$ for $k=1$ and $1/4$ for $k=2$. The steady state is
+$(1/6,2/3,1/6)$. Thus exactly one occurs $2/3$ of the time, and at least
+one occurs $5/6$ of the time.
+
+\noindent\textbf{Exercise \ref{exer:6.3.6}.}
+The characteristic equation is $r^2-3r+2=(r-1)(r-2)$. Thus
+$a_k=1+2^k$.
+
+\noindent\textbf{Exercise \ref{exer:6.3.7}.}
+The characteristic equation is $r^2-r-6=(r-3)(r+2)$. Thus
+$a_k=\tfrac35 3^k+\tfrac25(-2)^k$.
+
+\noindent\textbf{Exercise \ref{exer:6.3.8}.}
+The characteristic equation is $r^2-3r-4=(r-4)(r+1)$. Thus
+$a_k=\tfrac15(4^k-(-1)^k)$.
+
+\noindent\textbf{Exercise \ref{exer:6.3.9}.}
+The characteristic equation is $r^2-4r+4=(r-2)^2$. With the initial values,
+$a_k=k2^{k-1}$.
+
+\section{The Spectral Theorem}
+\label{sec:6.4}
+
+We now study a large class of diagonalizable matrices: the symmetric
+matrices. Recall that $A$ is symmetric when $A=A^{\top}$. Every symmetric
+matrix is diagonalizable, and its eigenvectors can be chosen orthonormal.
+
+Let $A=\begin{pmatrix}a&b\\b&c\end{pmatrix}$ be a symmetric $2\times2$
+matrix. Its characteristic polynomial is
+$p(t)=t^2-(a+c)t+(ac-b^2)$. The quadratic formula gives
+\[
+  \lambda=\frac{(a+c)\pm\sqrt{(a-c)^2+4b^2}}{2}.
+\]
+Both eigenvalues are real. If $A$ is not diagonal, then $b\neq0$, so the
+eigenvalues are distinct. Corresponding eigenvectors can be chosen as
+\[
+  \mathbf{v}_1=\begin{pmatrix}b\\ \lambda_1-a\end{pmatrix},
+  \qquad
+  \mathbf{v}_2=\begin{pmatrix}\lambda_2-c\\ b\end{pmatrix}.
+\]
+Their dot product is
+\[
+  \mathbf{v}_1\cdot\mathbf{v}_2
+  =b(\lambda_2-c)+b(\lambda_1-a)
+  =b(\lambda_1+\lambda_2-a-c)=0.
+\]
+Thus every real symmetric $2\times2$ matrix has an orthonormal basis of
+eigenvectors.
+
+\begin{example}
+\label{ex:6.37}
+Let
+\[
+  A=\begin{pmatrix}1&2\\2&-2\end{pmatrix}.
+\]
+The eigenvalues are $2$ and $-3$, with eigenvectors
+$\mathbf{v}_1=(2,1)$ and $\mathbf{v}_2=(-1,2)$. These eigenvectors are
+orthogonal. After dividing by their lengths, we get the orthonormal basis
+\[
+  \mathbf{q}_1=\frac{1}{\sqrt5}\begin{pmatrix}2\\1\end{pmatrix},
+  \qquad
+  \mathbf{q}_2=\frac{1}{\sqrt5}\begin{pmatrix}-1\\2\end{pmatrix}.
+\]
+With $Q=(\mathbf{q}_1\ \mathbf{q}_2)$ we have $Q^{\top}AQ=\operatorname{diag}(2,-3)$.
+\end{example}
+
+The next result extends this calculation to every dimension. Its name
+comes from the word \emph{spectrum}, which describes the decomposition of
+light into its colors.
+
+\begin{theorem}[Spectral Theorem]
+\label{thm:6.38}
+Let $A$ be a symmetric $n\times n$ matrix.
+\begin{enumerate}[label=(\arabic*), leftmargin=2em]
+  \item The eigenvalues of $A$ are real.
+  \item There is an orthonormal basis
+        $\{\mathbf{q}_1,\dots,\mathbf{q}_n\}$ of $\mathbb{R}^n$
+        consisting of eigenvectors of $A$. Thus an orthogonal matrix $Q$
+        satisfies $Q^{-1}AQ=\Lambda$ for a diagonal matrix $\Lambda$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first prove (1). For all $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$ we have
+\[
+  A\mathbf{x}\cdot\mathbf{y}=\mathbf{x}\cdot A^{\top}\mathbf{y}
+  =\mathbf{x}\cdot A\mathbf{y}.
+\]
+Let $\lambda=a+bi$ be a complex eigenvalue of $A$. Consider the real matrix
+\[
+  S=(A-(a+bi)I)(A-(a-bi)I)=(A-aI)^2+b^2I.
+\]
+Since $\det(A-\lambda I)=0$, we have $\det S=0$. Hence $S\mathbf{x}=0$
+for some nonzero real vector $\mathbf{x}$. Now
+\[
+  0=S\mathbf{x}\cdot\mathbf{x}
+   =(A-aI)\mathbf{x}\cdot(A-aI)\mathbf{x}+b^2\mathbf{x}\cdot\mathbf{x}
+   =\|(A-aI)\mathbf{x}\|^2+b^2\|\mathbf{x}\|^2.
+\]
+Both terms are non-negative, so $b=0$ and $A\mathbf{x}=a\mathbf{x}$. Thus
+$\lambda=a$ is real.
+
+For (2), choose one unit eigenvector $\mathbf{q}_1$ with eigenvalue
+$\lambda_1$. Let $\{\mathbf{v}_2,\dots,\mathbf{v}_n\}$ be an orthonormal
+basis of $\mathbf{q}_1^{\perp}$. In the orthonormal basis
+$\{\mathbf{q}_1,\mathbf{v}_2,\dots,\mathbf{v}_n\}$, the matrix of $A$
+has the form
+\[
+  B=\begin{pmatrix}\lambda_1&*&\cdots&*\\ 0&&&\\ \vdots&&C&\\ 0&&&\end{pmatrix}
+\]
+for an $(n-1)\times(n-1)$ matrix $C$. Let $Q$ be the orthogonal matrix of
+this basis. Then $B=Q^{\top}AQ$, so
+\[
+  B^{\top}=Q^{\top}A^{\top}Q=Q^{\top}AQ=B.
+\]
+Thus $B$ is symmetric. The entries in the first row are therefore zero,
+and $C$ is symmetric. The unit eigenvectors of $C$ in $\mathbb{R}^{n-1}$
+give unit eigenvectors of $A$ in $\mathbf{q}_1^{\perp}$. Repeating this
+argument $n-2$ more times gives an orthonormal basis of eigenvectors.
+\end{proof}
+
+The diagram below shows the change of basis in Theorem \ref{thm:6.38}.
+\[
+\begin{tikzcd}
+  \mathbb{R}^n \arrow[r, "A"] \arrow[d, "Q^{\top}"'] & \mathbb{R}^n \arrow[d, "Q^{\top}"] \\
+  \mathbb{R}^n \arrow[r, "\Lambda"'] & \mathbb{R}^n
+\end{tikzcd}
+\]
+
+\lean{LinearAlgebraBook.Chapter6.symmetric_charpoly_splits}
+\lean{LinearAlgebraBook.Chapter6.spectral_theorem}
+\leancaption{Lean proof of Theorem~\ref{thm:6.38} (spectral theorem for real symmetric matrices)}
+\begin{leancode}
+-- Lean proof of Theorem 6.38: spectral theorem for real symmetric matrices.
+import Mathlib.Analysis.Matrix.Spectrum
+
+namespace LinearAlgebraBook.Chapter6
+
+open scoped Matrix
+
+/-- The characteristic polynomial of a real symmetric matrix splits into
+linear factors over `ℝ`. (Theorem 6.38, part 1.) -/
+theorem symmetric_charpoly_splits {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) (hA : A.IsSymm) : A.charpoly.Splits :=
+  ((Matrix.isHermitian_iff_isSymm).mpr hA).splits_charpoly
+
+/-- A real symmetric matrix has an orthonormal basis of eigenvectors.
+(Theorem 6.38, part 2.) -/
+theorem spectral_theorem {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) (hA : A.IsSymm) :
+    ∃ (b : OrthonormalBasis n ℝ (EuclideanSpace ℝ n)) (μ : n → ℝ),
+      ∀ i, A *ᵥ ⇑(b i) = μ i • ⇑(b i) := by
+  have hH : Matrix.IsHermitian A := (Matrix.isHermitian_iff_isSymm).mpr hA
+  exact ⟨hH.eigenvectorBasis, hH.eigenvalues,
+    fun i => hH.mulVec_eigenvectorBasis i⟩
+
+end LinearAlgebraBook.Chapter6
+\end{leancode}
+
+\begin{example}
+\label{ex:6.39}
+Let
+\[
+  A=\begin{pmatrix}0&1&1\\1&1&0\\1&0&1\end{pmatrix}.
+\]
+Its characteristic polynomial is
+$p(t)=-t^3+2t^2+t-2=-(t+1)(t-1)(t-2)$. Thus the eigenvalues are
+$-1,1,2$. Corresponding eigenvectors are
+\[
+  \mathbf{v}_1=\begin{pmatrix}-2\\1\\1\end{pmatrix},\quad
+  \mathbf{v}_2=\begin{pmatrix}0\\-1\\1\end{pmatrix},\quad
+  \mathbf{v}_3=\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+These vectors are mutually orthogonal. After dividing by their lengths
+$\sqrt6,\sqrt2,\sqrt3$ we get the orthonormal basis
+\[
+  \mathbf{q}_1=\frac{1}{\sqrt6}\begin{pmatrix}-2\\1\\1\end{pmatrix},\quad
+  \mathbf{q}_2=\frac{1}{\sqrt2}\begin{pmatrix}0\\-1\\1\end{pmatrix},\quad
+  \mathbf{q}_3=\frac{1}{\sqrt3}\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+The orthogonal matrix that diagonalizes $A$ is $Q=(\mathbf{q}_1\ \mathbf{q}_2\ \mathbf{q}_3)$.
+\end{example}
+
+\begin{example}
+\label{ex:6.40}
+Let
+\[
+  A=\begin{pmatrix}5&-4&-2\\-4&5&-2\\-2&-2&8\end{pmatrix}.
+\]
+Its characteristic polynomial is
+$p(t)=-t^3+18t^2-81t=-t(t-9)^2$. The eigenvalues are $0$ and $9$.
+A basis of $E(0)$ is $\mathbf{v}_1=(2,2,1)$. The matrix
+\[
+  A-9I=\begin{pmatrix}-4&-4&-2\\-4&-4&-2\\-2&-2&-1\end{pmatrix}
+\]
+has rank $1$, so $E(9)$ has dimension $2$. A basis is
+$\mathbf{v}_2=(-1,1,0)$ and $\mathbf{v}_3=(-1,0,2)$. These two vectors are
+not orthogonal. Use the Gram--Schmidt process from Chapter 4. Take
+$\mathbf{w}_2=\mathbf{v}_2$ and
+\[
+  \mathbf{w}_3=\mathbf{v}_3-\operatorname{proj}_{\mathbf{w}_2}\mathbf{v}_3
+  =\begin{pmatrix}-1\\0\\2\end{pmatrix}
+   -\frac12\begin{pmatrix}-1\\1\\0\end{pmatrix}
+  =\begin{pmatrix}-1/2\\-1/2\\2\end{pmatrix}.
+\]
+To avoid fractions, take $\mathbf{w}_3'=2\mathbf{w}_3=(-1,-1,4)$. Then
+$\mathbf{v}_1,\mathbf{w}_2,\mathbf{w}_3'$ are orthogonal. Dividing by their
+lengths $3,\sqrt2,3\sqrt2$ gives
+\[
+  \mathbf{q}_1=\frac13\begin{pmatrix}2\\2\\1\end{pmatrix},\quad
+  \mathbf{q}_2=\frac{1}{\sqrt2}\begin{pmatrix}-1\\1\\0\end{pmatrix},\quad
+  \mathbf{q}_3=\frac{1}{3\sqrt2}\begin{pmatrix}-1\\-1\\4\end{pmatrix}.
+\]
+Repeated eigenvalues cause no problem for symmetric matrices.
+\end{example}
+
+Write $A=Q\Lambda Q^{-1}=Q\Lambda Q^{\top}$. Expanding this product gives
+the \emph{spectral decomposition}
+\[
+  A=\sum_{i=1}^n\lambda_i\mathbf{q}_i\mathbf{q}_i^{\top}.
+\]
+Multiplying by $A$ is the same as taking a weighted sum of projections onto
+the eigenspaces, with weights equal to the eigenvalues.
+
+\subsection{Conics and Quadric Surfaces}
+
+We can use the Spectral Theorem to study quadratic equations.
+
+\begin{example}
+\label{ex:6.41}
+Consider the equation
+\[
+  x_1^2+4x_1x_2-2x_2^2=6.
+\]
+The quadratic form is $\mathbf{x}^{\top}A\mathbf{x}$, where
+$A=\begin{pmatrix}1&2\\2&-2\end{pmatrix}$ is the matrix of Example
+\ref{ex:6.37}. We have $A=Q\Lambda Q^{\top}$, with
+$\Lambda=\operatorname{diag}(2,-3)$. Make the substitution
+$\mathbf{y}=Q^{\top}\mathbf{x}$. Then
+\[
+  \mathbf{x}^{\top}A\mathbf{x}
+  =\mathbf{x}^{\top}Q\Lambda Q^{\top}\mathbf{x}
+  =\mathbf{y}^{\top}\Lambda\mathbf{y}
+  =2y_1^2-3y_2^2.
+\]
+Thus the equation becomes $2y_1^2-3y_2^2=6$, or
+\[
+  \frac{y_1^2}{3}-\frac{y_2^2}{2}=1.
+\]
+This is a hyperbolic curve in the $y_1y_2$-coordinates. Those coordinates use
+the columns of $Q$ as basis vectors. To draw this curve in the original
+coordinates, draw the axes along $\mathbf{q}_1$ and $\mathbf{q}_2$.
+\end{example}
+
+In general, a quadratic equation in two variables has the form
+\[
+  \alpha x_1^2+2\beta x_1x_2+\gamma x_2^2=\delta. \tag{$\dagger$}
+\]
+Let $A=\begin{pmatrix}\alpha&\beta\\\beta&\gamma\end{pmatrix}$. Then
+($\dagger$) reads $\mathbf{x}^{\top}A\mathbf{x}=\delta$. By the Spectral
+Theorem, $A=Q\Lambda Q^{\top}$ for a diagonal matrix
+$\Lambda=\operatorname{diag}(\lambda_1,\lambda_2)$ and an orthogonal
+matrix $Q$. With $\mathbf{y}=Q^{\top}\mathbf{x}$, the equation becomes
+\[
+  \lambda_1y_1^2+\lambda_2y_2^2=\delta.
+\]
+This is an ellipse or a hyperbolic curve in a rotated coordinate system. The
+standard equations are
+\[
+  \frac{x_1^2}{a^2}+\frac{x_2^2}{b^2}=1
+  \qquad\text{(ellipse)}
+\]
+and
+\[
+  \frac{x_1^2}{a^2}-\frac{x_2^2}{b^2}=1
+  \qquad\text{(hyperbolic curve)}.
+\]
+The second curve has vertices $(\pm a,0)$ and asymptotic lines
+$x_2=\pm\frac ba x_1$.
+
+In three variables, the standard quadratic surfaces are
+\[
+  \frac{x_1^2}{a^2}+\frac{x_2^2}{b^2}+\frac{x_3^2}{c^2}=1
+  \qquad\text{(ellipsoid)},
+\]
+\[
+  \frac{x_1^2}{a^2}+\frac{x_2^2}{b^2}=1
+  \qquad\text{(elliptic cylinder)},
+\]
+\[
+  \frac{x_1^2}{a^2}+\frac{x_2^2}{b^2}-\frac{x_3^2}{c^2}=1
+  \qquad\text{(hyperbolic surface of one sheet)},
+\]
+\[
+  -\frac{x_1^2}{a^2}-\frac{x_2^2}{b^2}+\frac{x_3^2}{c^2}=1
+  \qquad\text{(hyperbolic surface of two sheets)}.
+\]
+Any quadratic equation in three variables can be studied in the same way.
+
+\begin{example}
+\label{ex:6.42}
+Consider the surface
+\[
+  2x_1x_2+2x_1x_3+x_2^2+x_3^2=2.
+\]
+The symmetric matrix
+\[
+  A=\begin{pmatrix}0&1&1\\1&1&0\\1&0&1\end{pmatrix}
+\]
+is the matrix of Example \ref{ex:6.39}. Thus
+$\mathbf{x}^{\top}A\mathbf{x}=2x_1x_2+2x_1x_3+x_2^2+x_3^2$. The
+Spectral Theorem gives $\mathbf{x}^{\top}A\mathbf{x}
+=\mathbf{y}^{\top}\Lambda\mathbf{y}$ with
+$\Lambda=\operatorname{diag}(-1,1,2)$. Hence
+\[
+  -y_1^2+y_2^2+2y_3^2=2.
+\]
+This is a hyperbolic surface of one sheet in the coordinates $\mathbf{y}$. The
+sketch in the original coordinates is obtained by applying the linear map
+$\mu_Q$.
+\end{example}
+
+Linear terms need a small adjustment. By completing the square, we see that
+\[
+  x_1^2+2x_1+2x_2^2-3x_2=13
+\]
+is an ellipse centered at $(-1,3/4)$. Linear terms matter most when the
+symmetric matrix of the quadratic terms is singular. For example,
+$x_1^2-x_1=1$ is a pair of lines, while $x_1^2-x_2=1$ is a parabolic curve.
+
+\begin{example}
+\label{ex:6.43}
+Consider the surface
+\[
+  5x_1^2-8x_1x_2-4x_1x_3+5x_2^2-4x_2x_3+8x_3^2+2x_1+2x_2+x_3=9.
+\]
+The quadratic terms come from the matrix of Example \ref{ex:6.40}. Use
+$\mathbf{y}=Q^{\top}\mathbf{x}$ with $Q=(\mathbf{q}_1\ \mathbf{q}_2\ \mathbf{q}_3)$
+from that example. Since $\mathbf{x}=Q\mathbf{y}$, the linear terms become
+\[
+  2x_1+2x_2+x_3=3y_1.
+\]
+The quadratic term becomes $9y_2^2+9y_3^2$. Thus the equation is
+\[
+  9y_2^2+9y_3^2+3y_1=9,
+\]
+or $y_1=3(1-y_2^2-y_3^2)$. This is a circular parabolic surface.
+\end{example}
+
+\section*{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}
+\label{exer:6.4.1}
+Find orthogonal matrices that diagonalize each of the following symmetric
+matrices.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $\begin{pmatrix}6&2\\2&9\end{pmatrix}$;
+  \item $\begin{pmatrix}3&4\\4&-3\end{pmatrix}$;
+  \item $\begin{pmatrix}1&-2&2\\-2&1&2\\2&2&1\end{pmatrix}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.4.2}
+A symmetric matrix $A$ has eigenvalues $1$ and $2$. Suppose that
+$(1,1,1)$ spans $E(2)$. Find $A$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.4.3}
+Suppose that $A$ is symmetric,
+$A\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}2\\2\end{pmatrix}$ and
+$\det A=6$. Find $A$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.4.4}
+Decide which of the following matrices are diagonalizable.
+\[
+  A=\begin{pmatrix}5&0&2\\0&5&0\\0&0&5\end{pmatrix},\quad
+  B=\begin{pmatrix}5&0&2\\0&5&0\\2&0&5\end{pmatrix},\quad
+  C=\begin{pmatrix}1&2&4\\0&2&2\\0&0&3\end{pmatrix},\quad
+  D=\begin{pmatrix}1&2&4\\0&2&2\\0&0&1\end{pmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.4.5}
+Let $A$ be a symmetric matrix. Without using the Spectral Theorem, show
+that if $\lambda\neq\mu$, $\mathbf{x}\in E(\lambda)$ and
+$\mathbf{y}\in E(\mu)$, then $\mathbf{x}\cdot\mathbf{y}=0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.4.6}
+Suppose that $A$ is symmetric and $A^2=A$. Use the Spectral Theorem to
+show that $A$ is a projection matrix.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.4.7}
+Let $A$ be a symmetric $n\times n$ matrix. Show that $A$ is nonsingular if
+and only if every eigenvalue of $A^{\top}A$ is positive.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.4.8}
+Sketch the following quadratic curves. Give the axes of symmetry and the
+asymptotic lines when they exist.
+\begin{enumerate}[label=(\alph*), leftmargin=2em]
+  \item $6x_1x_2-8x_2^2=9$;
+  \item $3x_1^2-2x_1x_2+3x_2^2=4$;
+  \item $10x_1^2+6x_1x_2+2x_2^2=11$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:6.4.9}
+Let $a,b,c\in\mathbb{R}$ and let
+$f(x_1,x_2)=ax_1^2+2bx_1x_2+cx_2^2$. Show that the axes of the new
+coordinates in the Spectral Theorem are obtained by rotating through an
+angle $\alpha$ with $\cot 2\alpha=(a-c)/(2b)$. Use this to classify the
+quadratic curve $f(x_1,x_2)=1$.
+\end{exercise}
+
+\section*{Selected answers}
+\addcontentsline{toc}{section}{Selected answers}
+
+\noindent\textbf{Exercise \ref{exer:6.4.1}.}
+(a) The eigenvalues are $5$ and $10$, with orthonormal eigenvectors
+$\frac{1}{\sqrt5}(1,2)$ and $\frac{1}{\sqrt5}(2,-1)$. (b) The eigenvalues
+are $5$ and $-5$, with orthonormal eigenvectors
+$\frac{1}{\sqrt5}(2,1)$ and $\frac{1}{\sqrt5}(1,-2)$.
+
+\noindent\textbf{Exercise \ref{exer:6.4.2}.}
+The eigenspace $E(2)$ is spanned by the unit vector
+$\mathbf{u}=\frac{1}{\sqrt3}(1,1,1)$. On the orthogonal plane the
+eigenvalue is $1$. Thus
+\[
+  A=2\mathbf{u}\mathbf{u}^{\top}+(I-\mathbf{u}\mathbf{u}^{\top})
+  =I+\mathbf{u}\mathbf{u}^{\top}
+  =\frac13\begin{pmatrix}4&1&1\\1&4&1\\1&1&4\end{pmatrix}.
+\]
+
+\noindent\textbf{Exercise \ref{exer:6.4.3}.}
+The vector $(1,1)$ is an eigenvector with eigenvalue $2$. Since
+$\det A=6$, the other eigenvalue is $3$. An orthogonal eigenvector is
+$(1,-1)$. Thus
+\[
+  A=\begin{pmatrix}5/2&-1/2\\-1/2&5/2\end{pmatrix}.
+\]
+
+\noindent\textbf{Exercise \ref{exer:6.4.4}.}
+$A$ is not diagonalizable, because $5$ has geometric multiplicity $2$ and
+algebraic multiplicity $3$. $B$ is symmetric, so it is diagonalizable. $C$
+has distinct eigenvalues $1,2,3$, so it is diagonalizable. $D$ has
+eigenvalues $1,2,1$, and $\operatorname{rank}(D-I)=1$. Thus the geometric
+multiplicity of $1$ is $2$, so $D$ is diagonalizable.
+
+\noindent\textbf{Exercise \ref{exer:6.4.5}.}
+Since $A$ is symmetric,
+$\lambda(\mathbf{x}\cdot\mathbf{y})
+=(A\mathbf{x})\cdot\mathbf{y}
+=\mathbf{x}\cdot(A\mathbf{y})
+=\mu(\mathbf{x}\cdot\mathbf{y})$.
+If $\lambda\neq\mu$, then $\mathbf{x}\cdot\mathbf{y}=0$.
+
+\noindent\textbf{Exercise \ref{exer:6.4.7}.}
+For every nonzero $\mathbf{x}$,
+$\mathbf{x}\cdot A^{\top}A\mathbf{x}=\|A\mathbf{x}\|^2\geq0$. Equality
+holds for some nonzero $\mathbf{x}$ exactly when $A$ is singular. Thus all
+eigenvalues of $A^{\top}A$ are positive exactly when $A$ is nonsingular.
+
+\section*{Historical notes}
+\addcontentsline{toc}{section}{Historical notes}
+
+The theory of quadratic forms came before the theory of eigenvalues.
+In the late 1700s Lagrange and Laplace studied the stability of the solar
+system. They reduced the problem to an eigenvalue problem for a matrix of
+coefficients. Gauss and Cauchy later studied quadratic forms and their
+diagonalization. Cauchy called the special values characteristic values.
+Eigen is German for ``own'' or ``proper''. Fourier used functions of
+differential operators that are eigenvectors to solve
+equations of heat flow. Markov studied sequences of outcomes in which the
+future depends only on the present. This work led to the theory of Markov
+processes that we used in Section \ref{sec:6.3}.

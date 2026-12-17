@@ -1,0 +1,1810 @@
+\chapter{Determinants}
+\label{chap:5}
+
+In Chapter 2 we studied when a $2\times2$ matrix
+$A=\begin{bmatrix}a&b\\c&d\end{bmatrix}$ is nonsingular. We proved that
+$A$ is nonsingular if and only if $ad-bc\neq0$. This number is the
+\emph{determinant} of $A$. In this chapter we extend the idea to every
+square matrix. The determinant gives a test for whether a matrix is
+nonsingular. It also measures signed area and signed volume. We follow
+\cite[Chapter 5]{linear-algebra}.
+
+\section{Properties of Determinants}
+\label{sec:5.1}
+
+We start with a $2\times2$ matrix. Let
+$A=\begin{bmatrix}a&b\\c&d\end{bmatrix}$. In Section 2.3 of
+\cite[Chapter 2]{linear-algebra} we proved that $A$ is nonsingular if
+and only if $ad-bc\neq0$. Set $\det A=ad-bc$. The next example shows
+how the three row operations change this number.
+
+\begin{example}
+\label{ex:5.1}
+Let $A=\begin{bmatrix}a&b\\c&d\end{bmatrix}$ and let $\det A=ad-bc$.
+We compute the effect of each row operation on $\det A$.
+\begin{enumerate}[label=(\roman*)]
+  \item Exchanging the two rows gives
+  \[
+    \det\begin{bmatrix}c&d\\a&b\end{bmatrix}
+    =cb-da=-(ad-bc)=-\det A.
+  \]
+  \item Multiplying the first row by $k$ gives
+  \[
+    \det\begin{bmatrix}ka&kb\\c&d\end{bmatrix}
+    =k(ad-bc)=k\det A.
+  \]
+  \item Adding $k$ times the second row to the first gives
+  \[
+    \det\begin{bmatrix}a+kc&b+kd\\c&d\end{bmatrix}
+      =(a+kc)d-(b+kd)c=ad-bc=\det A.
+  \]
+\end{enumerate}
+Also $\det I_2=1$. Now assume that $a\neq0$. We add $(-c/a)$ times the
+first row to the second row. The determinant does not change, and the
+matrix becomes
+\[
+  \begin{bmatrix}a&b\\0&d-bc/a\end{bmatrix}.
+\]
+If $ad-bc=0$, then the second row is zero. If $ad-bc\neq0$, we add
+$-b/(d-bc/a)$ times the second row to the first row. The matrix becomes
+$\operatorname{diag}(a,(ad-bc)/a)$. This matrix comes from $I_2$ by
+scaling the two rows by $a$ and $(ad-bc)/a$. Hence its determinant is
+$a\cdot(ad-bc)/a=ad-bc$. The case $a=0$ is similar. If $c\neq0$, we
+exchange the rows. If $a=c=0$, one row operation gives a zero row.
+\end{example}
+
+The example suggests a definition for every size. We keep the effects
+of the three row operations and the value on the identity matrix.
+
+\begin{definition}[Determinant function]
+\label{def:5.2}
+Let $n\ge1$. A \emph{determinant function} on $n\times n$ matrices is
+a function $\det$ that assigns a real number $\det A$ to each
+$n\times n$ matrix $A$ and has four properties:
+\begin{enumerate}[label=(\arabic*)]
+  \item If $A'$ comes from $A$ by exchanging two rows, then
+  $\det A'=-\det A$.
+  \item If $A'$ comes from $A$ by multiplying one row by a scalar $c$,
+  then $\det A'=c\det A$.
+  \item If $A'$ comes from $A$ by adding a multiple of one row to
+  another row, then $\det A'=\det A$.
+  \item $\det I_n=1$.
+\end{enumerate}
+\end{definition}
+
+\lean{LinearAlgebraBook.Chapter5.det_swap_rows_eq}
+\leancaption{Lean proof of Definition~\ref{def:5.2}(1)}
+\begin{leancode}
+-- Lean proof of Definition 5.2 (1): exchanging two rows changes the sign.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Proposition 5.1 (1): exchanging two rows changes the sign of the
+determinant. -/
+theorem det_swap_rows_eq (A : Matrix n n ℝ) {i j : n} (hij : i ≠ j) :
+    (A.submatrix (Equiv.swap i j) id).det = -A.det := by
+  rw [Matrix.det_permute, Equiv.Perm.sign_swap hij]
+  norm_num
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\lean{LinearAlgebraBook.Chapter5.det_row_smul_eq}
+\leancaption{Lean proof of Definition~\ref{def:5.2}(2)}
+\begin{leancode}
+-- Lean proof of Definition 5.2 (2): scaling one row scales the determinant.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Proposition 5.1 (2): multiplying one row by a scalar multiplies the
+determinant by that scalar. -/
+theorem det_row_smul_eq (A : Matrix n n ℝ) (j : n) (c : ℝ) :
+    (A.updateRow j (c • A j)).det = c * A.det := by
+  rw [Matrix.det_updateRow_smul, Matrix.updateRow_eq_self]
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\lean{LinearAlgebraBook.Chapter5.det_row_add_mul_eq}
+\leancaption{Lean proof of Definition~\ref{def:5.2}(3)}
+\begin{leancode}
+-- Lean proof of Definition 5.2 (3): adding a multiple of a row preserves it.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Proposition 5.1 (3): adding a multiple of one row to another row leaves
+the determinant unchanged. -/
+theorem det_row_add_mul_eq (A : Matrix n n ℝ) {i j : n} (hij : i ≠ j)
+    (c : ℝ) : (A.updateRow i (A i + c • A j)).det = A.det :=
+  Matrix.det_updateRow_add_smul_self A hij c
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{example}
+\label{ex:5.3}
+We compute the determinant of
+\[
+  A=\begin{bmatrix}2&4&6\\2&1&0\\1&0&1\end{bmatrix}.
+\]
+First we exchange rows 1 and 3. Then we use row operations to reach
+echelon form:
+\begin{align*}
+  \det A
+  &=-\det\begin{bmatrix}1&0&1\\2&1&0\\2&4&6\end{bmatrix}
+  =-\det\begin{bmatrix}1&0&1\\0&1&-2\\2&4&6\end{bmatrix}\\
+  &=-\det\begin{bmatrix}1&0&1\\0&1&-2\\0&4&4\end{bmatrix}
+  =-\det\begin{bmatrix}1&0&1\\0&1&-2\\0&0&12\end{bmatrix}.
+\end{align*}
+Now we use the pivots to clear the entries above the diagonal. These
+row operations do not change the determinant. Dividing the third row
+gives a factor $12$. So
+\[
+  \det A=-12\det\begin{bmatrix}1&0&1\\0&1&-2\\0&0&1\end{bmatrix}
+  =-12\det I_3=-12.
+\]
+\end{example}
+
+The next theorem uses row operations to decide when a matrix is
+nonsingular. We will use it in Chapter 6.
+
+\begin{theorem}
+\label{thm:5.4}
+A square matrix $A$ is nonsingular if and only if $\det A\neq0$.
+\end{theorem}
+\begin{proof}
+Suppose that $A$ is nonsingular. Its reduced echelon form is $I$. Thus
+we can start with $I$ and use row operations to reach $A$. Each row
+operation is reversible, and its inverse has the same type. By
+Definition \ref{def:5.2}, each step multiplies the determinant by a
+nonzero factor: $-1$, a nonzero scalar, or $1$. We start with
+$\det I=1$. Hence $\det A\neq0$.
+
+Conversely, suppose that $A$ is singular. Its echelon form $U$ has a
+zero row. By Exercise \ref{exer:5.1.2}, $\det U=0$. The row operations
+from $A$ to $U$ multiply $\det A$ by nonzero factors. Hence $\det A=0$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter5.nonsingular_iff_det_ne_zero}
+\leancaption{Lean proof of Theorem~\ref{thm:5.4}}
+\begin{leancode}
+-- Lean proof of Theorem 5.4: a matrix is nonsingular iff det is nonzero.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Theorem 5.4: a square matrix is nonsingular exactly when its determinant
+is nonzero. -/
+theorem nonsingular_iff_det_ne_zero {A : Matrix n n ℝ} :
+    IsUnit A ↔ A.det ≠ 0 := by
+  rw [Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{proposition}
+\label{prop:5.5}
+Let $A$ be an upper triangular or lower triangular $n\times n$ matrix.
+Then $\det A=a_{11}a_{22}\cdots a_{nn}$.
+\end{proposition}
+\begin{proof}
+Suppose first that $a_{ii}=0$ for some $i$. We claim that $A$ is
+singular. For an upper triangular matrix, column $i$ lies in the span
+of $e_1,\dots,e_{i-1}$, and so do columns $1,\dots,i-1$. Thus the
+first $i$ columns are dependent. The lower triangular case is similar.
+By Theorem \ref{thm:5.4}, $\det A=0$, and the formula holds.
+
+Now suppose that every $a_{ii}$ is nonzero. Let $A_i$ be the $i$-th
+row of $A$. Write $A_i=a_{ii}B_i$, where the $i$-th entry of $B_i$ is
+$1$. Let $B$ be the matrix with rows $B_i$. By property (2) of
+Definition \ref{def:5.2}, we have
+$\det A=a_{11}a_{22}\cdots a_{nn}\det B$. The matrix $B$ is
+triangular with $1$'s on the diagonal. By property (3), we use the
+pivots to clear the entries above or below the diagonal. These
+operations do not change $\det B$. The result is $I$, so
+$\det B=\det I=1$. Hence $\det A=a_{11}a_{22}\cdots a_{nn}$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter5.det_upperTriangular_eq_prod}
+\leancaption{Lean proof of Proposition~\ref{prop:5.5}}
+\begin{leancode}
+-- Lean proof of Proposition 5.5: triangular determinant is the diag product.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Block
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Proposition 5.5: the determinant of an upper triangular matrix is the
+product of its diagonal entries. -/
+theorem det_upperTriangular_eq_prod [LinearOrder n] (A : Matrix n n ℝ)
+    (h : A.IsUpperTriangular) : A.det = ∏ i, A i i :=
+  Matrix.det_of_isUpperTriangular h
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{remark}
+\label{rem:5.6}
+We use Proposition \ref{prop:5.5} only when the matrix is triangular.
+When nonzero entries appear on both sides of the diagonal, more work
+is needed.
+\end{remark}
+
+Next we rewrite row operations as multiplication by matrices.
+
+\begin{proposition}
+\label{prop:5.7}
+Let $E$ be an elementary matrix and let $A$ be a square matrix of the
+same size. Then $\det(EA)=\det E\,\det A$.
+\end{proposition}
+\begin{proof}
+An elementary matrix $E$ comes from $I$ by one row operation. Left
+multiplication by $E$ performs that row operation on $A$. There are
+three cases. If $E$ exchanges two rows, then $\det E=-1$ and
+$\det(EA)=-\det A$. If $E$ multiplies a row by $c$, then $\det E=c$
+and $\det(EA)=c\det A$. If $E$ adds a multiple of one row to another,
+then $\det E=1$ and $\det(EA)=\det A$. In each case
+$\det(EA)=\det E\,\det A$.
+\end{proof}
+
+\begin{theorem}
+\label{thm:5.8}
+Let $A$ and $B$ be $n\times n$ matrices. Then
+\[
+  \det(AB)=\det A\,\det B.
+\]
+\end{theorem}
+\begin{proof}
+Suppose first that $A$ is singular. Then the rows $A_1,\dots,A_n$ of
+$A$ are linearly dependent. So there are scalars $c_1,\dots,c_n$, not
+all zero, with
+\[
+  c_1A_1+\cdots+c_nA_n=0.
+\]
+Multiply this equation on the right by $B$. We get
+\[
+  c_1(A_1B)+\cdots+c_n(A_nB)=0.
+\]
+Thus the rows of $AB$ are linearly dependent, and $AB$ is singular. By
+Theorem \ref{thm:5.4}, $\det A=0$ and $\det(AB)=0$. Hence the formula
+holds.
+
+Now suppose that $A$ is nonsingular. Then $A$ is a product of
+elementary matrices: $A=E_m\cdots E_2E_1$. Apply Proposition
+\ref{prop:5.7} repeatedly. First,
+\[
+  \det A=\det E_m\cdots\det E_2\det E_1.
+\]
+Next,
+\[
+  \det(AB)=\det E_m\cdots\det E_2\det E_1\det B
+  =(\det E_m\cdots\det E_2\det E_1)\det B
+  =\det A\,\det B.
+\]
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter5.det_mul_eq}
+\leancaption{Lean proof of Theorem~\ref{thm:5.8}}
+\begin{leancode}
+-- Lean proof of Theorem 5.8: the determinant is multiplicative.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Theorem 5.8: the determinant is multiplicative. -/
+theorem det_mul_eq (A B : Matrix n n ℝ) : (A * B).det = A.det * B.det :=
+  Matrix.det_mul A B
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{corollary}
+\label{cor:5.9}
+If $A$ is nonsingular, then $\det(A^{-1})=1/\det A$.
+\end{corollary}
+\begin{proof}
+We have $AA^{-1}=I$. By Theorem \ref{thm:5.8} and property (4) of
+Definition \ref{def:5.2},
+\[
+  \det A\,\det(A^{-1})=\det(AA^{-1})=\det I=1.
+\]
+Hence $\det(A^{-1})=1/\det A$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter5.det_inv_eq}
+\leancaption{Lean proof of Corollary~\ref{cor:5.9}}
+\begin{leancode}
+-- Lean proof of Corollary 5.9: the determinant of an inverse.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Corollary 5.9: the inverse of a nonsingular matrix has inverse
+determinant. -/
+theorem det_inv_eq {A : Matrix n n ℝ} (_h : A.det ≠ 0) :
+    A⁻¹.det = (A.det)⁻¹ := by
+  rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv]
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+A useful consequence of the product rule is that similar matrices have
+the same determinant. Recall that $B$ is similar to $A$ when
+$B=P^{-1}AP$ for an invertible matrix $P$. By Theorem \ref{thm:5.8} and
+Corollary \ref{cor:5.9},
+\[
+  \det(P^{-1}AP)=\det(P^{-1})\det A\,\det P=\det A.
+\]
+Let $V$ be a finite-dimensional vector space and let $T\colon V\to V$
+be a linear transformation. Choose an ordered basis of $V$ and let $A$
+be the matrix of $T$ in this basis. We define $\det T=\det A$. The
+change-of-basis formula of Chapter 4 shows that two matrices of $T$ are
+similar. Thus $\det T$ does not depend on the choice of basis.
+
+The following result says that rows and columns have equal status.
+
+\begin{proposition}
+\label{prop:5.10}
+Let $A$ be a square matrix. Then $\det(A^T)=\det A$.
+\end{proposition}
+\begin{proof}
+Suppose first that $A$ is singular. Then $A^T$ is singular, since the
+columns of $A^T$ are the rows of $A$. By Theorem \ref{thm:5.4},
+$\det(A^T)=0=\det A$.
+
+Now suppose that $A$ is nonsingular. Then $A=E_m\cdots E_2E_1$ for
+elementary matrices $E_i$. Taking the transpose gives
+$A^T=E_1^T\cdots E_m^T$. Each $E_i^T$ is an elementary matrix of the
+same type, and $\det(E_i^T)=\det E_i$ (Exercise
+\ref{exer:5.1.4}). By Theorem \ref{thm:5.8},
+\[
+  \det(A^T)=\det(E_1^T)\cdots\det(E_m^T)
+  =\det E_1\cdots\det E_m=\det A.
+\]
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter5.det_transpose_eq}
+\leancaption{Lean proof of Proposition~\ref{prop:5.10}}
+\begin{leancode}
+-- Lean proof of Proposition 5.10: the determinant of the transpose.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Proposition 5.10: the determinant equals the determinant of the
+transpose. -/
+theorem det_transpose_eq (A : Matrix n n ℝ) : Aᵀ.det = A.det :=
+  Matrix.det_transpose A
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{corollary}
+\label{cor:5.11}
+Let $A$ be an $n\times n$ matrix.
+\begin{enumerate}[label=(\arabic*)]
+  \item If $A'$ comes from $A$ by exchanging two columns, then
+  $\det A'=-\det A$.
+  \item If $A'$ comes from $A$ by multiplying one column by $c$, then
+  $\det A'=c\det A$.
+  \item If $A'$ comes from $A$ by adding a multiple of one column to
+  another column, then $\det A'=\det A$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Each column operation on $A$ is a row operation on $A^T$. Apply
+Definition \ref{def:5.2} to $A^T$, and then use Proposition
+\ref{prop:5.10}.
+\end{proof}
+
+\subsection{Linearity in Each Row}
+\label{subsec:5.1.1}
+
+It is common to use a different third property. We replace property (3)
+by a condition on sums of rows.
+
+\begin{definition}[Property (3$'$)]
+\label{def:5.12}
+Let $A$ be an $n\times n$ matrix. Suppose that the $i$-th row of $A$
+is a sum $A_i=A_i'+A_i''$ of two row vectors. Let $A'$ be the matrix
+with row $A_i'$ in position $i$ and all other rows equal to those of
+$A$. Define $A''$ in the same way. A determinant function has property
+(3$'$) if
+\[
+  \det A=\det A'+\det A''
+\]
+for every matrix $A$ of this form.
+\end{definition}
+
+Properties (2) and (3$'$) say that the determinant is linear in each
+row vector. A warning is needed.
+
+\begin{remark}
+\label{rem:5.13}
+Property (3$'$) does not say that $\det(A+B)=\det A+\det B$. For
+example, let $A=B=I_2$. Then $\det(A+B)=\det(2I_2)=4$, but
+$\det A+\det B=2$.
+\end{remark}
+
+\begin{theorem}
+\label{thm:5.14}
+For each $n\ge1$, there is exactly one determinant function on
+$n\times n$ matrices. That is, there is exactly one function $\det$
+with properties (1), (2), (3$'$), and (4).
+\end{theorem}
+\begin{proof}
+Existence is proved at the end of Section \ref{sec:5.2}. There the
+cofactor formula defines $\det$, and we check properties (1), (2),
+(3$'$), and (4). For uniqueness, let $\det$ and $\det'$ both have
+these properties. For every matrix $A$, both functions can be computed
+from row operations as in the proof of Theorem \ref{thm:5.4}. They
+agree on $I$, so they agree on every matrix. See Exercise
+\ref{exer:5.1.13}.
+\end{proof}
+
+\begin{lemma}
+\label{lem:5.15}
+If two rows of a matrix $A$ are equal, then $\det A=0$.
+\end{lemma}
+\begin{proof}
+Exchanging these two rows does not change $A$. By property (1) of
+Definition \ref{def:5.2}, the determinant changes sign. Hence
+$\det A=-\det A$, and so $\det A=0$.
+\end{proof}
+
+\begin{proposition}
+\label{prop:5.16}
+Let $A$ be an $n\times n$ matrix. Let $B$ come from $A$ by adding $c$
+times row $j$ to row $i$, with $i\neq j$. Then $\det B=\det A$.
+\end{proposition}
+\begin{proof}
+The $i$-th row of $B$ is $B_i=A_i+cA_j$. By property (3$'$),
+$\det B=\det A+\det A'$, where $A'$ agrees with $A$ except that its
+$i$-th row is $cA_j$. By property (2), $\det A'=c\det A''$, where
+$A''$ has $i$-th row $A_j$ and all other rows as in $A$. Two rows of
+$A''$ are equal, so $\det A''=0$ by Lemma \ref{lem:5.15}. Hence
+$\det A'=0$, and $\det B=\det A$.
+\end{proof}
+
+\subsection*{Exercises 5.1}
+
+\begin{exercise}
+\label{exer:5.1.1}
+Compute the following determinants.
+\begin{enumerate}[label=(\alph*)]
+  \item $\det\begin{bmatrix}-1&3&5\\6&4&2\\-2&5&1\end{bmatrix}$
+  \item $\det\begin{bmatrix}
+    1&-1&0&1\\0&2&1&1\\2&-2&2&3\\0&0&6&2\end{bmatrix}$
+  \item $\det\begin{bmatrix}
+    1&4&1&-3\\2&10&0&1\\0&0&2&2\\0&0&-2&1\end{bmatrix}$
+  \item $\det\begin{bmatrix}
+    2&-1&0&0&0\\-1&2&-1&0&0\\0&-1&2&-1&0\\
+    0&0&-1&2&-1\\0&0&0&-1&2\end{bmatrix}$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.1.2}
+Suppose that row $i$ of the $n\times n$ matrix $A$ contains only
+zeros. Use Definition \ref{def:5.2} to show that $\det A=0$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.1.3}
+Prove Proposition \ref{prop:5.7}.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.1.4}
+For every elementary matrix $E$, show that $\det(E^T)=\det E$. Do not
+use Proposition \ref{prop:5.10}. Check the three types of elementary
+matrices.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.1.5}
+Let $A$ be an $n\times n$ matrix and let $c$ be a scalar. Show that
+$\det(cA)=c^n\det A$.
+\end{exercise}
+
+\lean{LinearAlgebraBook.Chapter5.det_smul_eq}
+\leancaption{Lean proof of Exercise~\ref{exer:5.1.5}}
+\begin{leancode}
+-- Lean proof of Exercise 5.1.5: scaling a matrix scales the determinant.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Exercise 5.1.5: scaling every entry multiplies the determinant by the
+n-th power of the scalar. -/
+theorem det_smul_eq (c : ℝ) (A : Matrix n n ℝ) :
+    (c • A).det = c ^ Fintype.card n * A.det :=
+  Matrix.det_smul A c
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{exercise}
+\label{exer:5.1.6}
+The numbers $1898$, $3471$, $7215$, and $8164$ are all divisible by
+$13$. Use properties of determinants to show that
+\[
+  \det\begin{bmatrix}1&8&9&8\\3&4&7&1\\7&2&1&5\\8&1&6&4\end{bmatrix}
+\]
+is divisible by $13$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.1.7}
+Let $A$ be an $n\times n$ matrix. Show that
+\[
+  \det\begin{bmatrix}1&0&\cdots&0\\0&\\\vdots&&A\\0&&\end{bmatrix}
+  =\det A.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.1.8}
+\begin{enumerate}[label=(\alph*)]
+  \item Show that
+  \[
+    \det\begin{bmatrix}1&1&1\\b&c&d\\b^2&c^2&d^2\end{bmatrix}
+    =(c-b)(d-b)(d-c).
+  \]
+  \item Show that
+  \[
+    \det\begin{bmatrix}
+      1&1&1&1\\a&b&c&d\\a^2&b^2&c^2&d^2\\a^3&b^3&c^3&d^3
+    \end{bmatrix}
+    =(b-a)(c-a)(d-a)(c-b)(d-b)(d-c).
+  \]
+  \item Evaluate the Vandermonde determinant with rows
+  $1,t_i,t_i^2,\dots,t_i^k$ for $i=1,\dots,k+1$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.1.9}
+Let $A\in M_{k\times k}$, $B\in M_{k\times\ell}$, and
+$D\in M_{\ell\times\ell}$.
+\begin{enumerate}[label=(\alph*)]
+  \item Show that
+  $\det\begin{bmatrix}A&B\\O&D\end{bmatrix}=\det A\,\det D$.
+  \item Suppose also that $C\in M_{\ell\times k}$ and $A$ is
+  invertible. Show that
+  \[
+    \det\begin{bmatrix}A&B\\C&D\end{bmatrix}
+    =\det A\,\det(D-CA^{-1}B).
+  \]
+  \item Deduce that if $k=\ell$ and $AC=CA$, then
+  $\det\begin{bmatrix}A&B\\C&D\end{bmatrix}=\det(AD-CB)$.
+\end{enumerate}
+\end{exercise}
+
+\lean{LinearAlgebraBook.Chapter5.det_fromBlocks_zero21_eq}
+\leancaption{Lean proof of Exercise~\ref{exer:5.1.9}(a)}
+\begin{leancode}
+-- Lean proof of Exercise 5.1.9(a): block upper triangular determinant.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {m : Type u} [Fintype m] [DecidableEq m]
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Exercise 5.1.9(a): the determinant of a block upper triangular matrix
+is the product of the determinants of the diagonal blocks. -/
+theorem det_fromBlocks_zero21_eq (A : Matrix m m ℝ) (B : Matrix m n ℝ)
+    (D : Matrix n n ℝ) :
+    (Matrix.fromBlocks A B (0 : Matrix n m ℝ) D).det = A.det * D.det :=
+  Matrix.det_fromBlocks_zero₂₁ A B D
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{exercise}
+\label{exer:5.1.10}
+Suppose that $A$ is an orthogonal $n\times n$ matrix. Thus
+$A^TA=I_n$. What are the possible values of $\det A$?
+\end{exercise}
+
+\lean{LinearAlgebraBook.Chapter5.det_orthogonal_eq_pm_one}
+\leancaption{Lean proof of Exercise~\ref{exer:5.1.10}}
+\begin{leancode}
+-- Lean proof of Exercise 5.1.10: an orthogonal determinant is 1 or -1.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Exercise 5.1.10: an orthogonal matrix has determinant `1` or `-1`. -/
+theorem det_orthogonal_eq_pm_one (A : Matrix n n ℝ) (h : Aᵀ * A = 1) :
+    A.det = 1 ∨ A.det = -1 := by
+  have hsq : A.det * A.det = 1 := by
+    calc
+      A.det * A.det = Aᵀ.det * A.det := by rw [Matrix.det_transpose]
+      _ = (Aᵀ * A).det := (Matrix.det_mul Aᵀ A).symm
+      _ = 1 := by rw [h, Matrix.det_one]
+  exact mul_self_eq_one_iff.mp hsq
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{exercise}
+\label{exer:5.1.11}
+Suppose that $A$ is a skew-symmetric $n\times n$ matrix. Thus
+$A^T=-A$. Show that $\det A=0$ when $n$ is odd. Give an example to
+show that this need not hold when $n$ is even.
+\end{exercise}
+
+\lean{LinearAlgebraBook.Chapter5.det_skewSymmetric_odd_eq_zero}
+\leancaption{Lean proof of Exercise~\ref{exer:5.1.11}}
+\begin{leancode}
+-- Lean proof of Exercise 5.1.11: odd skew-symmetric determinant is zero.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+/-- Exercise 5.1.11: a skew-symmetric matrix of odd size has determinant
+zero. -/
+theorem det_skewSymmetric_odd_eq_zero {k : ℕ}
+    (A : Matrix (Fin (2 * k + 1)) (Fin (2 * k + 1)) ℝ) (hA : Aᵀ = -A) :
+    A.det = 0 := by
+  have h : A.det = -A.det := by
+    calc
+      A.det = Aᵀ.det := (Matrix.det_transpose A).symm
+      _ = (-A).det := by rw [hA]
+      _ = (-1 : ℝ) ^ Fintype.card (Fin (2 * k + 1)) * A.det :=
+        Matrix.det_neg A
+      _ = -A.det := by
+        rw [Fintype.card_fin]
+        have hodd : Odd (2 * k + 1) := ⟨k, by ring⟩
+        rw [hodd.neg_one_pow]
+        ring
+  linarith
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{exercise}
+\label{exer:5.1.12}
+Prove directly that properties (1), (2), and (3) imply property
+(3$'$) for the last row. Do the $2\times2$ case first. Then extend the
+argument to $n\times n$ matrices.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.1.13}
+Use Proposition \ref{prop:5.7} to prove the uniqueness part of Theorem
+\ref{thm:5.14}. For example, take two functions $\det$ and $\det'$
+with properties (1), (2), (3$'$), and (4). Show that
+$\det A=\det'A$ for every square matrix $A$.
+\end{exercise}
+
+\section{Cofactors and Cramer's Rule}
+\label{sec:5.2}
+
+In Section \ref{sec:5.1} we described the determinant through row
+operations. Now we look for an explicit formula. For $2\times2$
+matrices the formula is
+\[
+  \det\begin{bmatrix}a_{11}&a_{12}\\a_{21}&a_{22}\end{bmatrix}
+  =a_{11}a_{22}-a_{12}a_{21}.
+\]
+It also satisfies property (3$'$). So it proves the existence part of
+Theorem \ref{thm:5.14} when $n=2$. We next derive a formula for
+$3\times3$ matrices.
+
+\begin{example}
+\label{ex:5.17}
+Let
+\[
+  A=\begin{bmatrix}a_{11}&a_{12}&a_{13}\\
+  a_{21}&a_{22}&a_{23}\\a_{31}&a_{32}&a_{33}\end{bmatrix}.
+\]
+We use property (3$'$) in the first row. Then we use property (2) to
+pull out the entries of the first row:
+\[
+\begin{aligned}
+  \det A
+  &=a_{11}\det\begin{bmatrix}1&0&0\\a_{21}&a_{22}&a_{23}\\
+  a_{31}&a_{32}&a_{33}\end{bmatrix}
+  +a_{12}\det\begin{bmatrix}0&1&0\\a_{21}&a_{22}&a_{23}\\
+  a_{31}&a_{32}&a_{33}\end{bmatrix}\\
+  &\quad+a_{13}\det\begin{bmatrix}0&0&1\\a_{21}&a_{22}&a_{23}\\
+  a_{31}&a_{32}&a_{33}\end{bmatrix}.
+\end{aligned}
+\]
+Now we clear the entries below the $1$ in the first row. Row operations
+of type (3) do not change the determinant. We get
+\[
+\begin{aligned}
+  \det A
+  &=a_{11}\det\begin{bmatrix}1&0&0\\0&a_{22}&a_{23}\\
+  0&a_{32}&a_{33}\end{bmatrix}
+  +a_{12}\det\begin{bmatrix}0&1&0\\a_{21}&0&a_{23}\\
+  a_{31}&0&a_{33}\end{bmatrix}\\
+  &\quad+a_{13}\det\begin{bmatrix}0&0&1\\a_{21}&a_{22}&0\\
+  a_{31}&a_{32}&0\end{bmatrix}\\
+  &=a_{11}\det\begin{bmatrix}a_{22}&a_{23}\\a_{32}&a_{33}\end{bmatrix}
+  -a_{12}\det\begin{bmatrix}a_{21}&a_{23}\\a_{31}&a_{33}\end{bmatrix}
+  +a_{13}\det\begin{bmatrix}a_{21}&a_{22}\\a_{31}&a_{32}\end{bmatrix}.
+\end{aligned}
+\]
+In the last step we expanded each matrix in the row that contains $1$.
+For the middle matrix we exchanged two columns to move the $1$ to the
+first column. This changes the sign. Hence
+\[
+\begin{aligned}
+  \det A={}&a_{11}a_{22}a_{33}+a_{12}a_{23}a_{31}
+  +a_{13}a_{21}a_{32}\\
+  &-a_{13}a_{22}a_{31}-a_{11}a_{23}a_{32}
+  -a_{12}a_{21}a_{33}.
+\end{aligned}
+\]
+\end{example}
+
+In general, the determinant of an $n\times n$ matrix is a sum of $n!$
+terms. Each term is a product of $n$ entries, one from each row and
+one from each column, with a sign.
+
+\begin{example}
+\label{ex:5.18}
+Let
+\[
+  A=\begin{bmatrix}2&1&3\\1&-2&3\\0&2&1\end{bmatrix}.
+\]
+We expand along the second row. First we exchange rows 1 and 2. Then
+\[
+\begin{aligned}
+  \det A
+  &=-\det\begin{bmatrix}1&-2&3\\2&1&3\\0&2&1\end{bmatrix}\\
+  &=-\Bigl((1)\det\begin{bmatrix}1&3\\2&1\end{bmatrix}
+  -(-2)\det\begin{bmatrix}2&3\\0&1\end{bmatrix}
+  +(3)\det\begin{bmatrix}2&1\\0&2\end{bmatrix}\Bigr)\\
+  &=-\bigl((1)(-5)+(2)(2)+(3)(4)\bigr)=-11.
+\end{aligned}
+\]
+The third row has a zero. So a shorter expansion uses the third row.
+Exchange rows 1 and 3, and then rows 2 and 3. The determinant does not
+change after two exchanges. The rows are now in the order $3,1,2$:
+\[
+\begin{aligned}
+  \det A
+  &=\det\begin{bmatrix}0&2&1\\2&1&3\\1&-2&3\end{bmatrix}\\
+  &=(0)\det\begin{bmatrix}1&3\\-2&3\end{bmatrix}
+  -(2)\det\begin{bmatrix}2&3\\1&3\end{bmatrix}
+  +(1)\det\begin{bmatrix}2&1\\1&-2\end{bmatrix}\\
+  &=-2(3)+1(-5)=-11.
+\end{aligned}
+\]
+\end{example}
+
+\begin{definition}[Minor and cofactor]
+\label{def:5.19}
+Let $A$ be an $n\times n$ matrix with $n\ge2$. Let $A_{ij}$ be the
+$(n-1)\times(n-1)$ matrix obtained by deleting row $i$ and column $j$
+from $A$. The number $\det A_{ij}$ is the $(i,j)$-\emph{minor} of $A$.
+The $(i,j)$-\emph{cofactor} of $A$ is
+\[
+  C_{ij}=(-1)^{i+j}\det A_{ij}.
+\]
+The signs $(-1)^{i+j}$ follow the pattern
+\[
+  \begin{bmatrix}
+    +&-&+&\cdots\\-&+&-&\cdots\\+&-&+&\cdots\\\vdots&\vdots&\vdots&\ddots
+  \end{bmatrix}.
+\]
+\end{definition}
+
+\begin{proposition}[Cofactor expansion along a row]
+\label{prop:5.20}
+Let $A$ be an $n\times n$ matrix. For any fixed $i$,
+\[
+  \det A=\sum_{j=1}^n a_{ij}C_{ij}.
+\]
+\end{proposition}
+\begin{proof}
+Read the computation in Example \ref{ex:5.17} for arbitrary $n$. Use
+property (3$'$) in row $i$. This writes $\det A$ as a sum of $n$
+determinants. In the $j$-th term, row $i$ is $a_{ij}e_j^T$. By
+property (2), the factor $a_{ij}$ moves outside.
+
+In the remaining matrix, move row $i$ to the top. This needs $i-1$
+row exchanges, so it gives a sign $(-1)^{i-1}$. Then move column $j$
+to the front. This needs $j-1$ column exchanges, so it gives
+$(-1)^{j-1}$ by Corollary \ref{cor:5.11}. The result has $1$ in
+position $(1,1)$ and zeros in the rest of row 1 and column 1. Its
+determinant equals $\det A_{ij}$. Hence the $j$-th term is
+$(-1)^{i+j}a_{ij}\det A_{ij}=a_{ij}C_{ij}$. Sum over $j$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter5.cofactor_expansion_row}
+\leancaption{Lean proof of Proposition~\ref{prop:5.20}}
+\begin{leancode}
+-- Lean proof of Proposition 5.20: cofactor expansion along a row.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+/-- Proposition 5.20: cofactor expansion along row `i`. -/
+theorem cofactor_expansion_row {n : ℕ} (A : Matrix (Fin n.succ) (Fin n.succ) ℝ)
+    (i : Fin n.succ) :
+    A.det = ∑ j : Fin n.succ, (-1) ^ (i + j : ℕ) * A i j *
+      (A.submatrix i.succAbove j.succAbove).det :=
+  Matrix.det_succ_row A i
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{proposition}[Cofactor expansion along a column]
+\label{prop:5.21}
+Let $A$ be an $n\times n$ matrix. For any fixed $j$,
+\[
+  \det A=\sum_{i=1}^n a_{ij}C_{ij}.
+\]
+\end{proposition}
+\begin{proof}
+Apply Proposition \ref{prop:5.20} to $A^T$. Use
+$\det(A^T)=\det A$ from Proposition \ref{prop:5.10}. The minor of
+$A^T$ at $(j,i)$ is $(A_{ij})^T$. Its determinant equals
+$\det A_{ij}$ by Proposition \ref{prop:5.10}. The cofactor sign
+$(-1)^{j+i}$ is the same as $(-1)^{i+j}$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter5.cofactor_expansion_column}
+\leancaption{Lean proof of Proposition~\ref{prop:5.21}}
+\begin{leancode}
+-- Lean proof of Proposition 5.21: cofactor expansion along a column.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+/-- Proposition 5.21: cofactor expansion along column `j`. -/
+theorem cofactor_expansion_column {n : ℕ} (A : Matrix (Fin n.succ) (Fin n.succ) ℝ)
+    (j : Fin n.succ) :
+    A.det = ∑ i : Fin n.succ, (-1) ^ (i + j : ℕ) * A i j *
+      (A.submatrix i.succAbove j.succAbove).det :=
+  Matrix.det_succ_column A j
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{proof}[Proof of Theorem~\ref{thm:5.14} (existence)]
+We use induction on $n$. For $n=1$, set $\det[a]=a$. For $n\ge2$,
+define $\det$ by the column expansion
+\[
+  \det A=\sum_{i=1}^n a_{ij}C_{ij}
+\]
+of Proposition \ref{prop:5.21}, for any fixed $j$. The minors have
+smaller size, so the induction hypothesis gives their determinants.
+We check properties (1), (2), (3$'$), and (4) of Definition
+\ref{def:5.2} and Definition \ref{def:5.12}.
+
+For property (1), let $A'$ come from $A$ by exchanging two adjacent
+rows $k$ and $k+1$. Fix a column $j$. If $i\ne k,k+1$, then
+$a'_{ij}=a_{ij}$. The minor $A'_{ij}$ has rows $k$ and $k+1$
+exchanged, so $C'_{ij}=-C_{ij}$ by the induction hypothesis. If
+$i=k$, then $a'_{kj}=a_{k+1,j}$ and $C'_{kj}=-C_{k+1,j}$. If
+$i=k+1$, then $a'_{k+1,j}=a_{kj}$ and
+$C'_{k+1,j}=-C_{kj}$. Add the terms. Each term changes sign, so
+$\det A'=-\det A$. Exercise \ref{exer:5.2.9} writes any row exchange
+as an odd number of adjacent exchanges. Thus the sign in property (1)
+holds for every exchange.
+
+For property (2), multiply row $k$ by $c$ to get $A'$. For $i\ne k$,
+the minor $A'_{ij}$ has row $k$ multiplied by $c$. By the induction
+hypothesis, $C'_{ij}=cC_{ij}$. Also $a'_{ij}=a_{ij}$. For $i=k$,
+the minor does not contain row $k$, so $C'_{kj}=C_{kj}$. Also
+$a'_{kj}=ca_{kj}$. Hence every term of the sum has a factor $c$, and
+$\det A'=c\det A$.
+
+For property (3$'$), replace row $k$ by $A_k'+A_k''$. For $i\ne k$,
+the induction hypothesis gives $C'_{ij}=C_{ij}+C''_{ij}$, and the
+entry is the same. For $i=k$, the minor does not contain row $k$, so
+$C'_{kj}=C''_{kj}=C_{kj}$. The entry is the sum $a'_{kj}+a''_{kj}$.
+Add all terms. We get $\det A=\det A'+\det A''$.
+
+For property (4), let $A=I_n$. Expand along column $1$. Only
+$a_{11}=1$ is nonzero. Its cofactor is $C_{11}=\det I_{n-1}=1$ by
+the induction hypothesis. Thus $\det I_n=1$.
+\end{proof}
+
+\begin{remark}
+\label{rem:5.22}
+Cofactor expansion is a useful theoretical tool. However, it is slow
+for large matrices. To compute an $n\times n$ determinant by cofactors
+takes about $n!$ products and sums. Row reduction to
+triangular form takes fewer than $n^3/3$ operations. The following
+table compares the two methods for small $n$.
+\begin{center}
+\begin{tabular}{ccc}
+  $n$ & cofactors & row operations\\ \hline
+  2 & 2 & 2\\
+  3 & 6 & 8\\
+  4 & 24 & 20\\
+  5 & 120 & 40\\
+  6 & 720 & 70\\
+  7 & 5040 & 112\\
+  8 & 40320 & 168\\
+  9 & 362880 & 240\\
+  10 & 3628800 & 330
+\end{tabular}
+\end{center}
+For $n>4$, row reduction is much faster, unless almost all entries are
+zero.
+\end{remark}
+
+\begin{example}
+\label{ex:5.23}
+Let
+\[
+  A=\begin{bmatrix}3&2&-1\\0&1&2\\1&1&-1\end{bmatrix}.
+\]
+Chapter 6 will ask for the values of $t$ for which $A-tI$ is singular.
+By Theorem \ref{thm:5.4}, we need $\det(A-tI)=0$. Expand along the
+first column. The first column of $A-tI$ is $(3-t,0,1)^T$. One term
+drops out:
+\[
+\begin{aligned}
+  \det(A-tI)
+  &=(3-t)\det\begin{bmatrix}1-t&2\\1&-1-t\end{bmatrix}
+  +(1)\det\begin{bmatrix}2&-1\\1-t&2\end{bmatrix}\\
+  &=(3-t)\bigl(-(1-t)(1+t)-2\bigr)+\bigl(4+(1-t)\bigr)\\
+  &=(3-t)(-3+t^2)+(5-t)\\
+  &=-t^3+3t^2+2t-4.
+\end{aligned}
+\]
+\end{example}
+
+The next formula is very useful for $2\times2$ systems. It also helps
+when one needs only one coordinate of the solution.
+
+\begin{proposition}[Cramer's Rule]
+\label{prop:5.24}
+Let $A$ be a nonsingular $n\times n$ matrix and let $b\in\mathbb{R}^n$.
+Let $x$ be the solution of $Ax=b$. Let $B_i$ be the matrix obtained
+from $A$ by replacing column $i$ by $b$. Then
+\[
+  x_i=\frac{\det B_i}{\det A}.
+\]
+\end{proposition}
+\begin{proof}
+Write the columns of $A$ as $a_1,\dots,a_n$. Since $b=Ax$, we have
+$b=x_1a_1+\cdots+x_na_n$. By Corollary \ref{cor:5.11}, the
+determinant is linear in column $i$. So
+\[
+  \det B_i=\det[a_1,\dots,b,\dots,a_n]
+  =\sum_{k=1}^n x_k\det[a_1,\dots,a_k,\dots,a_n].
+\]
+In each term with $k\ne i$, column $i$ also equals $a_k$. The matrix
+has two equal columns, so its determinant is $0$ (use Corollary
+\ref{cor:5.11} and Lemma \ref{lem:5.15}). The term with $k=i$ is
+$x_i\det A$. Hence $\det B_i=x_i\det A$. Since $A$ is nonsingular,
+$\det A\ne0$ by Theorem \ref{thm:5.4}. Divide by $\det A$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter5.cramer_rule}
+\leancaption{Lean proof of Proposition~\ref{prop:5.24}}
+\begin{leancode}
+-- Lean proof of Proposition 5.24: Cramer's rule.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Adjugate
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Proposition 5.23 (Cramer's rule): if `A *ᵥ x = b` and `det A` is
+nonzero, then `x i` is the determinant of `A` with column `i` replaced by
+`b`, divided by `det A`. -/
+theorem cramer_rule (A : Matrix n n ℝ) (b x : n → ℝ) (hx : A *ᵥ x = b)
+    (hdet : A.det ≠ 0) (i : n) :
+    x i = (A.updateCol i b).det / A.det := by
+  have hmul : A.det • x = Matrix.cramer A b := by
+    calc
+      A.det • x = (A.det • (1 : Matrix n n ℝ)) *ᵥ x := by
+        rw [Matrix.smul_mulVec, Matrix.one_mulVec]
+      _ = (A.adjugate * A) *ᵥ x := by rw [Matrix.adjugate_mul]
+      _ = A.adjugate *ᵥ (A *ᵥ x) := by rw [Matrix.mulVec_mulVec]
+      _ = A.adjugate *ᵥ b := by rw [hx]
+      _ = Matrix.cramer A b := (Matrix.cramer_eq_adjugate_mulVec A b).symm
+  have hi : A.det * x i = (A.updateCol i b).det := by
+    have := congrFun hmul i
+    simpa [Matrix.cramer_apply] using this
+  exact eq_div_of_mul_eq hdet (by rw [mul_comm]; exact hi)
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{example}
+\label{ex:5.25}
+We solve
+\[
+  \begin{bmatrix}2&3\\4&7\end{bmatrix}
+  \begin{bmatrix}x_1\\x_2\end{bmatrix}
+  =\begin{bmatrix}3\\-1\end{bmatrix}.
+\]
+Here $\det A=2\cdot7-3\cdot4=2$. Also
+\[
+  B_1=\begin{bmatrix}3&3\\-1&7\end{bmatrix},\qquad
+  B_2=\begin{bmatrix}2&3\\4&-1\end{bmatrix}.
+\]
+So $\det B_1=24$, $\det B_2=-14$, and $\det A=2$. By Cramer's Rule,
+$x_1=12$ and $x_2=-7$.
+\end{example}
+
+Next we deduce an explicit formula for the inverse matrix.
+
+\begin{proposition}
+\label{prop:5.26}
+Let $A$ be a nonsingular matrix and let $C=(C_{ij})$ be its cofactor
+matrix. Then
+\[
+  A^{-1}=\frac{1}{\det A}C^T.
+\]
+\end{proposition}
+\begin{proof}
+Let $e_j$ be the $j$-th standard basis vector. The $j$-th column of
+$A^{-1}$ is the solution of $Ax=e_j$. By Cramer's Rule (Proposition
+\ref{prop:5.24}), its $i$-th coordinate is
+\[
+  (A^{-1})_{ij}=\frac{1}{\det A}\det B_i,
+\]
+where $B_i$ is $A$ with column $i$ replaced by $e_j$. Expand $\det B_i$
+along column $i$. The only nonzero entry of this column is $1$, in row
+$j$. Deleting row $j$ and column $i$ leaves $A_{ji}$. The sign is
+$(-1)^{i+j}$. Thus $\det B_i=(-1)^{i+j}\det A_{ji}=C_{ji}$. This is
+the $(i,j)$-entry of $C^T$. Hence $A^{-1}=(\det A)^{-1}C^T$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter5.inv_eq_adjugate_smul}
+\leancaption{Lean proof of Proposition~\ref{prop:5.26}}
+\begin{leancode}
+-- Lean proof of Proposition 5.26: inverse via the cofactor matrix.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+universe u
+
+variable {n : Type u} [Fintype n] [DecidableEq n]
+
+/-- Proposition 5.25: the inverse of a nonsingular matrix is the transpose
+of its cofactor matrix, divided by the determinant. -/
+theorem inv_eq_adjugate_smul {A : Matrix n n ℝ} (_h : A.det ≠ 0) :
+    A⁻¹ = A.det⁻¹ • A.adjugate := by
+  rw [Matrix.inv_def, Ring.inverse_eq_inv]
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+Having an explicit formula helps theory. For $2\times2$ and $3\times3$
+matrices it can also save work, as the next two examples show.
+
+\begin{example}
+\label{ex:5.27}
+We find the inverse of
+\[
+  A=\begin{bmatrix}1&-1&1\\2&-1&0\\1&-2&2\end{bmatrix}
+\]
+without row operations. Expand along the first row:
+\[
+  \det A=(1)\det\begin{bmatrix}-1&0\\-2&2\end{bmatrix}
+  -(-1)\det\begin{bmatrix}2&0\\1&2\end{bmatrix}
+  +(1)\det\begin{bmatrix}2&-1\\1&-2\end{bmatrix}=-1.
+\]
+The cofactor matrix is
+\[
+  C=\begin{bmatrix}-2&-4&-3\\0&1&1\\1&2&1\end{bmatrix}.
+\]
+The signs follow the pattern in Definition \ref{def:5.19}. By
+Proposition \ref{prop:5.26},
+\[
+  A^{-1}=\frac{1}{\det A}C^T
+  =\begin{bmatrix}2&0&-1\\4&-1&-2\\3&-1&-1\end{bmatrix}.
+\]
+\end{example}
+
+\begin{example}
+\label{ex:5.28}
+Let
+\[
+  A=\begin{bmatrix}1&2&1\\-1&1&2\\2&0&3\end{bmatrix}.
+\]
+Then
+\[
+  \det A=(1)\det\begin{bmatrix}1&2\\0&3\end{bmatrix}
+  -(2)\det\begin{bmatrix}-1&2\\2&3\end{bmatrix}
+  +(1)\det\begin{bmatrix}-1&1\\2&0\end{bmatrix}=15.
+\]
+The cofactor matrix is
+\[
+  C=\begin{bmatrix}3&7&-2\\-6&1&4\\3&-3&3\end{bmatrix}.
+\]
+Thus
+\[
+  A^{-1}=\frac{1}{\det A}C^T
+  =\frac{1}{15}\begin{bmatrix}3&-6&3\\7&1&-3\\-2&4&3\end{bmatrix}.
+\]
+\end{example}
+
+\subsection*{Exercises 5.2}
+
+\begin{exercise}
+\label{exer:5.2.1}
+Use cofactors to compute the determinants in Exercise
+\ref{exer:5.1.1}(a) and (c).
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.2}
+Let
+\[
+  A=\begin{bmatrix}1&2&1\\2&3&0\\1&4&2\end{bmatrix}.
+\]
+\begin{enumerate}[label=(\alph*)]
+  \item If $Ax=(1,2,-1)^T$, use Cramer's Rule to find $x_2$.
+  \item Find $A^{-1}$ using cofactors.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.3}
+Using cofactors, find the determinant and the inverse of
+\[
+  A=\begin{bmatrix}-1&2&3\\2&1&0\\0&2&3\end{bmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.4}
+Check that Proposition \ref{prop:5.26} gives the usual answer for the
+inverse of a nonsingular $2\times2$ matrix.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.5}
+For each matrix $A$, compute $\det(A-tI)$.
+\begin{enumerate}[label=(\alph*)]
+  \item $A=\begin{bmatrix}1&5\\2&4\end{bmatrix}$
+  \item $A=\begin{bmatrix}0&1\\1&0\end{bmatrix}$
+  \item $A=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$
+  \item $A=\begin{bmatrix}1&3\\3&1\end{bmatrix}$
+  \item $A=\begin{bmatrix}-1&1&2\\1&2&1\\2&1&-1\end{bmatrix}$
+  \item $A=\begin{bmatrix}1&0&0\\-2&1&2\\-2&0&3\end{bmatrix}$
+  \item $A=\begin{bmatrix}3&2&-2\\2&2&-1\\2&1&0\end{bmatrix}$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.6}
+Show that if the entries of a matrix $A$ are integers, then $\det A$
+is an integer. Use induction on the size of $A$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.7}
+\begin{enumerate}[label=(\alph*)]
+  \item Suppose that $A$ is an $n\times n$ matrix with integer entries
+  and $\det A=\pm1$. Show that $A^{-1}$ has integer entries.
+  \item Conversely, suppose that $A$ and $A^{-1}$ both have integer
+  entries. Prove that $\det A=\pm1$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.8}
+Call a vector $x\in\mathbb{R}^n$ integral if every component $x_i$ is
+an integer. Let $A$ be a nonsingular $n\times n$ matrix with integer
+entries. Prove that $Ax=b$ has an integral solution for every integral
+vector $b$ if and only if $\det A=\pm1$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.9}
+Prove that exchanging any pair of rows of a matrix takes an odd number
+of exchanges of adjacent pairs.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.10}
+Suppose that $A$ is an orthogonal $n\times n$ matrix with cofactor
+matrix $C$. Show that $C=\pm A$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.11}
+Show that $AC^T=(\det A)I$ even when $A$ is singular. Here $C$ is the
+cofactor matrix of $A$. What can you say about the columns of $C^T$
+when $A$ is singular?
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.12}
+\begin{enumerate}[label=(\alph*)]
+  \item If $C$ is the cofactor matrix of $A$, find $\det C$ in terms
+  of $\det A$.
+  \item Let
+  \[
+    C=\begin{bmatrix}1&-1&2\\0&3&1\\-1&0&-1\end{bmatrix}.
+  \]
+  Can there be a matrix $A$ with cofactor matrix $C$ and $\det A=3$?
+  Find a matrix $A$ with positive determinant and cofactor matrix $C$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.2.13}
+\begin{enumerate}[label=(\alph*)]
+  \item Show that if $(x_1,y_1)$ and $(x_2,y_2)$ are distinct points
+  in $\mathbb{R}^2$, then the unique line through them is
+  \[
+    \det\begin{bmatrix}1&x&y\\1&x_1&y_1\\1&x_2&y_2\end{bmatrix}=0.
+  \]
+  \item Show that if the points $(x_1,y_1,z_1)$, $(x_2,y_2,z_2)$, and
+  $(x_3,y_3,z_3)$ in $\mathbb{R}^3$ do not lie on one line, then the
+  unique plane through them is
+  \[
+    \det\begin{bmatrix}
+      1&x&y&z\\1&x_1&y_1&z_1\\1&x_2&y_2&z_2\\1&x_3&y_3&z_3
+    \end{bmatrix}=0.
+  \]
+\end{enumerate}
+\end{exercise}
+
+\section{Signed Area in \texorpdfstring{$\mathbb{R}^2$}{R^2} and Signed
+Volume in \texorpdfstring{$\mathbb{R}^3$}{R^3}}
+\label{sec:5.3}
+
+We now turn to the geometric meaning of the determinant. Let
+$x=(x_1,x_2)$ and $y=(y_1,y_2)$ be vectors in $\mathbb{R}^2$. They span
+a flat four-sided figure $P$. Its area is nonzero exactly when $x$ and $y$ are
+linearly independent. Let $\theta$ be the angle from $x$ to $y$. The
+area of $P$ is $A=bh$, with base $b=\|x\|$ and height $h=\|y\|\sin\theta$.
+Let $\rho(x)=(-x_2,x_1)$ be the vector $x$ rotated by $\pi/2$
+counterclockwise. By the dot product formula,
+\[
+  \|x\|\,\|y\|\sin\theta
+  =\|x\|\,\|y\|\cos\left(\frac{\pi}{2}-\theta\right)
+  =\rho(x)\cdot y.
+\]
+Thus
+\[
+  \operatorname{area}(P)=\rho(x)\cdot y
+  =(-x_2,x_1)\cdot(y_1,y_2)=x_1y_2-x_2y_1.
+\]
+This is the determinant of the $2\times2$ matrix with rows $x$ and $y$.
+
+\begin{example}
+\label{ex:5.29}
+Let $x=(3,1)$ and $y=(4,3)$. The area of the figure they span is
+$x_1y_2-x_2y_1=3\cdot3-1\cdot4=5$. Now interchange the two vectors.
+Let $x=(4,3)$ and $y=(3,1)$. Then $x_1y_2-x_2y_1=4\cdot1-3\cdot3=-5$.
+The figure has not changed, and area cannot be negative. The reason
+is the direction of the turn. In the first case we turn
+counterclockwise from $x$ to $y$. In the second case we turn clockwise.
+\end{example}
+
+\begin{definition}[Signed area in $\mathbb{R}^2$]
+\label{def:5.30}
+Let $x=(x_1,x_2)$ and $y=(y_1,y_2)$ be vectors in $\mathbb{R}^2$. Let
+$P$ be the parallelogram they span in this order. The \emph{signed
+area} of $P$ is the area of $P$ when we turn counterclockwise from $x$
+to $y$. It is the negative of the area when we turn clockwise. We
+write
+\[
+  D(x,y)=x_1y_2-x_2y_1.
+\]
+\end{definition}
+
+The signed area has the four properties of a determinant.
+
+\begin{proposition}
+\label{prop:5.31}
+Let $D\colon\mathbb{R}^2\times\mathbb{R}^2\to\mathbb{R}$ be the signed
+area of Definition \ref{def:5.30}. Then $D$ satisfies the four
+properties of a determinant:
+\begin{enumerate}[label=(\arabic*)]
+  \item $D(y,x)=-D(x,y)$;
+  \item $D(cx,y)=cD(x,y)$ and $D(x,cy)=cD(x,y)$;
+  \item $D(x+cy,y)=D(x,y)$ and $D(x,y+cx)=D(x,y)$;
+  \item $D(e_1,e_2)=1$.
+\end{enumerate}
+Moreover, $D$ is linear in each argument.
+\end{proposition}
+\begin{proof}
+Property (1) holds by the definition of the sign. A counterclockwise
+turn from $x$ to $y$ becomes a clockwise turn from $y$ to $x$.
+
+For property (2), let $c>0$. Stretching one edge of the figure by $c$
+multiplies its area by $c$. If $c<0$, the area is multiplied by $|c|$
+and the sign changes. In both cases, $D(cx,y)=cD(x,y)$.
+
+For property (3), shearing the figure does not change its area. This
+is Cavalieri's principle: the height and every cross section length
+stay the same. The formula shows that the sign stays the same as well.
+Property (4) is immediate from $D(e_1,e_2)=1$.
+
+For linearity, use the formula $D(x,z)=x_1z_2-x_2z_1$. Expanding
+the product gives $D(x+y,z)=D(x,z)+D(y,z)$. The same calculation
+gives $D(x,y+z)=D(x,y)+D(x,z)$.
+\end{proof}
+
+Now we move to three dimensions. We use the right-hand rule to choose
+a sign.
+
+\begin{definition}[Signed volume in $\mathbb{R}^3$]
+\label{def:5.32}
+Let $x,y,z\in\mathbb{R}^3$. Let $P$ be the parallelepiped spanned by
+$x,y,z$. We choose the sign by the right-hand rule. Line up the
+fingers of the right hand with $x$, and curl them toward $y$. If the
+thumb points to the same side of the plane of $x$ and $y$ as $z$, the
+signed volume $D(x,y,z)$ is positive. Otherwise it is negative.
+Equivalently, $D(x,y,z)=\det A$, where the rows of $A$ are $x,y,z$.
+\end{definition}
+
+The signed volume satisfies properties (1), (2), (3), and (4) of
+Definition \ref{def:5.2}. Property (1) is built into the right-hand
+rule. Properties (2) and (4) are immediate. Property (3) is again
+Cavalieri's principle: shearing a solid keeps its height and keeps the
+area of every horizontal cross section. Hence it keeps the volume.
+
+\begin{definition}[Signed $n$-dimensional volume]
+\label{def:5.33}
+Let $A_1,\dots,A_n\in\mathbb{R}^n$. The signed $n$-dimensional volume
+$D(A_1,\dots,A_n)$ is the determinant of the $n\times n$ matrix whose
+rows are $A_1,\dots,A_n$.
+\end{definition}
+
+The next result is needed for the change-of-variables formula in the
+calculus of several variables.
+
+\begin{proposition}
+\label{prop:5.34}
+Let $T\colon\mathbb{R}^n\to\mathbb{R}^n$ be a linear transformation.
+Let $P$ be the solid spanned by $v_1,\dots,v_n$. Then the signed volume
+of $T(P)$ is $\det T$ times the signed volume of $P$.
+\end{proposition}
+\begin{proof}
+By Definition \ref{def:5.33}, the signed volume of $P$ is
+$D(v_1,\dots,v_n)$, the determinant of the matrix whose rows are
+$v_1,\dots,v_n$. Let $W$ be the matrix with columns $v_1,\dots,v_n$.
+By Proposition \ref{prop:5.10},
+$D(v_1,\dots,v_n)=\det W$.
+
+Let $A$ be the standard matrix of $T$. The matrix with columns
+$T(v_1),\dots,T(v_n)$ is $AW$. Indeed, $T(v_j)=Av_j$ for every $j$.
+By Proposition \ref{prop:5.10} again and Theorem \ref{thm:5.8},
+\[
+  D(T(v_1),\dots,T(v_n))=\det(AW)=\det A\,\det W.
+\]
+Now $\det A=\det T$ by definition, and $\det W=D(v_1,\dots,v_n)$.
+So the signed volume of $T(P)$ is $\det T$ times the signed volume of
+$P$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter5.det_volume_scale}
+\leancaption{Lean proof of Proposition~\ref{prop:5.34}}
+\begin{leancode}
+-- Lean proof of Proposition 5.34: volume scales by the determinant.
+import Mathlib.Basic.Real.Basic
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Determinant
+import Mathlib.LinearAlgebra.Matrix.ToLin
+
+open Matrix
+
+namespace LinearAlgebraBook.Chapter5
+
+/-- Proposition 5.34: applying a linear transformation to the columns of a
+matrix multiplies its determinant by the determinant of the map. -/
+theorem det_volume_scale {n : ℕ} (f : (Fin n → ℝ) →ₗ[ℝ] (Fin n → ℝ))
+    (V : Matrix (Fin n) (Fin n) ℝ) :
+    (Matrix.of fun i j => f (fun k => V k j) i).det =
+      LinearMap.det f * V.det := by
+  have hmat : Matrix.of (fun i j => f (fun k => V k j) i) =
+      LinearMap.toMatrix' f * V := by
+    ext i j
+    rw [Matrix.mul_apply]
+    have h := congrFun (LinearMap.toMatrix'_mulVec f (fun k => V k j)) i
+    simpa [Matrix.mulVec, dotProduct] using h.symm
+  rw [hmat, Matrix.det_mul, LinearMap.det_toMatrix']
+
+end LinearAlgebraBook.Chapter5
+\end{leancode}
+
+\begin{remark}
+\label{rem:5.35}
+\begin{sloppypar}
+By Definition \ref{def:5.33}, $\det T$ is the signed volume of the
+solid spanned by $T(e_1),\dots,T(e_n)$. Proposition \ref{prop:5.34}
+says that this number is the ratio of the signed volume of $T(P)$ to
+the signed volume of $P$ for every solid $P$ with nonzero volume.
+\end{sloppypar}
+\end{remark}
+
+\begin{example}
+\label{ex:5.36}
+Let $x=(1,2,1)$, $y=(2,3,1)$, and $z=(-1,0,3)$. The signed volume of
+the solid they span is
+\[
+  D(x,y,z)=\det\begin{bmatrix}1&2&1\\2&3&1\\-1&0&3\end{bmatrix}
+  =(1)(9)-(2)(7)+(1)(3)=-2.
+\]
+So the volume is $2$, and the sign is negative.
+\end{example}
+
+\subsection*{Exercises 5.3}
+
+\begin{exercise}
+\label{exer:5.3.1}
+Find the signed area of the figure formed by the following pairs of
+vectors in $\mathbb{R}^2$.
+\begin{enumerate}[label=(\alph*)]
+  \item $x=(1,5)$, $y=(2,3)$
+  \item $x=(4,3)$, $y=(5,4)$
+  \item $x=(2,5)$, $y=(3,7)$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.3.2}
+Find the signed volume of the solid formed by the following triples of
+vectors in $\mathbb{R}^3$.
+\begin{enumerate}[label=(\alph*)]
+  \item $x=(1,2,1)$, $y=(2,3,1)$, $z=(-1,0,3)$
+  \item $x=(1,1,1)$, $y=(2,3,4)$, $z=(1,1,5)$
+  \item $x=(3,-1,2)$, $y=(1,0,-3)$, $z=(-2,1,-1)$
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.3.3}
+Let $A=(a_1,a_2)$, $B=(b_1,b_2)$, and $C=(c_1,c_2)$ be points in
+$\mathbb{R}^2$. Show that the signed area of the triangle $ABC$ is
+\[
+  \frac{1}{2}\det\begin{bmatrix}1&a_1&a_2\\1&b_1&b_2\\1&c_1&c_2\end{bmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.3.4}
+Let $A,B,C$ be the vertices of a triangle in $\mathbb{R}^2$ and let
+$D$ be a point in $\mathbb{R}^2$.
+\begin{enumerate}[label=(\alph*)]
+  \item Use the fact that the vectors $B-A$ and $C-A$ are linearly
+  independent to write $D=rA+sB+tC$ for scalars $r,s,t$ with
+  $r+s+t=1$.
+  \item Use Exercise \ref{exer:5.3.3} to show that $t$ is the ratio of
+  the signed area of $ABD$ to the signed area of $ABC$. Similar
+  statements hold for $r$ and $s$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.3.5}
+Let $u,v\in\mathbb{R}^3$. Define the cross product of $u$ and $v$ to
+be the vector
+\[
+  u\times v=\left(
+  \det\begin{bmatrix}u_2&u_3\\v_2&v_3\end{bmatrix},
+  \det\begin{bmatrix}u_3&u_1\\v_3&v_1\end{bmatrix},
+  \det\begin{bmatrix}u_1&u_2\\v_1&v_2\end{bmatrix}\right).
+\]
+\begin{enumerate}[label=(\alph*)]
+  \item Prove that $w\cdot(u\times v)=D(w,u,v)$ for all
+  $u,v,w\in\mathbb{R}^3$.
+  \item Show that $u\times v$ is orthogonal to $u$ and to $v$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.3.6}
+Let $P$ be the figure spanned by two vectors $u,v\in\mathbb{R}^3$.
+\begin{enumerate}[label=(\alph*)]
+  \item By treating $D(u\times v,u,v)$ both as a signed volume and as
+  a determinant, show that the area of $P$ is $\|u\times v\|$.
+  \item Let $P_1$ be the projection of $P$ onto the $x_2x_3$-plane.
+  Let $P_2$ and $P_3$ be the projections onto the $x_1x_3$-plane and
+  the $x_1x_2$-plane. Show that
+  \[
+    \operatorname{area}(P)^2
+    =\operatorname{area}(P_1)^2+\operatorname{area}(P_2)^2
+    +\operatorname{area}(P_3)^2.
+  \]
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.3.7}
+Let $a\in\mathbb{R}^3$ be fixed. Define $T\colon\mathbb{R}^3\to
+\mathbb{R}^3$ by $T(x)=a\times x$.
+\begin{enumerate}[label=(\alph*)]
+  \item Prove that $T$ is a linear transformation.
+  \item Give the standard matrix $A$ of $T$.
+  \item Use Exercise \ref{exer:5.3.5}(a) and Proposition 5.2 of
+  Chapter 2 to explain why $A$ is skew-symmetric.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.3.8}
+Suppose that a polygon in the plane has vertices
+$(x_1,y_1),(x_2,y_2),\dots,(x_n,y_n)$. Give a formula for its area.
+Start with the case that the origin lies inside the polygon.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.3.11}
+Let $x,y\in\mathbb{R}^3$. Show that
+\[
+  \det\begin{bmatrix}x\cdot x&x\cdot y\\y\cdot x&y\cdot y\end{bmatrix}
+\]
+is the square of the area of the figure spanned by $x$ and $y$.
+\end{exercise}
+
+\begin{exercise}
+\label{exer:5.3.12}
+Let $v_1,\dots,v_k\in\mathbb{R}^n$. Show that
+\[
+  \det\begin{bmatrix}
+    v_1\cdot v_1&v_1\cdot v_2&\cdots&v_1\cdot v_k\\
+    v_2\cdot v_1&v_2\cdot v_2&\cdots&v_2\cdot v_k\\
+    \vdots&\vdots&\ddots&\vdots\\
+    v_k\cdot v_1&v_k\cdot v_2&\cdots&v_k\cdot v_k
+  \end{bmatrix}
+\]
+is the square of the volume of the $k$-dimensional solid spanned by
+$v_1,\dots,v_k$.
+\end{exercise}
+
+\section*{Selected answers}
+\addcontentsline{toc}{section}{Selected answers}
+
+\noindent\textbf{Exercise \ref{exer:5.1.1}.} (a) $166$;
+(b) $-4$; (c) $12$; (d) $6$.
+
+\noindent\textbf{Exercise \ref{exer:5.1.2}.} Multiply row $i$ by $0$.
+The matrix does not change, so property (2) gives
+$\det A=0\cdot\det A=0$.
+
+\noindent\textbf{Exercise \ref{exer:5.1.5}.} By property (2), multiplying
+each of the $n$ rows by $c$ multiplies the determinant by $c$ each
+time. So $\det(cA)=c^n\det A$.
+
+\noindent\textbf{Exercise \ref{exer:5.1.6}.} Each row is $13$ times a
+row with integer entries. By property (2) and Exercise \ref{exer:5.2.6},
+$\det A=13^4\det B$ for an integer matrix $B$. Thus $13$ divides
+$\det A$.
+
+\noindent\textbf{Exercise \ref{exer:5.1.8}.} (a) Subtract the first
+column from the other two. Expand along the first row and factor. This
+gives $(c-b)(d-b)(d-c)$. (b) The same column operations give the
+product of all differences $t_j-t_i$ with $i<j$. (c) The general
+answer is
+$\prod_{1\le i<j\le k+1}(t_j-t_i)$.
+
+\noindent\textbf{Exercise \ref{exer:5.1.9}.} (a) Use induction on $k$
+and cofactor expansion along the last row, or Proposition
+\ref{prop:5.7}. (b) Multiply by the block matrix
+$\begin{bmatrix}I&0\\-CA^{-1}&I\end{bmatrix}$. It has determinant $1$.
+The product is $\begin{bmatrix}A&B\\0&D-CA^{-1}B\end{bmatrix}$. Part
+(a) gives the formula. (c) By part (b),
+$\det A\,\det(D-CA^{-1}B)=\det A\,\det(A^{-1}(AD-CB))=\det(AD-CB)$.
+The assumption $AC=CA$ gives
+$D-CA^{-1}B=A^{-1}(AD-CB)$.
+
+\noindent\textbf{Exercise \ref{exer:5.1.10}.} From $A^TA=I$ and
+Theorem \ref{thm:5.8}, $\det(A^T)\det A=1$. By Proposition
+\ref{prop:5.10}, $(\det A)^2=1$. So $\det A=\pm1$.
+
+\noindent\textbf{Exercise \ref{exer:5.1.11}.} Let $n=2k+1$ be odd.
+By Proposition \ref{prop:5.10} and the hypothesis,
+\[
+  \det A=\det(A^T)=\det(-A)=(-1)^n\det A=-\det A.
+\]
+Hence $\det A=0$. For even $n$, take
+$A=\begin{bmatrix}0&1\\-1&0\end{bmatrix}$. Then $\det A=1$.
+
+\noindent\textbf{Exercise \ref{exer:5.1.13}.} Let $\det$ and $\det'$
+both satisfy properties (1), (2), (3$'$), and (4). By Proposition
+\ref{prop:5.16}, both satisfy property (3). Reduce $A$ to echelon form
+$U$ by row operations. Each row operation multiplies both determinants
+by the same factor. The two functions agree on $I$. If $A$ is
+nonsingular, then $U=I$, so $\det A=\det'A$. If $A$ is singular, then
+$U$ has a zero row. Both determinants are zero by Exercise
+\ref{exer:5.1.2}. So $\det A=\det'A$.
+
+\noindent\textbf{Exercise \ref{exer:5.2.1}.} By Exercise
+\ref{exer:5.1.1}, the answers are $166$ and $12$.
+
+\noindent\textbf{Exercise \ref{exer:5.2.2}.} (a) Expand and get
+$\det A=3$. Replace column 2 by $b=(1,2,-1)^T$. The new determinant is
+$-4$. Thus $x_2=-4/3$. (b)
+\[
+  A^{-1}=\frac{1}{3}
+  \begin{bmatrix}6&0&-3\\-4&1&2\\5&-2&-1\end{bmatrix}.
+\]
+
+\noindent\textbf{Exercise \ref{exer:5.2.3}.} We have $\det A=-3$. The
+cofactor matrix is
+\[
+  C=\begin{bmatrix}3&-6&4\\0&-3&2\\-3&6&-5\end{bmatrix}.
+\]
+Hence
+\[
+  A^{-1}=-\frac{1}{3}C^T
+  =\begin{bmatrix}
+    -1&0&1\\2&1&-2\\-4/3&-2/3&5/3\end{bmatrix}.
+\]
+
+\noindent\textbf{Exercise \ref{exer:5.2.5}.} (a) $t^2-5t-6$;
+(b) $t^2-1$; (c) $t^2+1$; (d) $t^2-2t-8$ (e)
+$-t^3+9t$; (f) $(1-t)^2(3-t)$; (g) $-t^3+5t^2-7t+3$.
+
+\noindent\textbf{Exercise \ref{exer:5.2.7}.} (a) By Proposition
+\ref{prop:5.26}, $A^{-1}=(\det A)^{-1}C^T$. Every entry of $C$ is the
+determinant of an integer matrix, so it is an integer by Exercise
+\ref{exer:5.2.6}. Since $\det A=\pm1$, the entries of $A^{-1}$ are
+integers. (b) The integers $\det A$ and $\det A^{-1}$ satisfy
+$(\det A)(\det A^{-1})=\det I=1$. Hence $\det A=\pm1$.
+
+\noindent\textbf{Exercise \ref{exer:5.2.9}.} Let $i<j$. Move row $i$
+down to position $j$ by $j-i$ adjacent exchanges. Move the original
+row $j$ up to position $i$ by $j-i-1$ adjacent exchanges. The total is
+$2(j-i)-1$, which is odd.
+
+\noindent\textbf{Exercise \ref{exer:5.2.11}.} The $(i,j)$-entry of
+$AC^T$ is $\sum_k a_{ik}C_{jk}$. For $i=j$ this is the cofactor
+expansion of $\det A$ along row $i$. For $i\ne j$ it is the
+determinant of a matrix with row $j$ equal to row $i$. That determinant
+is zero by Lemma \ref{lem:5.15}. So $AC^T=(\det A)I$. If $A$ is
+singular, then $\det A=0$, so every column of $C^T$ lies in the kernel
+of $A$.
+
+\noindent\textbf{Exercise \ref{exer:5.2.12}.} (a) Take determinants in
+$AC^T=(\det A)I$: $\det A\,\det C=(\det A)^n$. For $n\ge2$ and
+nonsingular $A$, $\det C=(\det A)^{n-1}$. If $A$ is singular, the
+columns of $C^T$ lie in a space of dimension at most $n-1$. Thus
+$C$ is singular when $n\ge2$, and both sides are $0$. (b) Here
+$\det C=4$. Since $\det C=(\det A)^2$, we get $\det A=\pm2$. So
+$\det A=3$ is impossible. For positive determinant, $\det A=2$ and
+$A=2(C^T)^{-1}$. One answer is
+\[
+  A=\frac{1}{2}\begin{bmatrix}-3&-1&3\\-1&1&1\\-7&-1&3\end{bmatrix}.
+\]
+
+\noindent\textbf{Exercise \ref{exer:5.2.13}.} (a) Expand the
+determinant along the first row. The result is a linear equation in
+$x$ and $y$. It vanishes at $(x_1,y_1)$ and $(x_2,y_2)$. The
+coefficient of $x$ is $y_2-y_1$ and the coefficient of $y$ is
+$x_1-x_2$. They are not both zero, since the points are distinct. So
+this is the unique line through them. (b) The same argument gives a
+linear equation in $x,y,z$ that vanishes at the three points. The
+coefficients are $2\times2$ minors of the last three columns. Not all
+vanish because the points do not lie on one line. So the equation
+defines the unique plane.
+
+\noindent\textbf{Exercise \ref{exer:5.3.1}.} (a) $1\cdot3-5\cdot2=-7$;
+(b) $4\cdot4-3\cdot5=1$; (c) $2\cdot7-5\cdot3=-1$.
+
+\noindent\textbf{Exercise \ref{exer:5.3.2}.} (a) $-2$; (b) $4$;
+(c) $4$.
+
+\noindent\textbf{Exercise \ref{exer:5.3.3}.} Subtract the first row
+from the second and third rows. Then expand along the first column.
+The result is
+$\frac{1}{2}\det\begin{bmatrix}b_1-a_1&b_2-a_2\\
+c_1-a_1&c_2-a_2\end{bmatrix}
+=\frac{1}{2}D(B-A,C-A)$. This is half the signed area of the figure
+spanned by the two edges of the triangle.
+
+\noindent\textbf{Exercise \ref{exer:5.3.8}.} The answer is
+\[
+  \frac{1}{2}\sum_{i=1}^n(x_iy_{i+1}-x_{i+1}y_i),
+\]
+with $x_{n+1}=x_1$ and $y_{n+1}=y_1$. Each term is the signed area of
+the triangle with vertices $0$, $(x_i,y_i)$, and $(x_{i+1},y_{i+1})$.
+The signed areas add.
+
+\noindent\textbf{Exercise \ref{exer:5.3.11}.} By the dot product
+formula, the determinant is
+$\|x\|^2\|y\|^2-(x\cdot y)^2$. The identity
+$\|x\times y\|=\|x\|\,\|y\|\sin\theta$ for the area gives the same
+square. So the determinant is the square of the area.

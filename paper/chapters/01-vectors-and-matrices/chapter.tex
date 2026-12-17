@@ -1,0 +1,3859 @@
+\chapter{Vectors and Matrices}
+\label{chap:1}
+
+Linear algebra combines two branches of mathematics: geometry and algebra.
+This chapter starts with points, lines, and planes in two and three
+dimensions. It then extends the same ideas to $\mathbb{R}^n$. We describe a
+line or a plane in two ways. The first way is parametric. The second way
+uses a Cartesian equation. Moving between these two forms is a main theme
+of the book. The tool that connects them is Gaussian elimination. We also
+study the dot product and its use in measuring angles and distances. The
+chapter follows Shifrin \cite[Chapter 1]{linear-algebra} and adds complete
+proofs and simple examples.
+
+\section{Vectors}
+\label{sec:1.1}
+
+\subsection{Vectors in $\mathbb{R}^2$}
+
+Start with the point $P=(3,2)$ in the plane. The arrow from the origin
+$O=(0,0)$ to $P$ has length $\sqrt{13}$. It points up and to the right.
+This arrow is the picture of a vector.
+
+\begin{definition}
+\label{def:1.1}
+A \emph{vector} in $\mathbb{R}^2$ is an ordered pair of real numbers
+$\mathbf{x}=(x_1,x_2)$. The real number $x_1$ is its first
+\emph{coordinate}, and $x_2$ is its second coordinate. The
+\emph{length} of $\mathbf{x}$ is
+\[
+  \|\mathbf{x}\|=\sqrt{x_1^2+x_2^2}.
+\]
+We write $\mathbf{0}=(0,0)$ for the \emph{zero vector}. Two vectors are
+\emph{equal} when their coordinates are equal.
+\end{definition}
+
+We identify the pair $(x_1,x_2)$ with the point of the plane that has
+these coordinates. The arrow from the origin to this point is the
+geometric picture of the vector. The vector $\mathbf{x}$ has a length and
+a direction. The direction is the angle between the arrow and the positive
+$x_1$-axis. The zero vector has no direction.
+
+Let $A=(a_1,a_2)$ and $B=(b_1,b_2)$ be two points. The directed segment
+from $A$ to $B$ is written $\overrightarrow{AB}$. Its tail is $A$ and its
+head is $B$. The arrow $\overrightarrow{AB}$ has the same length and
+direction as the vector
+\[
+  \mathbf{v}=(b_1-a_1,\,b_2-a_2).
+\]
+For algebra we put the tail at the origin. For geometry we may move an
+arrow parallel to itself. Two arrows $\overrightarrow{AB}$ and
+$\overrightarrow{CD}$ are equal when
+\[
+  (b_1-a_1,b_2-a_2)=(d_1-c_1,d_2-c_2).
+\]
+This rule defines an equivalence relation on directed segments. A vector
+may be viewed as one class of equal directed segments.
+
+\paragraph{Scalar multiplication.}
+Let $c$ be a real number and let $\mathbf{x}=(x_1,x_2)$. We define
+\[
+  c\mathbf{x}=(cx_1,cx_2).
+\]
+The length of $c\mathbf{x}$ is
+\[
+  \|c\mathbf{x}\|
+   =\sqrt{(cx_1)^2+(cx_2)^2}
+   =|c|\sqrt{x_1^2+x_2^2}
+   =|c|\,\|\mathbf{x}\|.
+\]
+If $c>0$, then $c\mathbf{x}$ has the same direction as $\mathbf{x}$.
+If $c<0$, then $c\mathbf{x}$ has the opposite direction. The number $c$
+is called a \emph{scalar}. The operation is called \emph{scalar
+multiplication}. It stretches or shrinks the vector by the factor $|c|$.
+
+\begin{definition}
+\label{def:1.2}
+A vector $\mathbf{x}$ is a \emph{unit vector} when $\|\mathbf{x}\|=1$.
+\end{definition}
+
+When $\mathbf{x}\ne\mathbf{0}$, the vector
+\[
+  \mathbf{u}=\frac{\mathbf{x}}{\|\mathbf{x}\|}
+  =\frac{1}{\|\mathbf{x}\|}\mathbf{x}
+\]
+is a unit vector in the same direction as $\mathbf{x}$.
+
+\begin{example}
+\label{ex:1.1}
+Let $\mathbf{x}=(1,-2)$. Then
+$\|\mathbf{x}\|=\sqrt{1^2+(-2)^2}=\sqrt{5}$. Therefore
+\[
+  \mathbf{u}=\frac{1}{\sqrt{5}}(1,-2)
+\]
+is a unit vector in the same direction. As a check,
+\[
+  \|\mathbf{u}\|^2=\left(\frac{1}{\sqrt{5}}\right)^2
+  +\left(\frac{-2}{\sqrt{5}}\right)^2
+  =\frac{1}{5}+\frac{4}{5}=1.
+\]
+\end{example}
+
+\begin{definition}
+\label{def:1.3}
+Two nonzero vectors $\mathbf{x}$ and $\mathbf{y}$ are \emph{parallel}
+when $\mathbf{y}=c\mathbf{x}$ for some scalar $c$. They are
+\emph{not parallel} when no such scalar exists. The zero vector is
+neither parallel nor not parallel to another vector.
+\end{definition}
+
+\paragraph{Vector addition.}
+For $\mathbf{x}=(x_1,x_2)$ and $\mathbf{y}=(y_1,y_2)$ we define
+\[
+  \mathbf{x}+\mathbf{y}=(x_1+y_1,\,x_2+y_2).
+\]
+Addition of real numbers is commutative. So vector addition is
+commutative:
+\[
+  \mathbf{x}+\mathbf{y}=\mathbf{y}+\mathbf{x}.
+\]
+To picture this rule, move the arrow $\mathbf{y}$ so that its
+tail is at the head of $\mathbf{x}$. The arrow from the origin to the
+head of the moved arrow is $\mathbf{x}+\mathbf{y}$. This is the
+\emph{Parallelogram Law} for addition. The sum lies on the long diagonal
+of the figure spanned by $\mathbf{x}$ and $\mathbf{y}$. The symmetry of
+the figure shows that $\mathbf{x}+\mathbf{y}=\mathbf{y}+\mathbf{x}$.
+Exercise \ref{exr:1.1.11} lists all the algebraic properties of these
+operations.
+
+We also define subtraction by
+\[
+  \mathbf{x}-\mathbf{y}=(x_1-y_1,\,x_2-y_2).
+\]
+The vector $\mathbf{x}-\mathbf{y}$ is the vector that we add to
+$\mathbf{y}$ to obtain $\mathbf{x}$. Its arrow starts at the head of
+$\mathbf{y}$ and ends at the head of $\mathbf{x}$. We can also write
+$\mathbf{x}-\mathbf{y}=\mathbf{x}+(-\mathbf{y})$. If $A$ and $B$ are
+points and $O$ is the origin, then
+$\overrightarrow{AB}=\overrightarrow{OB}-\overrightarrow{OA}$.
+
+\begin{example}
+\label{ex:1.2}
+Let $A$ and $B$ be points in the plane. The midpoint $M$ of the segment
+$AB$ is the point with $\overrightarrow{AM}=\overrightarrow{MB}$. Since
+\[
+  \overrightarrow{AB}
+   =\overrightarrow{AM}+\overrightarrow{MB}
+   =2\overrightarrow{AM},
+\]
+we have $\overrightarrow{AM}=\frac12\overrightarrow{AB}$. Put
+$\mathbf{x}=\overrightarrow{OB}$ and $\mathbf{y}=\overrightarrow{OA}$.
+Then $\overrightarrow{AB}=\mathbf{x}-\mathbf{y}$, and
+\[
+  \overrightarrow{OM}
+   =\overrightarrow{OA}+\overrightarrow{AM}
+   =\mathbf{y}+\frac12(\mathbf{x}-\mathbf{y})
+   =\frac12\mathbf{x}+\frac12\mathbf{y}.
+\]
+Thus $\overrightarrow{OM}$ is the average of
+$\overrightarrow{OA}$ and $\overrightarrow{OB}$. In coordinates,
+\[
+  M=\left(\frac{a_1+b_1}{2},\,\frac{a_2+b_2}{2}\right).
+\]
+\end{example}
+
+\begin{proposition}
+\label{prop:1.1}
+The diagonals of a parallelogram cut each other in half.
+\end{proposition}
+
+\begin{proof}
+We use vectors. Put one vertex of the figure at the origin $O$.
+Label the other vertices $A$, $B$, and $C$ so that $AB$ is parallel to
+$OC$. Let $\mathbf{x}=\overrightarrow{OA}$ and
+$\mathbf{y}=\overrightarrow{OC}$. Then every point of the figure is a
+linear combination of $\mathbf{x}$ and $\mathbf{y}$. The point $B$ is
+$\mathbf{x}+\mathbf{y}$.
+
+Let $M$ be the midpoint of the diagonal $AC$. Example \ref{ex:1.2} gives
+\[
+  \overrightarrow{OM}=\frac12(\mathbf{x}+\mathbf{y}).
+\]
+Let $N$ be the midpoint of the diagonal $OB$. Since
+$\overrightarrow{OB}=\mathbf{x}+\mathbf{y}$, we also get
+\[
+  \overrightarrow{ON}=\frac12\overrightarrow{OB}
+   =\frac12(\mathbf{x}+\mathbf{y}).
+\]
+Thus $\overrightarrow{OM}=\overrightarrow{ON}$, so $M=N$. Both middle points
+are the same point. Therefore each diagonal passes through the midpoint of
+the other diagonal.
+\end{proof}
+
+The proof shows a useful method. Choose a diagram and two convenient
+vectors that are not parallel. Write every other vector in the diagram as
+a combination of these two vectors. Then the algebra proves the geometric
+statement.
+
+\begin{proposition}
+\label{prop:1.2}
+The medians of a triangle meet at a point. This point lies two-thirds of
+the way from each vertex to the opposite side.
+\end{proposition}
+
+\begin{proof}
+Put one vertex of the triangle at the origin $O$. Let
+$\mathbf{x}=\overrightarrow{OA}$ and $\mathbf{y}=\overrightarrow{OB}$.
+Let $L$, $M$, and $N$ be the middle points of $OA$, $AB$, and $OB$. We
+want to find the point two-thirds of the way from each vertex to the
+opposite side.
+
+Let $P$ be the point two-thirds of the way from $B$ to $L$. Since
+$\overrightarrow{OL}=\frac12\mathbf{x}$ and
+$\overrightarrow{OB}=\mathbf{y}$, we have
+\[
+  \overrightarrow{OP}
+   =\mathbf{y}+\frac23\left(\frac12\mathbf{x}-\mathbf{y}\right)
+   =\frac13\mathbf{x}+\frac13\mathbf{y}.
+\]
+Let $Q$ be the point two-thirds of the way from $O$ to $M$. By
+Example \ref{ex:1.2}, $\overrightarrow{OM}=\frac12(\mathbf{x}+\mathbf{y})$.
+So
+\[
+  \overrightarrow{OQ}=\frac23\overrightarrow{OM}
+   =\frac13(\mathbf{x}+\mathbf{y}).
+\]
+Let $R$ be the point two-thirds of the way from $A$ to $N$. Since
+$\overrightarrow{ON}=\frac12\mathbf{y}$, we get
+\[
+  \overrightarrow{OR}
+   =\mathbf{x}+\frac23\left(\frac12\mathbf{y}-\mathbf{x}\right)
+   =\frac13\mathbf{x}+\frac13\mathbf{y}.
+\]
+Thus $\overrightarrow{OP}=\overrightarrow{OQ}=\overrightarrow{OR}$, so
+$P=Q=R$. The three segments meet at this single point. Each of them is
+cut in the ratio $2:1$ by the point.
+\end{proof}
+
+\subsection{Lines in $\mathbb{R}^2$}
+
+Consider a line through the origin with a nonzero direction vector
+$\mathbf{v}$. It consists of all points $\mathbf{x}=t\mathbf{v}$ for real
+numbers $t$. Now move this line so that it passes through a point $P$ with
+$\mathbf{x}_0=\overrightarrow{OP}$. The new line contains the points
+\[
+  \mathbf{x}=\mathbf{x}_0+t\mathbf{v},\qquad t\in\mathbb{R}.
+\]
+This is the \emph{parametric equation} of the line. We can think of $t$ as
+time. At time $t=0$ the point starts at $\mathbf{x}_0$. It moves in the
+direction $\mathbf{v}$ as $t$ increases.
+
+The line through two distinct points $P$ and $Q$ has direction
+\[
+  \mathbf{v}=\overrightarrow{PQ}
+   =\overrightarrow{OQ}-\overrightarrow{OP}
+   =\mathbf{x}_0-\mathbf{y}_0,
+\]
+where $\mathbf{x}_0=\overrightarrow{OP}$ and
+$\mathbf{y}_0=\overrightarrow{OQ}$. Hence every point on the line has the
+form
+\[
+  \mathbf{x}=\mathbf{x}_0+t(\mathbf{y}_0-\mathbf{x}_0)
+   =(1-t)\mathbf{x}_0+t\mathbf{y}_0.
+\]
+At $t=0$ we get $P$, and at $t=1$ we get $Q$.
+
+\begin{example}
+\label{ex:1.3}
+Take the line $x_2=3x_1+1$. Any point $(x_1,x_2)$ on it can be written
+as
+\[
+  \mathbf{x}=(x_1,\,3x_1+1)=(0,1)+x_1(1,3).
+\]
+Rename $x_1$ as $t$. Then
+\[
+  \mathbf{x}=(0,1)+t(1,3).
+\]
+This is the line through $P=(0,1)$ with direction vector $\mathbf{v}=(1,3)$.
+Other choices are also possible. For example,
+\[
+  \mathbf{x}=(0,1)+s(2,6)
+  \qquad\text{and}\qquad
+  \mathbf{x}=(1,4)+u(1,3)
+\]
+describe the same line. The first vector is twice the direction vector.
+The second base point is another point on the line.
+\end{example}
+
+\begin{example}
+\label{ex:1.4}
+Let a line be given by $\mathbf{x}=(-1,1)+t(2,3)$. It passes through
+$(-1,1)$ and has direction vector $(2,3)$. The direction gives the slope
+$3/2$. The point-slope formula gives
+\[
+  \frac{x_2-1}{x_1+1}=\frac{3}{2},
+  \qquad\text{so}\qquad
+  x_2=\frac32x_1+\frac52.
+\]
+We can write this as $3x_1-2x_2=-5$. This is a Cartesian equation of the
+line.
+\end{example}
+
+A line in $\mathbb{R}^2$ is a set of points with a common property. For
+example, the parametric form
+\[
+  \ell=\{\mathbf{x}\in\mathbb{R}^2:
+    \mathbf{x}=(3,0)+t(-2,1)\text{ for some scalar }t\}
+\]
+and the Cartesian form
+\[
+  \ell=\{\mathbf{x}\in\mathbb{R}^2:x_1+2x_2=3\}
+\]
+describe the same line. In words, $\ell$ is the set of points
+$\mathbf{x}$ in $\mathbb{R}^2$ such that $x_1+2x_2=3$.
+
+\subsection{On to $\mathbb{R}^n$}
+
+In three dimensions a vector is an ordered triple
+$(x_1,x_2,x_3)$ of real numbers. It is pictured as an arrow from the
+origin to the point with these coordinates. In $n$ dimensions we use an
+ordered $n$-tuple
+\[
+  \mathbf{x}=(x_1,x_2,\dots,x_n).
+\]
+The set of all such vectors is written $\mathbb{R}^n$. For two points
+$A=(a_1,\dots,a_n)$ and $B=(b_1,\dots,b_n)$ we set
+\[
+  \overrightarrow{AB}=(b_1-a_1,\dots,b_n-a_n).
+\]
+Length, scalar multiplication, and vector addition are defined by
+\begin{enumerate}[label=(\arabic*)]
+  \item $\|\mathbf{x}\|=\sqrt{x_1^2+x_2^2+\cdots+x_n^2}$;
+  \item $c\mathbf{x}=(cx_1,cx_2,\dots,cx_n)$;
+  \item $\mathbf{x}+\mathbf{y}
+        =(x_1+y_1,x_2+y_2,\dots,x_n+y_n)$.
+\end{enumerate}
+These rules extend the formulas for $\mathbb{R}^2$. In $\mathbb{R}^3$ the
+length formula follows from the Pythagorean theorem. We first find the
+length of the diagonal in the $x_1x_2$-plane. This is $\sqrt{x_1^2+x_2^2}$.
+Then we use a right triangle with this diagonal as one leg and $x_3$ as the
+other leg. This gives
+\[
+  \|\mathbf{x}\|^2
+   =\left(\sqrt{x_1^2+x_2^2}\right)^2+x_3^2
+   =x_1^2+x_2^2+x_3^2.
+\]
+In $\mathbb{R}^n$ for $n>3$ we keep this algebraic definition. Many
+applied problems use a large number of variables. For example, the motion
+of a particle in space needs six numbers: three for position and three for
+velocity. Each variable gives one copy of $\mathbb{R}$. So an $n$-variable
+problem lives in $\mathbb{R}^n$.
+
+The parametric form of a line in $\mathbb{R}^n$ is the same as in
+$\mathbb{R}^2$:
+\[
+  \mathbf{x}=\mathbf{x}_0+t\mathbf{v},\qquad t\in\mathbb{R},
+\]
+where $\mathbf{x}_0$ is a point on the line and $\mathbf{v}\ne\mathbf{0}$
+is a direction vector. More formally,
+\[
+  \ell=\{\mathbf{x}\in\mathbb{R}^n:
+    \mathbf{x}=\mathbf{x}_0+t\mathbf{v}\text{ for some }t\in\mathbb{R}\}.
+\]
+Three or more points are \emph{on one line} when some line contains them
+all. Otherwise they are \emph{not on one line}.
+
+\begin{example}
+\label{ex:1.5}
+Let $P=(1,2,3)$ and $Q=(2,1,5)$ in $\mathbb{R}^3$. The direction vector
+is
+\[
+  \mathbf{v}=\overrightarrow{PQ}
+   =(2,1,5)-(1,2,3)=(1,-1,2).
+\]
+Take $\mathbf{x}_0=\overrightarrow{OP}=(1,2,3)$. Then the line is
+\[
+  \mathbf{x}=(1,2,3)+t(1,-1,2).
+\]
+\end{example}
+
+Two vectors that are not parallel in $\mathbb{R}^3$ determine a plane
+through the origin. This plane contains all points
+\[
+  \mathbf{x}=s\mathbf{u}+t\mathbf{v}
+\]
+for real numbers $s$ and $t$. For fixed $s$, varying $t$ gives a line in
+the direction $\mathbf{v}$. Changing $s$ moves the line to a parallel
+line. A general plane is given by one point $\mathbf{x}_0$ and two
+vectors $\mathbf{u}$ and $\mathbf{v}$ that are not parallel. The plane is
+\[
+  \mathbf{x}=\mathbf{x}_0+s\mathbf{u}+t\mathbf{v},
+  \qquad s,t\in\mathbb{R}.
+\]
+The same formula describes a plane in $\mathbb{R}^n$ for any $n\ge3$.
+
+\begin{definition}
+\label{def:1.4}
+Let $\mathbf{v}_1,\dots,\mathbf{v}_k\in\mathbb{R}^n$ and let
+$c_1,\dots,c_k\in\mathbb{R}$. The vector
+\[
+  \mathbf{v}=c_1\mathbf{v}_1+c_2\mathbf{v}_2+\cdots+c_k\mathbf{v}_k
+\]
+is a \emph{linear combination} of $\mathbf{v}_1,\dots,\mathbf{v}_k$.
+\end{definition}
+
+\begin{definition}
+\label{def:1.5}
+The \emph{span} of $\mathbf{v}_1,\dots,\mathbf{v}_k\in\mathbb{R}^n$ is
+the set of all their linear combinations:
+\[
+  \operatorname{Span}(\mathbf{v}_1,\dots,\mathbf{v}_k)
+   =\{\mathbf{v}\in\mathbb{R}^n:
+      \mathbf{v}=c_1\mathbf{v}_1+\cdots+c_k\mathbf{v}_k
+      \text{ for some scalars }c_i\}.
+\]
+\end{definition}
+
+Two vectors that are not parallel span a plane through the origin. Two
+parallel vectors span a line through the origin.
+
+\begin{example}
+\label{ex:1.6}
+Consider the points $\mathbf{x}\in\mathbb{R}^3$ that satisfy
+\[
+  x_1-2x_2=5.
+\]
+In $\mathbb{R}^2$ this equation describes a line. In $\mathbb{R}^3$ the
+value of $x_3$ is free. So the set is a vertical plane above that line.
+Every solution has the form
+\[
+  \mathbf{x}=(5+2x_2,\,x_2,\,x_3)
+   =(5,0,0)+x_2(2,1,0)+x_3(0,0,1).
+\]
+Rename $x_2$ as $s$ and $x_3$ as $t$. We get
+\[
+  \mathbf{x}=(5,0,0)+s(2,1,0)+t(0,0,1).
+\]
+This is a parametric equation of the plane spanned by $(2,1,0)$ and
+$(0,0,1)$ through $(5,0,0)$. Conversely, take any vector of this form.
+Then $\mathbf{x}=(5+2s,s,t)$, so $x_1-2x_2=5$. Thus every such vector is
+a solution. This proves both inclusions between the two sets.
+\end{example}
+
+This example uses a basic method for proving that two sets $X$ and $Y$ are
+equal. First prove $X\subset Y$. Then prove $Y\subset X$. A subset symbol
+means that every element of the first set is an element of the second set.
+We ask the reader to check this method in Example \ref{ex:1.6}.
+
+\begin{example}
+\label{ex:1.7}
+The plane in Example \ref{ex:1.6} has another parametric form:
+\[
+  \mathbf{x}=(7,1,-5)+u(2,1,2)+v(2,1,3).
+\]
+We check that the two planes are equal. First, take any point of this new
+form. We need scalars $s$ and $t$ with
+\[
+  (5,0,0)+s(2,1,0)+t(0,0,1)
+   =(7,1,-5)+u(2,1,2)+v(2,1,3).
+\]
+Comparing coordinates gives
+\[
+  2s=2u+2v+2,\qquad s=u+v+1,\qquad t=2u+3v-5.
+\]
+The solution is $s=u+v+1$ and $t=2u+3v-5$. We substitute and collect the
+terms:
+\begin{align*}
+  &(5,0,0)+(u+v+1)(2,1,0)+(2u+3v-5)(0,0,1)\\
+  &\quad=(5,0,0)+(2,1,0)-5(0,0,1)
+     +u\bigl((2,1,0)+2(0,0,1)\bigr)\\
+  &\qquad+v\bigl((2,1,0)+3(0,0,1)\bigr)\\
+  &\quad=(7,1,-5)+u(2,1,2)+v(2,1,3).
+\end{align*}
+So every point of the new plane lies in the old plane. Conversely, take
+$u=3s-t-8$ and $v=-2s+t+7$. A direct check gives any point of the old
+plane. We leave the algebra as an exercise. Thus each plane is contained
+in the other, and the two planes are equal.
+\end{example}
+
+\begin{example}
+\label{ex:1.8}
+Consider the equation $x_1-2x_2+x_3=5$. Every solution has the form
+\[
+  \mathbf{x}=(5+2x_2-x_3,\,x_2,\,x_3)
+   =(5,0,0)+x_2(2,1,0)+x_3(-1,0,1).
+\]
+So the equation describes the plane spanned by $(2,1,0)$ and $(-1,0,1)$
+through $(5,0,0)$. Conversely, any point of this plane satisfies
+$x_1-2x_2+x_3=5$. We leave this check to the reader.
+\end{example}
+
+\begin{example}
+\label{ex:1.9}
+Find a parametric equation of the plane that contains $P=(1,2,1)$ and
+$Q=(2,4,0)$ and is parallel to the vector $(1,1,3)$. Take
+$\mathbf{x}_0=(1,2,1)$ and $\mathbf{u}=\overrightarrow{PQ}=(1,2,-1)$.
+Take $\mathbf{v}=(1,1,3)$. The plane is
+\[
+  \mathbf{x}=(1,2,1)+s(1,2,-1)+t(1,1,3),
+  \qquad s,t\in\mathbb{R}.
+\]
+\end{example}
+
+Three points $P,Q,R$ that do not lie on one line determine a plane. Take
+$\mathbf{x}_0=\overrightarrow{OP}$,
+$\mathbf{u}=\overrightarrow{PQ}$, and $\mathbf{v}=\overrightarrow{PR}$.
+The plane is $\mathbf{x}=\mathbf{x}_0+s\mathbf{u}+t\mathbf{v}$. If the
+points do not lie on one line, then $\mathbf{u}$ and $\mathbf{v}$ are not
+parallel. A point gives a plane only when it lies on the plane.
+
+\begin{example}
+\label{ex:1.10}
+Let $\mathbf{u}=(1,1,0,-1)$ and $\mathbf{v}=(2,0,1,1)$ in
+$\mathbb{R}^4$. We ask whether $\mathbf{x}=(1,3,-1,-2)$ is a linear
+combination of $\mathbf{u}$ and $\mathbf{v}$. We need scalars $s$ and $t$
+with
+\[
+  s(1,1,0,-1)+t(2,0,1,1)=(1,3,-1,-2).
+\]
+Expanding gives
+\[
+  (s+2t,\ s,\ t,\ -s+t)=(1,3,-1,-2).
+\]
+So
+\[
+  s+2t=1,\qquad s=3,\qquad t=-1,\qquad -s+t=-2.
+\]
+The second and third equations give $s=3$ and $t=-1$. These values satisfy
+the first equation. They fail the fourth equation, since $-3-1=-4\ne-2$.
+So the system has no solution. Thus $\mathbf{x}$ is not a linear
+combination of $\mathbf{u}$ and $\mathbf{v}$. In geometric language,
+$\mathbf{x}$ does not lie in the plane spanned by $\mathbf{u}$ and
+$\mathbf{v}$.
+\end{example}
+
+\begin{example}
+\label{ex:1.11}
+Let $\mathbf{u},\mathbf{v},\mathbf{w}$ be nonzero vectors in
+$\mathbb{R}^3$. Suppose that $\mathbf{v}$ and $\mathbf{w}$ are not
+parallel. Consider the line
+\[
+  \ell\colon \mathbf{x}=\mathbf{x}_0+r\mathbf{u}
+\]
+and the plane
+\[
+  P\colon \mathbf{x}=\mathbf{x}_1+s\mathbf{v}+t\mathbf{w}.
+\]
+When do the line and the plane intersect? They share a point when
+\[
+  \mathbf{x}_0+r\mathbf{u}=\mathbf{x}_1+s\mathbf{v}+t\mathbf{w}
+\]
+for some real numbers $r,s,t$. This is the same as
+\[
+  \mathbf{x}_0-\mathbf{x}_1=-r\mathbf{u}+s\mathbf{v}+t\mathbf{w}.
+\]
+So $\mathbf{x}_0-\mathbf{x}_1$ must lie in
+$\operatorname{Span}(\mathbf{u},\mathbf{v},\mathbf{w})$. There are two
+cases.
+
+If $\operatorname{Span}(\mathbf{u},\mathbf{v},\mathbf{w})
+=\operatorname{Span}(\mathbf{v},\mathbf{w})$, then
+$\mathbf{x}_0-\mathbf{x}_1=s\mathbf{v}+t\mathbf{w}$ for some $s$ and $t$.
+This happens exactly when $\mathbf{x}_0\in P$. In this case the line is
+parallel to the plane. It meets the plane only when it lies in the plane.
+
+If $\operatorname{Span}(\mathbf{u},\mathbf{v},\mathbf{w})
+=\mathbb{R}^3$, then the line is not parallel to the plane. In this case
+the line always meets the plane in one point.
+\end{example}
+
+\section*{Exercises 1.1}
+\label{sec:1.1.ex}
+
+\begin{exercise}
+\label{exr:1.1.1}
+Let $\mathbf{x}=(2,3)$ and $\mathbf{y}=(-1,1)$. Compute
+$\mathbf{x}+\mathbf{y}$, $\mathbf{x}-\mathbf{y}$,
+$\mathbf{x}+2\mathbf{y}$, $\mathbf{y}-\mathbf{x}$,
+$2\mathbf{x}-\mathbf{y}$, and $\|\mathbf{x}\|$. Draw a sketch for each.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.2}
+For $\mathbf{x}=(1,1)$ and $\mathbf{y}=(2,3)$, compute
+$\mathbf{x}+\mathbf{y}$, $\mathbf{x}-\mathbf{y}$, and
+$\mathbf{y}-\mathbf{x}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.3}
+Three vertices of a four-sided figure with opposite sides parallel are
+$(1,2,1)$, $(2,4,3)$, and $(3,1,5)$. Find all possible positions of the
+fourth vertex. Explain your reasoning.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.4}
+Let $A=(1,-1,-1)$, $B=(-1,1,-1)$, $C=(-1,-1,1)$, and $D=(1,1,1)$.
+Show that each of the four triangles formed by three of these points has
+three sides of the same length.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.5}
+Let $\ell$ be the line $\mathbf{x}=(1,3)+t(-2,1)$. Which of these points
+lie on $\ell$? (a) $(-1,4)$, (b) $(7,0)$, (c) $(6,2)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.6}
+Find a parametric equation of each line.
+\begin{enumerate}[label=(\alph*)]
+  \item The line $3x_1+4x_2=6$.
+  \item The line with slope $1/3$ through $(-1,2)$.
+  \item The line with slope $2/5$ through $(3,1)$.
+  \item The line through $(-2,1)$ parallel to
+        $\mathbf{x}=(1,4)+t(3,5)$.
+  \item The line through $(1,2,1)$ and $(2,1,0)$.
+  \item The line through $(1,1,0,-1)$ parallel to
+        $\mathbf{x}=(2+t,1-2t,3t,4-t)$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.7}
+Suppose $\mathbf{x}=\mathbf{x}_0+t\mathbf{v}$ and
+$\mathbf{x}=\mathbf{y}_0+s\mathbf{w}$ are two descriptions of the same
+line in $\mathbb{R}^n$. Show that $\mathbf{y}_0=\mathbf{x}_0+t_0\mathbf{v}$
+for some scalar $t_0$. Show also that $\mathbf{v}$ and $\mathbf{w}$ are
+parallel.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.8}
+Let $\mathbf{u}=(1,0,1)$ and $\mathbf{v}=(-2,1,0)$. Decide whether each
+vector is a linear combination of $\mathbf{u}$ and $\mathbf{v}$.
+(a) $(1,0,0)$, (b) $(3,-1,1)$, (c) $(0,1,2)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.9}
+Let $P$ be the plane in $\mathbb{R}^3$ spanned by $(1,1,0)$ and
+$(1,-1,1)$ and passing through $(3,0,-2)$. Which points lie on $P$?
+(a) $(4,-1,-1)$, (b) $(1,-1,1)$, (c) $(7,-2,1)$, (d) $(5,2,0)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.10}
+Find a parametric equation of each plane.
+\begin{enumerate}[label=(\alph*)]
+  \item The plane through $(-1,0,1)$ and the line
+        $\mathbf{x}=(1,1,1)+t(1,7,-1)$.
+  \item The plane parallel to $(1,3,1)$ through $(1,1,1)$ and
+        $(-2,1,2)$.
+  \item The plane through $(1,1,2)$, $(2,3,4)$, and $(0,-1,2)$.
+  \item The plane in $\mathbb{R}^4$ through $(1,1,-1,2)$,
+        $(2,3,0,1)$, and $(1,2,2,3)$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.11}
+Verify with coordinates the eight properties of vector arithmetic:
+$\mathbf{x}+\mathbf{y}=\mathbf{y}+\mathbf{x}$;
+$(\mathbf{x}+\mathbf{y})+\mathbf{z}=\mathbf{x}+(\mathbf{y}+\mathbf{z})$;
+$\mathbf{0}+\mathbf{x}=\mathbf{x}$;
+$\mathbf{x}+(-\mathbf{x})=\mathbf{0}$;
+$c(d\mathbf{x})=(cd)\mathbf{x}$;
+$c(\mathbf{x}+\mathbf{y})=c\mathbf{x}+c\mathbf{y}$;
+$(c+d)\mathbf{x}=c\mathbf{x}+d\mathbf{x}$;
+$1\mathbf{x}=\mathbf{x}$. Give the geometric meaning of each property.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.12}
+Suppose the vectors $\mathbf{v}$ and $\mathbf{w}$ are linear combinations
+of $\mathbf{v}_1,\dots,\mathbf{v}_k$. Show that $c\mathbf{v}$ and
+$\mathbf{v}+\mathbf{w}$ are also linear combinations of
+$\mathbf{v}_1,\dots,\mathbf{v}_k$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.13}
+Let $\mathbf{u},\mathbf{v}\in\mathbb{R}^2$. Describe the vectors
+$\mathbf{x}=s\mathbf{u}+t\mathbf{v}$ with $s+t=1$. What subsets appear
+when $s\ge0$? When $t\ge0$? When $s,t>0$?
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.14}
+Suppose $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$ are not parallel. Show
+that $s\mathbf{x}+t\mathbf{y}=\mathbf{0}$ forces $s=t=0$. Then show that
+$a\mathbf{x}+b\mathbf{y}=c\mathbf{x}+d\mathbf{y}$ forces $a=c$ and
+$b=d$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.15}
+In the plane, let $\mathbf{x}=\overrightarrow{OA}$ and
+$\mathbf{y}=\overrightarrow{OB}$. Show that the vector
+$\frac13(\mathbf{x}+\mathbf{y}+\mathbf{z})$ lies on each median of the
+triangle $OAB$ when $\mathbf{z}=\overrightarrow{OC}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.16}
+Let $A,B,C$ be vertices of a triangle in $\mathbb{R}^3$. Let
+$\mathbf{x}=\overrightarrow{OA}$, $\mathbf{y}=\overrightarrow{OB}$, and
+$\mathbf{z}=\overrightarrow{OC}$. Show that the head of
+$\mathbf{v}=\frac13(\mathbf{x}+\mathbf{y}+\mathbf{z})$ lies on each
+median of $ABC$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.17}
+Consider the line $\ell\colon\mathbf{x}=\mathbf{x}_0+r\mathbf{v}$ and the
+plane $P\colon\mathbf{x}=s\mathbf{u}+t\mathbf{v}$, both in
+$\mathbb{R}^3$. Show that if $\ell$ meets $P$, then
+$\mathbf{x}_0\in P$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.1.18}
+Consider the lines $\ell\colon\mathbf{x}=\mathbf{x}_0+t\mathbf{v}$ and
+$m\colon\mathbf{x}=\mathbf{x}_1+s\mathbf{u}$ in $\mathbb{R}^3$. Show
+that $\ell$ and $m$ meet if and only if
+$\mathbf{x}_0-\mathbf{x}_1$ lies in
+$\operatorname{Span}(\mathbf{u},\mathbf{v})$.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:1.1.3}: The fourth vertex $D$ must satisfy one of
+        $D=A+B-C$, $D=A+C-B$, or $D=B+C-A$ for suitable labels. The three
+        positions are obtained by matching the three given points as
+        consecutive vertices. Each position is a sum of two given points
+        minus the third.
+  \item \ref{exr:1.1.5}: (a) Take $t=1$: $(1,3)+(-2,1)=(-1,4)$. So (a)
+        lies on $\ell$. (b) The first coordinate gives $7=1-2t$, so
+        $t=-3$. Then $3+(-3)=0$. So (b) lies on $\ell$. (c) The first
+        coordinate gives $6=1-2t$, so $t=-5/2$. Then $3-5/2=1/2\ne2$.
+        So (c) does not lie on $\ell$.
+  \item \ref{exr:1.1.8}: (a) Solve $s-2t=1$, $t=0$, $s=0$. There is no
+        solution, so $(1,0,0)$ is not a combination. (b) Solve
+        $s-2t=3$, $t=-1$, $s=1$. Then $s=1$, $t=-1$ works, so
+        $(3,-1,1)=\mathbf{u}-\mathbf{v}$. (c) Here $t=1$ and $s=0$, but
+        then the third coordinate is $0\ne2$. So $(0,1,2)$ is not a
+        combination.
+  \item \ref{exr:1.1.9}: A point lies on $P$ when it equals
+        $(3,0,-2)+s(1,1,0)+t(1,-1,1)$. For (a), $s+t=1$,
+        $s-t=-1$, $t=1$. Then $s=0$, and the first coordinate is $3+0+1=4$.
+        So (a) lies on $P$. For (c), solving gives $s=1$, $t=3$; the third
+        coordinate is $-2+3=1$, so (c) lies on $P$. The other two fail.
+  \item \ref{exr:1.1.11}: Each identity holds by comparing coordinates.
+        For example, $(c+d)\mathbf{x}$ has $i$th coordinate
+        $(c+d)x_i=cx_i+dx_i$, which is the $i$th coordinate of
+        $c\mathbf{x}+d\mathbf{x}$. The geometric meanings are the laws of
+        addition of arrows and scaling.
+  \item \ref{exr:1.1.14}: If $s\ne0$, then
+        $\mathbf{x}=-(t/s)\mathbf{y}$, so the vectors are parallel. This
+        contradicts the hypothesis. So $s=0$, and then $t=0$. For the
+        second claim, subtract the right side from both sides to get
+        $(a-c)\mathbf{x}+(b-d)\mathbf{y}=\mathbf{0}$. Apply the first
+        claim.
+  \item \ref{exr:1.1.17}: A point on $\ell$ is
+        $\mathbf{x}_0+r\mathbf{v}$. A point on $P$ is
+        $s\mathbf{u}+t\mathbf{v}$. If they are equal, then
+        $\mathbf{x}_0=s\mathbf{u}+(t-r)\mathbf{v}$. This expresses
+        $\mathbf{x}_0$ as a point of $P$.
+  \item \ref{exr:1.1.18}: The lines meet exactly when
+        $\mathbf{x}_0+t\mathbf{v}=\mathbf{x}_1+s\mathbf{u}$ for some
+        $s$ and $t$. Rearranging gives
+        $\mathbf{x}_0-\mathbf{x}_1=s\mathbf{u}-t\mathbf{v}$, which is
+        the condition in the statement.
+\end{itemize}
+
+\section{Dot Product}
+\label{sec:1.2}
+
+Recall a basic fact from plane geometry. Let $P=(x_1,x_2)$ and
+$Q=(y_1,y_2)$. Suppose that the angle $POQ$ is a right angle. Then the
+right triangles $OAP$ and $OBQ$ are similar. So $x_2/x_1=-y_1/y_2$, and
+hence $x_1y_1+x_2y_2=0$. This expression is the key quantity in this
+section.
+
+\begin{definition}
+\label{def:1.6}
+For $\mathbf{x},\mathbf{y}\in\mathbb{R}^2$, define the \emph{dot product}
+\[
+  \mathbf{x}\cdot\mathbf{y}=x_1y_1+x_2y_2.
+\]
+For $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$, define
+\[
+  \mathbf{x}\cdot\mathbf{y}
+   =x_1y_1+x_2y_2+\cdots+x_ny_n.
+\]
+\end{definition}
+
+The dot product of two vectors is a scalar. For this reason it is also
+called the \emph{scalar product}. It is not the same as multiplying a
+vector by a scalar. The result of that operation is a vector. The dot
+product is also an example of an inner product. We study inner products
+again in Chapter 3.
+
+When two vectors in $\mathbb{R}^2$ are perpendicular, their dot product is
+zero. We now use the algebra of the dot product to recover much of the
+geometry.
+
+\begin{proposition}
+\label{prop:1.3}
+The dot product has the following properties for all
+$\mathbf{x},\mathbf{y},\mathbf{z}\in\mathbb{R}^n$ and all scalars $c$:
+\begin{enumerate}[label=(\arabic*)]
+  \item $\mathbf{x}\cdot\mathbf{y}=\mathbf{y}\cdot\mathbf{x}$
+        (commutativity);
+  \item $\mathbf{x}\cdot\mathbf{x}=\|\mathbf{x}\|^2\ge0$, and
+        $\mathbf{x}\cdot\mathbf{x}=0$ if and only if $\mathbf{x}=\mathbf{0}$;
+  \item $(c\mathbf{x})\cdot\mathbf{y}=c(\mathbf{x}\cdot\mathbf{y})$;
+  \item $\mathbf{x}\cdot(\mathbf{y}+\mathbf{z})
+        =\mathbf{x}\cdot\mathbf{y}+\mathbf{x}\cdot\mathbf{z}$
+        (distributivity).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We write the proof for $n=2$. The general case uses all $n$ terms in the
+same way. Multiplication of real numbers is commutative, so
+\[
+  \mathbf{x}\cdot\mathbf{y}=x_1y_1+x_2y_2
+   =y_1x_1+y_2x_2=\mathbf{y}\cdot\mathbf{x}.
+\]
+A square of a real number is zero or positive. A sum of zero or positive
+numbers is zero or positive. So
+\[
+  \mathbf{x}\cdot\mathbf{x}=x_1^2+x_2^2\ge0.
+\]
+This sum is zero only when $x_1=x_2=0$. For the third property, use the
+associative and distributive laws of the real numbers:
+\[
+  (c\mathbf{x})\cdot\mathbf{y}
+   =(cx_1)y_1+(cx_2)y_2
+   =c(x_1y_1)+c(x_2y_2)
+   =c(\mathbf{x}\cdot\mathbf{y}).
+\]
+For the fourth property, use commutativity, associativity, and
+distributivity:
+\[
+  \mathbf{x}\cdot(\mathbf{y}+\mathbf{z})
+   =x_1(y_1+z_1)+x_2(y_2+z_2)
+   =x_1y_1+x_1z_1+x_2y_2+x_2z_2
+   =\mathbf{x}\cdot\mathbf{y}+\mathbf{x}\cdot\mathbf{z}.
+\]
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter1.dot_properties}
+\leancaption{Lean proof of Proposition~\ref{prop:1.3} (dot product properties)}
+\begin{leancode}
+-- Lean proof of Proposition 2.1 (dot product properties).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem dot_properties {n : ℕ} (x y z : EuclideanSpace ℝ (Fin n)) (c : ℝ) :
+    (inner ℝ x y = inner ℝ y x) ∧
+    (0 ≤ inner ℝ x x ∧ (inner ℝ x x = 0 ↔ x = 0)) ∧
+    (inner ℝ (c • x) y = c * inner ℝ x y) ∧
+    (inner ℝ x (y + z) = inner ℝ x y + inner ℝ x z) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact (real_inner_comm x y).symm
+  · exact ⟨by rw [real_inner_self_eq_norm_sq]; positivity,
+      by rw [inner_self_eq_zero]⟩
+  · simp [inner_smul_left]
+  · simp [inner_add_right]
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\begin{corollary}
+\label{cor:1.1}
+For all $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$,
+\[
+  \|\mathbf{x}+\mathbf{y}\|^2
+   =\|\mathbf{x}\|^2+2(\mathbf{x}\cdot\mathbf{y})+\|\mathbf{y}\|^2.
+\]
+\end{corollary}
+
+\begin{proof}
+Use the definition of length and Proposition \ref{prop:1.3} repeatedly:
+\begin{align*}
+  \|\mathbf{x}+\mathbf{y}\|^2
+   &=(\mathbf{x}+\mathbf{y})\cdot(\mathbf{x}+\mathbf{y})\\
+   &=\mathbf{x}\cdot\mathbf{x}+\mathbf{x}\cdot\mathbf{y}
+     +\mathbf{y}\cdot\mathbf{x}+\mathbf{y}\cdot\mathbf{y}\\
+   &=\|\mathbf{x}\|^2+2(\mathbf{x}\cdot\mathbf{y})+\|\mathbf{y}\|^2.
+\end{align*}
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter1.norm_add_sq}
+\leancaption{Lean proof of Corollary~\ref{cor:1.1} (squared length of a sum)}
+\begin{leancode}
+-- Lean proof of Corollary 2.2 (squared length of a sum).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem norm_add_sq {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) :
+    ‖x + y‖ ^ 2 = ‖x‖ ^ 2 + 2 * inner ℝ x y + ‖y‖ ^ 2 :=
+  norm_add_sq_real x y
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+In the plane, the Pythagorean theorem says that
+$\|\mathbf{x}+\mathbf{y}\|^2=\|\mathbf{x}\|^2+\|\mathbf{y}\|^2$ when
+$\mathbf{x}$ and $\mathbf{y}$ are perpendicular. Corollary \ref{cor:1.1}
+then forces $\mathbf{x}\cdot\mathbf{y}=0$. The converse uses the converse
+of the Pythagorean theorem, which follows from the Law of Cosines. We
+formalize the first direction.
+
+\begin{proposition}[Pythagorean identity]
+\label{prop:1.4}
+If $\mathbf{x}\cdot\mathbf{y}=0$, then
+\[
+  \|\mathbf{x}+\mathbf{y}\|^2=\|\mathbf{x}\|^2+\|\mathbf{y}\|^2.
+\]
+\end{proposition}
+
+\lean{LinearAlgebraBook.Chapter1.pythagorean}
+\leancaption{Lean proof of Proposition~\ref{prop:1.4} (Pythagorean identity)}
+\begin{leancode}
+-- Lean proof of Proposition 2.4 (Pythagorean identity).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem pythagorean {n : ℕ} (x y : EuclideanSpace ℝ (Fin n))
+    (h : inner ℝ x y = 0) :
+    ‖x + y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 := by
+  rw [norm_add_sq_real, h]
+  ring
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\begin{definition}
+\label{def:1.7}
+Vectors $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$ are \emph{orthogonal}
+when $\mathbf{x}\cdot\mathbf{y}=0$.
+\end{definition}
+
+The words orthogonal and perpendicular mean the same thing. We use
+orthogonal because it is the standard term in linear algebra.
+
+\begin{example}
+\label{ex:1.12}
+Let $OABC$ be a four-sided figure with $AB$ parallel to $OC$ and $OA$
+parallel to $BC$. Let $\mathbf{x}=\overrightarrow{OA}$ and
+$\mathbf{y}=\overrightarrow{OC}$. Then the two segments joining opposite
+vertices are $\mathbf{x}+\mathbf{y}$ and $\mathbf{x}-\mathbf{y}$. They
+are orthogonal exactly when
+\[
+  (\mathbf{x}+\mathbf{y})\cdot(\mathbf{x}-\mathbf{y})=0.
+\]
+By the properties of the dot product,
+\[
+  (\mathbf{x}+\mathbf{y})\cdot(\mathbf{x}-\mathbf{y})
+   =\mathbf{x}\cdot\mathbf{x}+\mathbf{y}\cdot\mathbf{x}
+    -\mathbf{x}\cdot\mathbf{y}-\mathbf{y}\cdot\mathbf{y}
+   =\|\mathbf{x}\|^2-\|\mathbf{y}\|^2.
+\]
+So the two segments are orthogonal exactly when
+$\|\mathbf{x}\|^2=\|\mathbf{y}\|^2$. Since lengths are zero or positive, this
+holds exactly when $\|\mathbf{x}\|=\|\mathbf{y}\|$. This condition says
+that all sides of the figure have the same length.
+\end{example}
+
+Now start with two vectors $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$ with
+$\mathbf{y}\ne\mathbf{0}$. We look for a vector $\mathbf{x}_\parallel$ that
+is a scalar multiple of $\mathbf{y}$ and a vector
+$\mathbf{x}_\perp$ that is orthogonal to $\mathbf{y}$, such that
+\[
+  \mathbf{x}=\mathbf{x}_\parallel+\mathbf{x}_\perp.
+\]
+Write $\mathbf{x}_\parallel=c\mathbf{y}$. Take the dot product of both
+sides with $\mathbf{y}$. This gives
+\[
+  \mathbf{x}\cdot\mathbf{y}
+   =(c\mathbf{y})\cdot\mathbf{y}
+   =c\|\mathbf{y}\|^2,
+\]
+so
+\[
+  c=\frac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{y}\|^2}.
+\]
+The vector $c\mathbf{y}$ is the projection of $\mathbf{x}$ onto
+$\mathbf{y}$. The calculation only finds a candidate. To prove that it
+works, define
+\[
+  \mathbf{x}_\parallel=\frac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{y}\|^2}\mathbf{y}
+  \qquad\text{and}\qquad
+  \mathbf{x}_\perp=\mathbf{x}-\frac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{y}\|^2}\mathbf{y}.
+\]
+Clearly $\mathbf{x}_\parallel+\mathbf{x}_\perp=\mathbf{x}$, and
+$\mathbf{x}_\parallel$ is a scalar multiple of $\mathbf{y}$. We check the
+orthogonality:
+\begin{align*}
+  \mathbf{x}_\perp\cdot\mathbf{y}
+   &=\left(\mathbf{x}-\frac{\mathbf{x}\cdot\mathbf{y}}
+      {\|\mathbf{y}\|^2}\mathbf{y}\right)\cdot\mathbf{y}\\
+   &=\mathbf{x}\cdot\mathbf{y}
+     -\frac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{y}\|^2}(\mathbf{y}\cdot\mathbf{y})
+   =\mathbf{x}\cdot\mathbf{y}-\mathbf{x}\cdot\mathbf{y}=0.
+\end{align*}
+
+\begin{definition}
+\label{def:1.8}
+Let $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$ with $\mathbf{y}\ne\mathbf{0}$.
+The \emph{projection} of $\mathbf{x}$ onto $\mathbf{y}$ is
+\[
+  \operatorname{proj}_{\mathbf{y}}\mathbf{x}
+   =\frac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{y}\|^2}\mathbf{y}.
+\]
+Write $\mathbf{x}_\parallel=\operatorname{proj}_{\mathbf{y}}\mathbf{x}$
+and $\mathbf{x}_\perp=\mathbf{x}-\mathbf{x}_\parallel$.
+\end{definition}
+
+\begin{example}
+\label{ex:1.13}
+Let $\mathbf{x}=(2,3,1)$ and $\mathbf{y}=(-1,1,1)$. Then
+\[
+  \mathbf{x}\cdot\mathbf{y}
+   =(2)(-1)+(3)(1)+(1)(1)=2,
+  \qquad
+  \|\mathbf{y}\|^2=1+1+1=3.
+\]
+So
+\[
+  \mathbf{x}_\parallel=\frac{2}{3}(-1,1,1),
+  \qquad
+  \mathbf{x}_\perp=(2,3,1)-\frac23(-1,1,1)
+   =\left(\frac83,\frac73,\frac13\right).
+\]
+As a check,
+\[
+  \mathbf{x}_\perp\cdot\mathbf{y}
+   =\left(\frac83,\frac73,\frac13\right)\cdot(-1,1,1)
+   =-\frac83+\frac73+\frac13=0.
+\]
+\end{example}
+
+\begin{proposition}
+\label{prop:1.6}
+Let $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$ with
+$\mathbf{y}\ne\mathbf{0}$. Then
+\[
+  \mathbf{x}_\parallel+\mathbf{x}_\perp=\mathbf{x}
+  \qquad\text{and}\qquad
+  \mathbf{x}_\perp\cdot\mathbf{y}=0.
+\]
+\end{proposition}
+
+\begin{proof}
+Write $c=(\mathbf{x}\cdot\mathbf{y})/\|\mathbf{y}\|^2$. Then
+$\mathbf{x}_\parallel=c\mathbf{y}$ and
+$\mathbf{x}_\perp=\mathbf{x}-c\mathbf{y}$. The first identity is clear.
+For the second, use the distributive law:
+\[
+  (\mathbf{x}-c\mathbf{y})\cdot\mathbf{y}
+   =\mathbf{x}\cdot\mathbf{y}-c(\mathbf{y}\cdot\mathbf{y})
+   =\mathbf{x}\cdot\mathbf{y}-\frac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{y}\|^2}
+     \|\mathbf{y}\|^2=0.
+\]
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter1.projection_decomposition}
+\leancaption{Lean proof of Proposition~\ref{prop:1.6} (projection decomposition)}
+\begin{leancode}
+-- Lean proof of Proposition 2.6 (projection decomposition).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+noncomputable def project {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) :
+    EuclideanSpace ℝ (Fin n) :=
+  (inner ℝ x y / inner ℝ y y) • y
+
+theorem projection_decomposition {n : ℕ} (x y : EuclideanSpace ℝ (Fin n))
+    (hy : y ≠ 0) :
+    project x y + (x - project x y) = x ∧
+      inner ℝ (x - project x y) y = 0 := by
+  have hyy : inner ℝ y y ≠ 0 := by
+    intro h0
+    exact hy (inner_self_eq_zero.mp h0)
+  constructor
+  · simp only [project, add_sub_cancel]
+  · unfold project
+    have h1 : inner ℝ ((inner ℝ x y / inner ℝ y y) • y) y = inner ℝ x y := by
+      rw [inner_smul_left]
+      simp only [starRingEnd_apply, star_trivial]
+      exact div_mul_cancel₀ (inner ℝ x y) hyy
+    rw [inner_sub_left, h1, sub_self]
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+The coefficient $c$ is unique. Suppose that
+$\mathbf{x}=c\mathbf{y}+\mathbf{w}$ and $\mathbf{w}\cdot\mathbf{y}=0$.
+Take the dot product with $\mathbf{y}$:
+\[
+  \mathbf{x}\cdot\mathbf{y}
+   =c(\mathbf{y}\cdot\mathbf{y})+\mathbf{w}\cdot\mathbf{y}
+   =c\|\mathbf{y}\|^2.
+\]
+So $c=(\mathbf{x}\cdot\mathbf{y})/\|\mathbf{y}\|^2$.
+
+\begin{proposition}
+\label{prop:1.7}
+Let $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$ with
+$\mathbf{y}\ne\mathbf{0}$. If $c$ is a scalar and
+$(\mathbf{x}-c\mathbf{y})\cdot\mathbf{y}=0$, then
+\[
+  c=\frac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{y}\|^2}.
+\]
+\end{proposition}
+
+\lean{LinearAlgebraBook.Chapter1.projection_unique}
+\leancaption{Lean proof of Proposition~\ref{prop:1.7} (uniqueness of the projection coefficient)}
+\begin{leancode}
+-- Lean proof of Proposition 2.7 (uniqueness of the projection coefficient).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem projection_unique {n : ℕ} (x y : EuclideanSpace ℝ (Fin n))
+    (hy : y ≠ 0) (c : ℝ) (h : inner ℝ (x - c • y) y = 0) :
+    c = inner ℝ x y / inner ℝ y y := by
+  have hyy : inner ℝ y y ≠ 0 := by
+    intro h0
+    exact hy (inner_self_eq_zero.mp h0)
+  rw [inner_sub_left, inner_smul_left] at h
+  simp only [starRingEnd_apply, star_trivial] at h
+  rw [eq_div_iff hyy]
+  linarith
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\paragraph{The angle between two vectors.}
+Suppose $\mathbf{x},\mathbf{y}\in\mathbb{R}^2$ and $\mathbf{y}\ne\mathbf{0}$.
+Let $\theta$ be the angle between them. In the right triangle, the
+longest side is $\mathbf{x}$ and the adjacent side is
+$\mathbf{x}_\parallel$. The cosine of $\theta$ is the ratio of the
+signed length of the adjacent side to the length of the longest side. The
+signed length is $c\|\mathbf{y}\|$.
+So
+\[
+  \cos\theta
+   =\frac{c\|\mathbf{y}\|}{\|\mathbf{x}\|}
+   =\frac{(\mathbf{x}\cdot\mathbf{y})/\|\mathbf{y}\|^2\cdot\|\mathbf{y}\|}
+     {\|\mathbf{x}\|}
+   =\frac{\mathbf{x}\cdot\mathbf{y}}{\|\mathbf{x}\|\,\|\mathbf{y}\|}.
+\]
+This gives the geometric meaning of the dot product:
+\[
+  \mathbf{x}\cdot\mathbf{y}
+   =\|\mathbf{x}\|\,\|\mathbf{y}\|\cos\theta.
+\]
+If the angle is obtuse, then $\cos\theta<0$ and
+$\mathbf{x}\cdot\mathbf{y}<0$. In $\mathbb{R}^n$ we restrict attention to
+the plane spanned by $\mathbf{x}$ and $\mathbf{y}$ and measure the angle
+there.
+
+\begin{definition}
+\label{def:1.9}
+Let $\mathbf{x}$ and $\mathbf{y}$ be nonzero vectors in $\mathbb{R}^n$.
+The \emph{angle} between them is the unique number
+$\theta\in[0,\pi]$ with
+\[
+  \cos\theta=\frac{\mathbf{x}\cdot\mathbf{y}}
+    {\|\mathbf{x}\|\,\|\mathbf{y}\|}.
+\]
+\end{definition}
+
+For this definition to make sense, the right side must have absolute value
+at most $1$. The next proposition proves this fact.
+
+\begin{proposition}[Cauchy-Schwarz Inequality]
+\label{prop:1.5}
+For all $\mathbf{x},\mathbf{y}\in\mathbb{R}^n$,
+\[
+  |\mathbf{x}\cdot\mathbf{y}|
+   \le\|\mathbf{x}\|\,\|\mathbf{y}\|.
+\]
+Equality holds when one vector is a scalar multiple of the other.
+\end{proposition}
+
+\begin{proof}
+If $\mathbf{x}=\mathbf{0}$ or $\mathbf{y}=\mathbf{0}$, then both sides
+are zero. So suppose that both vectors are nonzero. First suppose that
+both are unit vectors. The vectors $\mathbf{x}+\mathbf{y}$ and
+$\mathbf{x}-\mathbf{y}$ have squared lengths that are zero or positive. By
+Corollary \ref{cor:1.1},
+\[
+  \|\mathbf{x}+\mathbf{y}\|^2
+   =\|\mathbf{x}\|^2+2\mathbf{x}\cdot\mathbf{y}+\|\mathbf{y}\|^2
+   =2(\mathbf{x}\cdot\mathbf{y}+1)
+\]
+and
+\[
+  \|\mathbf{x}-\mathbf{y}\|^2
+   =\|\mathbf{x}\|^2-2\mathbf{x}\cdot\mathbf{y}+\|\mathbf{y}\|^2
+   =2(-\mathbf{x}\cdot\mathbf{y}+1).
+\]
+Since both squares are zero or positive, we get
+$-1\le\mathbf{x}\cdot\mathbf{y}\le1$. Hence
+$|\mathbf{x}\cdot\mathbf{y}|\le1$. Equality holds exactly when
+$\mathbf{x}+\mathbf{y}=\mathbf{0}$ or
+$\mathbf{x}-\mathbf{y}=\mathbf{0}$, so $\mathbf{x}=\pm\mathbf{y}$.
+
+For general nonzero vectors, the normalized vectors
+$\mathbf{x}/\|\mathbf{x}\|$ and $\mathbf{y}/\|\mathbf{y}\|$ are unit
+vectors. Applying the unit case to them gives
+\[
+  \left|\frac{\mathbf{x}}{\|\mathbf{x}\|}
+    \cdot\frac{\mathbf{y}}{\|\mathbf{y}\|}\right|\le1.
+\]
+Multiply both sides by $\|\mathbf{x}\|\,\|\mathbf{y}\|$ to obtain the
+inequality. Equality holds exactly when the normalized vectors are equal
+or opposite. This means that one of the original vectors is a scalar
+multiple of the other.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter1.cauchy_schwarz}
+\leancaption{Lean proof of the inequality in Proposition~\ref{prop:1.5} (Cauchy-Schwarz)}
+\begin{leancode}
+-- Lean proof of the inequality in Proposition 2.5 (Cauchy-Schwarz).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem cauchy_schwarz {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) :
+    |inner ℝ x y| ≤ ‖x‖ * ‖y‖ :=
+  abs_real_inner_le_norm x y
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\begin{example}
+\label{ex:1.14}
+Let $A=(1,-1,-1)$, $B=(-1,1,-1)$, and $C=(-1,-1,1)$. Then
+\[
+  \overrightarrow{AB}=(-2,2,0),
+  \qquad
+  \overrightarrow{AC}=(-2,0,2).
+\]
+Their dot product is $4$, and both vectors have length
+$\sqrt{8}=2\sqrt{2}$. Therefore
+\[
+  \cos\angle BAC
+   =\frac{\overrightarrow{AB}\cdot\overrightarrow{AC}}
+     {\|\overrightarrow{AB}\|\,\|\overrightarrow{AC}\|}
+   =\frac{4}{(2\sqrt{2})^2}
+   =\frac{4}{8}=\frac12.
+\]
+So $\angle BAC=\pi/3$.
+\end{example}
+
+\begin{remark}
+The dot product also appears outside geometry. An economist uses a
+\emph{commodity vector} $\mathbf{x}=(x_1,\dots,x_m)$ whose entries are
+amounts of goods. A price vector $\mathbf{p}=(p_1,\dots,p_m)$ lists the
+price of each good. Then the dot product
+$\mathbf{p}\cdot\mathbf{x}=\sum_{i=1}^m p_ix_i$ is the total cost. In a
+lottery with payoffs $w_i$ and probabilities $p_i$, the sum
+$\sum_{i=1}^m p_iw_i$ is the expected payoff. We return to this idea in
+Chapter 2.
+\end{remark}
+
+\section*{Exercises 1.2}
+\label{sec:1.2.ex}
+
+\begin{exercise}
+\label{exr:1.2.1}
+For each pair of vectors, compute $\mathbf{x}\cdot\mathbf{y}$ and the
+angle $\theta$ between them.
+(a) $\mathbf{x}=(2,5)$, $\mathbf{y}=(-5,2)$;
+(b) $\mathbf{x}=(2,1)$, $\mathbf{y}=(-1,1)$;
+(c) $\mathbf{x}=(1,8)$, $\mathbf{y}=(7,-4)$;
+(d) $\mathbf{x}=(1,4,-3)$, $\mathbf{y}=(5,1,3)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.2}
+For each pair in Exercise \ref{exr:1.2.1}, compute
+$\operatorname{proj}_{\mathbf{y}}\mathbf{x}$ and
+$\operatorname{proj}_{\mathbf{x}}\mathbf{y}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.3}
+A methane molecule has four hydrogen atoms at
+$(1,1,1)$, $(1,-1,-1)$, $(-1,1,-1)$, and $(-1,-1,1)$, and a carbon atom
+at the origin. Find the angle between two bonds from the carbon atom to
+two hydrogen atoms.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.4}
+Find the angle between a long diagonal of a cube and a diagonal of one of
+its faces.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.5}
+Find the angle that the long diagonal of a $3\times4\times5$ box makes
+with its longest edge.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.6}
+Suppose $\|\mathbf{x}\|=3$, $\|\mathbf{y}\|=2$, and
+$\theta=\arccos(-1/6)$. Show that $\mathbf{x}+2\mathbf{y}$ and
+$\mathbf{x}-\mathbf{y}$ are orthogonal.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.7}
+Suppose $\|\mathbf{x}\|=2$, $\|\mathbf{y}\|=1$, and the angle between
+them is $3\pi/4$. Show that $2\mathbf{x}+3\mathbf{y}$ and
+$\mathbf{x}-\mathbf{y}$ are orthogonal.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.8}
+Let $\mathbf{x},\mathbf{y},\mathbf{z}\in\mathbb{R}^2$ be unit vectors
+with $\mathbf{x}+\mathbf{y}+\mathbf{z}=\mathbf{0}$. Find the angles
+between each pair.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.9}
+Let $\mathbf{e}_1=(1,0,0)$, $\mathbf{e}_2=(0,1,0)$, and
+$\mathbf{e}_3=(0,0,1)$. For a nonzero vector $\mathbf{x}\in\mathbb{R}^3$,
+let $\theta_i$ be the angle between $\mathbf{x}$ and $\mathbf{e}_i$.
+Compute $\cos^2\theta_1+\cos^2\theta_2+\cos^2\theta_3$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.10}
+Suppose $\mathbf{x}$ is orthogonal to each of
+$\mathbf{v}_1,\dots,\mathbf{v}_k$. Show that $\mathbf{x}$ is orthogonal
+to every linear combination $c_1\mathbf{v}_1+\cdots+c_k\mathbf{v}_k$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.11}
+Use vectors to prove that a four-sided figure with opposite sides parallel
+is a rectangle if and only if its two segments joining opposite vertices
+have the same length.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.12}
+Use the dot product to show that
+\[
+  \|\mathbf{x}+\mathbf{y}\|^2+\|\mathbf{x}-\mathbf{y}\|^2
+   =2(\|\mathbf{x}\|^2+\|\mathbf{y}\|^2).
+\]
+Explain the result in geometric language.
+\end{exercise}
+
+\lean{LinearAlgebraBook.Chapter1.parallelogram_law}
+\leancaption{Lean proof of Exercise~\ref{exr:1.2.12} (the parallelogram law)}
+\begin{leancode}
+-- Lean proof of Exercise 1.2.13 (the parallelogram law).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem parallelogram_law {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) :
+    ‖x + y‖ ^ 2 + ‖x - y‖ ^ 2 = 2 * (‖x‖ ^ 2 + ‖y‖ ^ 2) := by
+  rw [norm_add_sq_real, norm_sub_sq_real]
+  ring
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\begin{exercise}
+\label{exr:1.2.13}
+Use the dot product to prove the Law of Cosines. In a triangle with sides
+$a,b,c$ and angle $\theta$ between the sides of lengths $a$ and $b$,
+\[
+  c^2=a^2+b^2-2ab\cos\theta.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.14}
+Use vectors to prove that a triangle with a diameter of a circle as one
+side and the opposite vertex on the circle is a right triangle.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.15}
+Let $\mathbf{y}\in\mathbb{R}^n$. Show that if
+$\mathbf{x}\cdot\mathbf{y}=0$ for all $\mathbf{x}\in\mathbb{R}^n$, then
+$\mathbf{y}=\mathbf{0}$. Deduce that if
+$\mathbf{x}\cdot\mathbf{y}=\mathbf{x}\cdot\mathbf{z}$ for all
+$\mathbf{x}$, then $\mathbf{y}=\mathbf{z}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.16}
+For $\mathbf{x}=(x_1,x_2)\in\mathbb{R}^2$, set
+$\rho(\mathbf{x})=(-x_2,x_1)$. Show that $\rho(\mathbf{x})$ is
+orthogonal to $\mathbf{x}$. For $\mathbf{x},\mathbf{y}\in\mathbb{R}^2$,
+show that
+$\mathbf{x}\cdot\rho(\mathbf{y})=-\rho(\mathbf{x})\cdot\mathbf{y}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.17}
+Prove the triangle inequality: for all
+$\mathbf{x},\mathbf{y}\in\mathbb{R}^n$,
+\[
+  \|\mathbf{x}+\mathbf{y}\|\le\|\mathbf{x}\|+\|\mathbf{y}\|.
+\]
+\end{exercise}
+
+\lean{LinearAlgebraBook.Chapter1.triangle_inequality}
+\leancaption{Lean proof of Exercise~\ref{exr:1.2.17} (the triangle inequality)}
+\begin{leancode}
+-- Lean proof of Exercise 1.2.18 (the triangle inequality).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem triangle_inequality {n : ℕ} (x y : EuclideanSpace ℝ (Fin n)) :
+    ‖x + y‖ ≤ ‖x‖ + ‖y‖ :=
+  norm_add_le x y
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\begin{exercise}
+\label{exr:1.2.18}
+Show that the vector $\mathbf{x}+\mathbf{y}$ makes the same angle with
+$\mathbf{x}$ as with $\mathbf{y}$ when $\|\mathbf{x}\|=\|\mathbf{y}\|$.
+In other words, it lies on the line that cuts the angle in half. More
+generally, if $a=\|\mathbf{x}\|$ and $b=\|\mathbf{y}\|$, show that
+$b\mathbf{x}+a\mathbf{y}$ lies on that line.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.19}
+Use this formula to show that the three lines that cut the angles of a
+triangle in half meet at one point.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.2.20}
+Use vectors to show that the three lines through the vertices of a
+triangle that are perpendicular to the opposite sides meet at one point.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:1.2.1}: (a) $0$, so $\theta=\pi/2$. (b)
+        $(2)(-1)+(1)(1)=-1$, so
+        $\cos\theta=-1/(\sqrt{5}\sqrt{2})$. (c) $7-32=-25$. (d)
+        $5+4-9=0$, so $\theta=\pi/2$.
+  \item \ref{exr:1.2.2}: (a) Both projections are $\mathbf{0}$. (b)
+        $\operatorname{proj}_{\mathbf{y}}\mathbf{x}
+        =-\frac12\mathbf{y}$ and
+        $\operatorname{proj}_{\mathbf{x}}\mathbf{y}
+        =-\frac15\mathbf{x}$.
+  \item \ref{exr:1.2.3}: Take $\mathbf{u}=(1,1,1)$ and
+        $\mathbf{v}=(1,-1,-1)$. Then $\mathbf{u}\cdot\mathbf{v}=-1$ and
+        both lengths are $\sqrt{3}$. So $\cos\theta=-1/3$.
+  \item \ref{exr:1.2.8}: Since
+        $\mathbf{x}\cdot\mathbf{y}
+         =\frac12(\|\mathbf{z}\|^2-\|\mathbf{x}\|^2-\|\mathbf{y}\|^2)
+         =-\frac12$, each angle is $2\pi/3$.
+  \item \ref{exr:1.2.9}: Let $\mathbf{x}=(x_1,x_2,x_3)$. Then
+        $\cos\theta_i=x_i/\|\mathbf{x}\|$. The sum of squares is
+        $(\|\mathbf{x}\|^2)/\|\mathbf{x}\|^2=1$.
+  \item \ref{exr:1.2.12}: Expand both squared lengths by
+        Corollary \ref{cor:1.1}. The cross terms cancel. For a figure with
+        opposite sides parallel, the two segments joining opposite
+        vertices are the two diagonals. The sum of their squared lengths
+        equals the sum of the squared lengths of all four sides.
+  \item \ref{exr:1.2.13}: Let the two sides be vectors $\mathbf{u}$ and
+        $\mathbf{v}$ with lengths $a$ and $b$. Then the third side is
+        $\mathbf{u}-\mathbf{v}$. By Corollary \ref{cor:1.1},
+        \[
+          \|\mathbf{u}-\mathbf{v}\|^2
+           =a^2+b^2-2\mathbf{u}\cdot\mathbf{v}
+           =a^2+b^2-2ab\cos\theta.
+        \]
+  \item \ref{exr:1.2.15}: Choose $\mathbf{x}=\mathbf{y}$ in the first
+        part. Then $\|\mathbf{y}\|^2=0$, so $\mathbf{y}=\mathbf{0}$. For
+        the second part, subtract and apply the first part to
+        $\mathbf{y}-\mathbf{z}$.
+  \item \ref{exr:1.2.17}: By Corollary \ref{cor:1.1} and the
+        Cauchy-Schwarz Inequality,
+        \[
+          \|\mathbf{x}+\mathbf{y}\|^2
+           =\|\mathbf{x}\|^2+2\mathbf{x}\cdot\mathbf{y}+\|\mathbf{y}\|^2
+           \le(\|\mathbf{x}\|+\|\mathbf{y}\|)^2.
+        \]
+        Take square roots.
+\end{itemize}
+
+\section{Hyperplanes in $\mathbb{R}^n$}
+\label{sec:1.3}
+
+Start with the line in $\mathbb{R}^2$ through the origin given by
+\[
+  2x_1+x_2=0.
+\]
+The left side is the dot product of $\mathbf{a}=(2,1)$ with
+$\mathbf{x}=(x_1,x_2)$. So the line is the set of vectors orthogonal to
+$\mathbf{a}$:
+\[
+  \mathbf{a}\cdot\mathbf{x}=0.
+\]
+We call $\mathbf{a}$ a \emph{normal vector} to the line. Any nonzero
+scalar multiple of $\mathbf{a}$ is also a normal vector. If
+$\mathbf{a}=(a,b)$, then the line has slope $-a/b$. Changing the constant
+on the right side gives a parallel line.
+
+Consider the line through a point $\mathbf{x}_0$ with normal
+$\mathbf{a}$. If $\mathbf{x}$ is on the line, then
+$\mathbf{x}-\mathbf{x}_0$ is orthogonal to $\mathbf{a}$. So the equation
+is
+\[
+  \mathbf{a}\cdot(\mathbf{x}-\mathbf{x}_0)=0.
+\]
+This is the same as $\mathbf{a}\cdot\mathbf{x}=\mathbf{a}\cdot\mathbf{x}_0$.
+Write $c=\mathbf{a}\cdot\mathbf{x}_0$. Then the equation is
+\[
+  \mathbf{a}\cdot\mathbf{x}=c.
+\]
+The number $c$ is the same for every choice of the point $\mathbf{x}_0$ on
+the line. Indeed, if both $\mathbf{x}$ and $\mathbf{x}_0$ are on the line,
+then $\mathbf{a}\cdot\mathbf{x}=c=\mathbf{a}\cdot\mathbf{x}_0$.
+
+\begin{proposition}
+\label{prop:1.8}
+Let $\mathbf{a},\mathbf{x},\mathbf{x}_0\in\mathbb{R}^n$ and let $c$ be a
+scalar with $\mathbf{a}\cdot\mathbf{x}_0=c$. Then
+\[
+  \mathbf{a}\cdot\mathbf{x}=c
+  \qquad\Longleftrightarrow\qquad
+  \mathbf{a}\cdot(\mathbf{x}-\mathbf{x}_0)=0.
+\]
+\end{proposition}
+
+\begin{proof}
+By the distributive law,
+$\mathbf{a}\cdot(\mathbf{x}-\mathbf{x}_0)
+ =\mathbf{a}\cdot\mathbf{x}-\mathbf{a}\cdot\mathbf{x}_0
+ =\mathbf{a}\cdot\mathbf{x}-c$.
+This expression is zero exactly when $\mathbf{a}\cdot\mathbf{x}=c$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter1.hyperplane_equation_iff}
+\leancaption{Lean proof of Proposition~\ref{prop:1.8} (hyperplane through a point)}
+\begin{leancode}
+-- Lean proof of Proposition 3.1 (hyperplane through a point).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem hyperplane_equation_iff {n : ℕ} (a x x₀ : EuclideanSpace ℝ (Fin n))
+    (c : ℝ) (hx₀ : inner ℝ a x₀ = c) :
+    inner ℝ a x = c ↔ inner ℝ a (x - x₀) = 0 := by
+  rw [inner_sub_right, hx₀]
+  constructor <;> intro h <;> linarith
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\begin{example}
+\label{ex:1.15}
+Let $\ell_0$ be the line through the origin in $\mathbb{R}^2$ with
+direction vector $\mathbf{v}=(1,-3)$. Its points have the form
+$\mathbf{x}=t(1,-3)$. Since $(3,1)\cdot(1,-3)=0$, a normal vector is
+$\mathbf{a}=(3,1)$. The Cartesian equation is
+\[
+  3x_1+x_2=0.
+\]
+As a check, solve for $x_1$ to get $x_1=-\frac13x_2$. Then
+\[
+  \mathbf{x}=\left(-\frac13x_2,\,x_2\right)
+   =-\frac13x_2(1,-3).
+\]
+Let $t=-\frac13x_2$. This recovers the parametric form.
+
+Now let $\ell$ be the line through $\mathbf{x}_0=(2,1)$ with direction
+$\mathbf{v}=(1,-3)$. Its points are
+$\mathbf{x}=(2,1)+t(1,-3)$. Take the same normal vector
+$\mathbf{a}=(3,1)$. Then
+\[
+  3x_1+x_2=\mathbf{a}\cdot\mathbf{x}
+   =\mathbf{a}\cdot\mathbf{x}_0+t(\mathbf{a}\cdot\mathbf{v})
+   =\mathbf{a}\cdot\mathbf{x}_0=7.
+\]
+So $3x_1+x_2=7$ is the equation of $\ell$.
+\end{example}
+
+We can read the constant $c$ in $\mathbf{a}\cdot\mathbf{x}=c$ in a
+geometric way. Recall that
+\[
+  \operatorname{proj}_{\mathbf{a}}\mathbf{x}
+   =\frac{\mathbf{x}\cdot\mathbf{a}}{\|\mathbf{a}\|^2}\mathbf{a}.
+\]
+Thus every point on the line has the same projection onto $\mathbf{a}$,
+namely the vector $\frac{c}{\|\mathbf{a}\|^2}\mathbf{a}$. In a right
+triangle the longest side is longer than each leg. So the point
+$\frac{c}{\|\mathbf{a}\|^2}\mathbf{a}$ is the point on the line closest
+to the origin. The distance from the origin to the line is
+\[
+  \left\|\frac{c}{\|\mathbf{a}\|^2}\mathbf{a}\right\|
+   =\frac{|c|}{\|\mathbf{a}\|}.
+\]
+
+\begin{example}
+\label{ex:1.16}
+Let $P_0$ be the plane through the origin spanned by
+$\mathbf{u}=(1,0,1)$ and $\mathbf{v}=(2,1,1)$. We look for a vector
+$\mathbf{a}=(a_1,a_2,a_3)$ orthogonal to both $\mathbf{u}$ and
+$\mathbf{v}$. It must satisfy
+\[
+  a_1+a_3=0,\qquad 2a_1+a_2+a_3=0.
+\]
+From the first equation, $a_3=-a_1$. The second equation then gives
+$a_1+a_2=0$, so $a_2=-a_1$. Thus every candidate is a scalar multiple of
+$(1,-1,-1)$. Take $\mathbf{a}=(1,-1,-1)$. We claim that $P_0$ is the set
+\[
+  \mathbf{a}\cdot\mathbf{x}=x_1-x_2-x_3=0.
+\]
+We know that $\mathbf{a}\cdot\mathbf{u}=\mathbf{a}\cdot\mathbf{v}=0$.
+For any linear combination $\mathbf{x}=s\mathbf{u}+t\mathbf{v}$ we get
+\[
+  \mathbf{a}\cdot\mathbf{x}
+   =s(\mathbf{a}\cdot\mathbf{u})+t(\mathbf{a}\cdot\mathbf{v})=0.
+\]
+So every point of $P_0$ satisfies the equation. Conversely, the equation
+defines a plane through the origin. Since it contains $\mathbf{u}$ and
+$\mathbf{v}$, and these two vectors are not parallel, it equals $P_0$.
+
+Now let $P$ be the plane parallel to $P_0$ through
+$\mathbf{x}_0=(2,3,-2)$. For every point
+$\mathbf{x}=\mathbf{x}_0+s\mathbf{u}+t\mathbf{v}$ of $P$,
+\[
+  x_1-x_2-x_3
+   =\mathbf{a}\cdot\mathbf{x}
+   =\mathbf{a}\cdot\mathbf{x}_0
+   =(1,-1,-1)\cdot(2,3,-2)=1.
+\]
+So the equation of $P$ is $x_1-x_2-x_3=1$.
+\end{example}
+
+A point $\mathbf{x}_0$ and a normal vector $\mathbf{a}$ give the plane
+\[
+  \mathbf{a}\cdot(\mathbf{x}-\mathbf{x}_0)=0,
+  \qquad\text{or}\qquad
+  \mathbf{a}\cdot\mathbf{x}=\mathbf{a}\cdot\mathbf{x}_0.
+\]
+Every plane in $\mathbb{R}^3$ has an equation
+\[
+  a_1x_1+a_2x_2+a_3x_3=c,
+\]
+where $\mathbf{a}=(a_1,a_2,a_3)$ is a normal vector.
+
+\begin{example}
+\label{ex:1.17}
+Consider the set of points $\mathbf{x}=(x_1,x_2,x_3)$ with
+\[
+  x_1-2x_2+5x_3=3.
+\]
+Solving for $x_1$ gives $x_1=3+2x_2-5x_3$. So every solution has the form
+\[
+  \mathbf{x}=(3+2x_2-5x_3,\,x_2,\,x_3)
+   =(3,0,0)+x_2(2,1,0)+x_3(-5,0,1).
+\]
+This is a parametric equation of a plane with base point $(3,0,0)$ and
+direction vectors $(2,1,0)$ and $(-5,0,1)$. So the equation defines a
+plane in the sense of Section 1.
+\end{example}
+
+The distance from the origin to the plane $\mathbf{a}\cdot\mathbf{x}=c$ is
+\[
+  \frac{|c|}{\|\mathbf{a}\|}.
+\]
+The closest point is $\frac{c}{\|\mathbf{a}\|^2}\mathbf{a}$. This point
+lies on the line through the origin in the direction $\mathbf{a}$. For
+any other point $\mathbf{b}$ on the plane, the origin, this closest point,
+and $\mathbf{b}$ form a right triangle. The longest side is $\mathbf{b}$, so
+$\mathbf{b}$ is farther from the origin.
+
+\begin{definition}
+\label{def:1.10}
+Let $\mathbf{a}\in\mathbb{R}^n$ be nonzero and let $c\in\mathbb{R}$. The
+set of solutions of
+\[
+  \mathbf{a}\cdot\mathbf{x}=c
+\]
+is a \emph{hyperplane} in $\mathbb{R}^n$. The vector $\mathbf{a}$ is a
+\emph{normal vector} to the hyperplane.
+\end{definition}
+
+In Chapter 3 we show that a hyperplane has dimension $n-1$. We can write
+a parametric form for a hyperplane explicitly. Suppose
+$\mathbf{a}=(a_1,\dots,a_n)$ with $a_1\ne0$. Solve the equation for $x_1$:
+\[
+  x_1=\frac{1}{a_1}(c-a_2x_2-\cdots-a_nx_n).
+\]
+Then the general solution is
+\[
+  \mathbf{x}=\left(\frac{c}{a_1},0,\dots,0\right)
+   +x_2\left(-\frac{a_2}{a_1},1,0,\dots,0\right)
+   +\cdots
+   +x_n\left(-\frac{a_n}{a_1},0,\dots,0,1\right).
+\]
+If $a_1=0$, choose any coordinate with nonzero coefficient and solve for
+that coordinate instead.
+
+\begin{example}
+\label{ex:1.18}
+Consider the hyperplane
+\[
+  x_1+x_2-x_3+2x_4+x_5=2
+\]
+in $\mathbb{R}^5$. Solve for $x_1$:
+\[
+  x_1=2-x_2+x_3-2x_4-x_5.
+\]
+So the general solution is
+\begin{align*}
+  \mathbf{x}
+   &=(2-x_2+x_3-2x_4-x_5,\,x_2,\,x_3,\,x_4,\,x_5)\\
+   &=(2,0,0,0,0)+x_2(-1,1,0,0,0)+x_3(1,0,1,0,0)\\
+   &\qquad+x_4(-2,0,0,1,0)+x_5(-1,0,0,0,1).
+\end{align*}
+\end{example}
+
+Now consider two linear equations in $\mathbb{R}^3$:
+\[
+  \mathbf{a}\cdot\mathbf{x}=c,\qquad \mathbf{b}\cdot\mathbf{x}=d.
+\]
+Each equation describes a plane. The solutions are the points in the
+intersection of the two planes. There are three possibilities.
+\begin{enumerate}[label=(\arabic*)]
+  \item A plane. This happens when both equations describe the same plane.
+  \item The empty set. This happens when the planes are parallel and
+        distinct.
+  \item A line. This is the usual case.
+\end{enumerate}
+If the two planes are equal or parallel, then their normal vectors are
+scalar multiples. So there is a nonzero scalar $r$ with $\mathbf{b}=r\mathbf{a}$.
+Multiplying the first equation by $r$ gives
+$\mathbf{b}\cdot\mathbf{x}=rc$. For a point to satisfy both equations,
+we need $d=rc$. If $d=rc$, the two planes are equal. If $d\ne rc$, there
+is no solution and the planes are parallel and distinct. If
+$\mathbf{a}$ and $\mathbf{b}$ are not parallel, then the planes meet in a
+line. The direction vector of this line is orthogonal to both
+$\mathbf{a}$ and $\mathbf{b}$.
+
+\begin{example}
+\label{ex:1.19}
+Find the line of intersection of the planes
+\[
+  x_1+2x_2-x_3=2,\qquad x_1-x_2+2x_3=5.
+\]
+Subtract the first equation from the second. This gives
+$-3x_2+3x_3=3$, or $-x_2+x_3=1$. Add twice this equation to the first
+equation. This gives $x_1+x_3=4$. So
+\[
+  x_1=4-x_3,\qquad x_2=-1+x_3.
+\]
+The general solution is
+\[
+  \mathbf{x}=(4-x_3,\,-1+x_3,\,x_3)
+   =(4,-1,0)+x_3(-1,1,1).
+\]
+The direction vector $(-1,1,1)$ is orthogonal to $(1,2,-1)$ and to
+$(1,-1,2)$. Indeed, the dot products are $-1+2-1=0$ and
+$-1-1+2=0$.
+\end{example}
+
+Much of the course studies the higher-dimensional version of these ideas.
+A line or plane can be described by parameters. It can also be described
+as the solution set of linear equations. These equations describe an
+intersection of hyperplanes. The next section gives an algorithm for
+solving systems of linear equations.
+
+\section*{Exercises 1.3}
+\label{sec:1.3.ex}
+
+\begin{exercise}
+\label{exr:1.3.1}
+Give a Cartesian equation of each hyperplane.
+(a) The line $\mathbf{x}=(-1,2)+t(3,2)$.
+(b) The plane through $(1,2,2)$ and orthogonal to the line
+$\mathbf{x}=(5,1,-1)+t(-1,1,-1)$.
+(c) The plane through $(2,0,1)$ and orthogonal to the line
+$\mathbf{x}=(2,-1,3)+t(1,2,-2)$.
+(d) The plane spanned by $(1,1,1)$ and $(2,1,0)$ through $(1,1,2)$.
+(e) The hyperplane in $\mathbb{R}^4$ through the origin spanned by
+$(1,-1,1,-1)$, $(1,1,-1,-1)$, and $(1,-1,-1,1)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.3.2}
+Find the general solution of each equation as a linear combination of
+vectors.
+(a) $x_1-2x_2+3x_3=4$ in $\mathbb{R}^3$.
+(b) $x_1+x_2-x_3+2x_4=0$ in $\mathbb{R}^4$.
+(c) $x_1+x_2-x_3+2x_4=5$ in $\mathbb{R}^4$.
+(d) $x_1-2x_2+3x_3=4$ in $\mathbb{R}^4$.
+(e) $x_2+x_3-3x_4=2$ in $\mathbb{R}^4$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.3.3}
+Find a normal vector to each hyperplane and the distance from the origin.
+(a) The line $\mathbf{x}=(-1,2)+t(3,2)$.
+(b) The plane $2x_1+x_2-x_3=5$.
+(c) The plane through $(1,2,2)$ and orthogonal to the line
+$\mathbf{x}=(3,1,-1)+t(-1,1,-1)$.
+(d) The plane spanned by $(1,1,4)$ and $(2,1,0)$ through $(1,1,2)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.3.4}
+Find parametric equations of the line of intersection of each pair of
+planes in $\mathbb{R}^3$.
+(a) $x_1+x_2+x_3=1$ and $2x_1+x_2+2x_3=1$.
+(b) $x_1-x_2=1$ and $x_1+x_2+2x_3=5$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.3.5}
+Find a normal vector and the distance from the origin to the plane
+$2x_1-3x_2-6x_3=-4$. Then find the point on the plane closest to
+$\mathbf{w}=(3,-3,-5)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.3.6}
+The equation $2x_1-3x_2=5$ defines a line in $\mathbb{R}^2$. Give a
+normal vector $\mathbf{a}$. Find the distance from the origin to the line
+by projection. Find the point on the line closest to the origin. Then find
+the distance from $\mathbf{w}=(3,1)$ to the line.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.3.7}
+Let $\ell$ be the line in $\mathbb{R}^3$ given by
+$\mathbf{x}=\mathbf{x}_0+t\mathbf{a}$. Let $P_0$ be the plane through the
+origin with normal $\mathbf{a}$. Show that $\ell$ meets $P_0$ at
+$\mathbf{x}_0-\operatorname{proj}_{\mathbf{a}}\mathbf{x}_0$. Deduce that
+the distance from the origin to $\ell$ is
+$\|\mathbf{x}_0-\operatorname{proj}_{\mathbf{a}}\mathbf{x}_0\|$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.3.8}
+Assume $\mathbf{b}$ and $\mathbf{c}$ are vectors in $\mathbb{R}^3$ that
+are not parallel. Show that the plane
+$\mathbf{a}\cdot\mathbf{x}=0$ contains the intersection of the planes
+$\mathbf{b}\cdot\mathbf{x}=0$ and $\mathbf{c}\cdot\mathbf{x}=0$ if and
+only if $\mathbf{a}=s\mathbf{b}+t\mathbf{c}$ for some real numbers $s,t$
+that are not both zero.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:1.3.1}: (a) A direction vector is $(3,2)$, so a normal
+        vector is $(2,-3)$. The equation is $2x_1-3x_2=2(-1)-3(2)=-8$.
+        (b) The normal is $(-1,1,-1)$. The equation is
+        $-x_1+x_2-x_3=(-1)+2-2=-1$, or $x_1-x_2+x_3=1$.
+        (d) A normal $\mathbf{a}=(a_1,a_2,a_3)$ satisfies
+        $a_1+a_2+a_3=0$ and $2a_1+a_2=0$. Take $a_1=1$. Then
+        $a_2=-2$ and $a_3=1$, so the normal is $(1,-2,1)$. The equation
+        is $x_1-2x_2+x_3=1-2+2=1$.
+  \item \ref{exr:1.3.2}: (a)
+        $\mathbf{x}=(4,0,0)+x_2(2,1,0)+x_3(-3,0,1)$, which is
+        $(4,0,0)+s(2,1,0)+t(-3,0,1)$. (c) Use a particular solution
+        such as $(5,0,0)$ and the same direction vectors as in (b).
+  \item \ref{exr:1.3.3}: (a) Normal $(2,-3)$; distance
+        $|2(-1)-3(2)|/\sqrt{13}=8/\sqrt{13}$. (b) Normal $(2,1,-1)$;
+        distance $5/\sqrt6$. (c) Normal $(-1,1,-1)$; distance
+        $|(-1)(1)+(2)+(-1)(2)|/\sqrt3=1/\sqrt3$.
+  \item \ref{exr:1.3.4}: (a) Subtract to get $x_1+x_3=0$. Then
+        $x_2=1-x_1-x_3=1$. So
+        $\mathbf{x}=(0,1,0)+x_1(1,0,-1)$.
+  \item \ref{exr:1.3.5}: Normal $(2,-3,-6)$. Distance
+        $|-4|/\sqrt{49}=4/7$. The closest point to the origin is
+        $\frac{-4}{49}(2,-3,-6)$. For the distance from
+        $\mathbf{w}=(3,-3,-5)$, project $\mathbf{w}$ and use the
+        projection formula.
+  \item \ref{exr:1.3.6}: Normal $(2,-3)$. Distance
+        $5/\sqrt{13}$. The closest point is
+        $\frac{5}{13}(2,-3)=\left(\frac{10}{13},-\frac{15}{13}\right)$.
+        For $\mathbf{w}=(3,1)$,
+        $\mathbf{w}\cdot(2,-3)=3$, so the distance is $|3-5|/\sqrt{13}
+        =2/\sqrt{13}$.
+  \item \ref{exr:1.3.7}: A point of $\ell$ lies in $P_0$ when
+        $\mathbf{a}\cdot(\mathbf{x}_0+t\mathbf{a})=0$. This gives
+        $\mathbf{a}\cdot\mathbf{x}_0+t\|\mathbf{a}\|^2=0$, so
+        $t=-(\mathbf{a}\cdot\mathbf{x}_0)/\|\mathbf{a}\|^2$. The
+        corresponding point is
+        $\mathbf{x}_0-\operatorname{proj}_{\mathbf{a}}\mathbf{x}_0$.
+        It is the projection of $\mathbf{x}_0$ onto $P_0$.
+\end{itemize}
+
+\section{Systems of Linear Equations and Gaussian Elimination}
+\label{sec:1.4}
+
+We now give an algorithm for solving a system of $m$ linear equations in
+$n$ variables. Before the algorithm, we show a few examples and introduce
+matrices as a short notation. We also explain why the algorithm finds all
+solutions. The key result is Theorem \ref{thm:1.1}.
+
+A \emph{linear equation} in the variables $x_1,\dots,x_n$ has the form
+\[
+  a_1x_1+a_2x_2+\cdots+a_nx_n=b,
+\]
+where $a_1,\dots,a_n$ and $b$ are fixed real numbers. Let
+$\mathbf{a}=(a_1,\dots,a_n)$ and $\mathbf{x}=(x_1,\dots,x_n)$. Then the
+equation reads $\mathbf{a}\cdot\mathbf{x}=b$. So it describes a
+hyperplane in $\mathbb{R}^n$. A solution is a point on this hyperplane.
+
+\begin{definition}
+\label{def:1.11}
+A \emph{system of linear equations} in $n$ variables is a list of $m$
+equations
+\[
+  a_{i1}x_1+a_{i2}x_2+\cdots+a_{in}x_n=b_i,
+  \qquad i=1,\dots,m.
+\]
+A \emph{solution} is a vector $\mathbf{x}=(x_1,\dots,x_n)$ that satisfies
+all $m$ equations. The \emph{general solution} is a full parametric
+description of all solutions.
+\end{definition}
+
+A solution lies in the intersection of the $m$ hyperplanes. A simple
+system is
+\[
+  x_1=1,\qquad x_2=2,\qquad x_3=-1.
+\]
+It has the single solution $\mathbf{x}=(1,2,-1)$. A second system is
+\[
+  x_1-x_3=1,\qquad x_2+2x_3=2.
+\]
+Here $x_1=1+x_3$ and $x_2=2-2x_3$, while $x_3$ is free. So every solution
+has the form
+\[
+  \mathbf{x}=(1+t,\,2-2t,\,t)=(1,2,0)+t(1,-2,1).
+\]
+Every vector of this form is a solution. Indeed, $(1+t)-t=1$ and
+$(2-2t)+2t=2$. The intersection is a line through $(1,2,0)$ with
+direction $(1,-2,1)$.
+
+We could also solve for $x_2$ and $x_3$ in terms of $x_1$. Then
+$x_3=x_1-1$ and $x_2=4-2x_1$, so
+\[
+  \mathbf{x}=(s,\,4-2s,\,-1+s)=(0,4,-1)+s(1,-2,1).
+\]
+The algorithm below removes this choice. We call the variables that move
+freely \emph{free variables}. The other variables, written in terms of
+the free variables, are \emph{pivot variables}. Usually we try to solve
+for the first $m$ variables, but the system may not allow this.
+
+Three operations on a system do not change its solution set:
+\begin{enumerate}[label=(\roman*)]
+  \item interchange two equations;
+  \item multiply an equation by a nonzero scalar;
+  \item add a scalar multiple of one equation to another equation.
+\end{enumerate}
+The first two are clear. We prove the third in
+Theorem \ref{thm:1.1}.
+
+\begin{example}
+\label{ex:1.20}
+Solve the system
+\[
+  3x_1-2x_2+2x_3+9x_4=4,\qquad
+  2x_1+2x_2-2x_3-4x_4=6.
+\]
+Interchange the equations and multiply the first by $1/2$:
+\[
+  x_1+x_2-x_3-2x_4=3,\qquad
+  3x_1-2x_2+2x_3+9x_4=4.
+\]
+Add $-3$ times the first equation to the second:
+\[
+  x_1+x_2-x_3-2x_4=3,\qquad
+  -5x_2+5x_3+15x_4=-5.
+\]
+Multiply the second by $-1/5$:
+\[
+  x_1+x_2-x_3-2x_4=3,\qquad
+  x_2-x_3-3x_4=1.
+\]
+Add $-1$ times the second equation to the first:
+\[
+  x_1+x_4=2,\qquad x_2-x_3-3x_4=1.
+\]
+So $x_3$ and $x_4$ are free. The general solution is
+\[
+  x_1=2-x_4,\quad x_2=1+x_3+3x_4,\quad x_3=x_3,\quad x_4=x_4.
+\]
+In vector form,
+\[
+  \mathbf{x}=(2,1,0,0)+x_3(0,1,1,0)+x_4(-1,3,0,1).
+\]
+This is a plane in $\mathbb{R}^4$.
+\end{example}
+
+To shorten the notation, write the system as
+\[
+  A\mathbf{x}=\mathbf{b},
+\]
+where the coefficient matrix $A$ is $m\times n$:
+\[
+  A=\begin{pmatrix}
+    a_{11}&\cdots&a_{1n}\\
+    \vdots&\ddots&\vdots\\
+    a_{m1}&\cdots&a_{mn}
+  \end{pmatrix},
+  \qquad
+  \mathbf{x}=\begin{pmatrix}x_1\\ \vdots\\ x_n\end{pmatrix},
+  \qquad
+  \mathbf{b}=\begin{pmatrix}b_1\\ \vdots\\ b_m\end{pmatrix}.
+\]
+The entry in row $i$ and column $j$ of $A$ is $a_{ij}$. Two matrices are
+equal when they have the same shape and the same entries. We write
+$\mu_A(\mathbf{x})=A\mathbf{x}$ for the product of $A$ and the column
+vector $\mathbf{x}$:
+\[
+  (A\mathbf{x})_i=A_i\cdot\mathbf{x}
+   =a_{i1}x_1+\cdots+a_{in}x_n.
+\]
+Here $A_1,\dots,A_m$ are the row vectors of $A$. So the system describes
+an intersection of $m$ hyperplanes.
+
+The first two operations leave the set of hyperplanes unchanged. The third
+changes one hyperplane without changing the intersection. To see this,
+consider
+\[
+  \mathbf{a}\cdot\mathbf{x}=0,\quad \mathbf{b}\cdot\mathbf{x}=0
+\]
+and the pair
+\[
+  (\mathbf{a}+c\mathbf{b})\cdot\mathbf{x}=0,\quad
+  \mathbf{b}\cdot\mathbf{x}=0.
+\]
+If $\mathbf{x}$ satisfies the first pair, then
+$(\mathbf{a}+c\mathbf{b})\cdot\mathbf{x}
+ =\mathbf{a}\cdot\mathbf{x}+c(\mathbf{b}\cdot\mathbf{x})=0$.
+So it satisfies the second pair. Conversely, if it satisfies the second
+pair, then
+$\mathbf{a}\cdot\mathbf{x}
+ =(\mathbf{a}+c\mathbf{b})\cdot\mathbf{x}
+  -c(\mathbf{b}\cdot\mathbf{x})=0$.
+So the solution sets are equal. Geometrically, if the two hyperplanes are
+the covers of a book, then their intersection is the spine. The equation
+$(\mathbf{a}+c\mathbf{b})\cdot\mathbf{x}=0$ describes a page. That page
+meets each cover in the same spine.
+
+\begin{theorem}
+\label{thm:1.1}
+Suppose a system $A\mathbf{x}=\mathbf{b}$ is changed into a system
+$C\mathbf{x}=\mathbf{d}$ by elementary operations. Then the two systems
+have the same solution set.
+\end{theorem}
+
+\begin{proof}
+Let $\mathbf{u}$ be a solution of $A\mathbf{x}=\mathbf{b}$. Thus
+$A_i\cdot\mathbf{u}=b_i$ for each row $A_i$. An operation of type (i)
+only changes the order of the equations. So $\mathbf{u}$ still satisfies them. An
+operation of type (ii) multiplies row $k$ by $r\ne0$. If
+$A_k\cdot\mathbf{u}=b_k$, then
+$(rA_k)\cdot\mathbf{u}=r(A_k\cdot\mathbf{u})=rb_k$. So the new equation
+also holds. For an operation of type (iii), add $r$ times row $k$ to row
+$\ell$. Then
+\[
+  (rA_k+A_\ell)\cdot\mathbf{u}
+   =r(A_k\cdot\mathbf{u})+A_\ell\cdot\mathbf{u}
+   =rb_k+b_\ell.
+\]
+So the new equation holds. This proves that every solution of the old
+system solves the new system. Conversely, each elementary operation has
+an inverse of the same type. The inverse of type (ii) uses $1/r$, which
+exists because $r\ne0$. Repeating the argument with the inverse
+operations shows that every solution of the new system solves the old
+system. So the two solution sets are equal.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter1.swap_solution_set}
+\leancaption{Lean proof of Theorem~\ref{thm:1.1} for a row swap}
+\begin{leancode}
+-- Lean proof of Theorem 4.1 for a row swap.
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem swap_solution_set {m n : Type*} [Fintype m] [DecidableEq m]
+    [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) (i j : m) :
+    (Matrix.swap ℝ i j * A).mulVec x =
+        (Matrix.swap ℝ i j).mulVec b ↔ A.mulVec x = b := by
+  constructor
+  · intro h
+    have h' := congrArg (Matrix.swap ℝ i j).mulVec h
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec] at h'
+    simp only [← Matrix.mul_assoc, Matrix.swap_mul_self, Matrix.one_mul,
+      Matrix.one_mulVec] at h'
+    exact h'
+  · intro h
+    rw [← Matrix.mulVec_mulVec, h]
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\lean{LinearAlgebraBook.Chapter1.rowScale_solution_set}
+\leancaption{Lean proof of Theorem~\ref{thm:1.1} for scaling a row}
+\begin{leancode}
+-- Lean proof of Theorem 4.1 for scaling a row.
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem rowScale_solution_set {m n : Type*} [Fintype m] [DecidableEq m]
+    [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) (i : m)
+    (c : ℝ) (hc : c ≠ 0) :
+    (Matrix.rowScale i c * A).mulVec x =
+        (Matrix.rowScale i c).mulVec b ↔ A.mulVec x = b := by
+  constructor
+  · intro h
+    have h' := congrArg (Matrix.rowScale i c⁻¹).mulVec h
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec] at h'
+    simp only [← Matrix.mul_assoc, Matrix.rowScale_mul_rowScale,
+      inv_mul_cancel₀ hc, Matrix.rowScale_one, Matrix.one_mul,
+      Matrix.one_mulVec] at h'
+    exact h'
+  · intro h
+    rw [← Matrix.mulVec_mulVec, h]
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\lean{LinearAlgebraBook.Chapter1.transvection_solution_set}
+\leancaption{Lean proof of Theorem~\ref{thm:1.1} for adding a multiple of a row}
+\begin{leancode}
+-- Lean proof of Theorem 4.1 for adding a multiple of a row.
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem transvection_solution_set {m n : Type*} [Fintype m] [DecidableEq m]
+    [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) (i j : m)
+    (hij : i ≠ j) (c : ℝ) :
+    (Matrix.transvection i j c * A).mulVec x =
+        (Matrix.transvection i j c).mulVec b ↔ A.mulVec x = b := by
+  constructor
+  · intro h
+    have h' := congrArg (Matrix.transvection i j (-c)).mulVec h
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec] at h'
+    simp only [← Matrix.mul_assoc,
+      Matrix.transvection_mul_transvection_same (i := i) (j := j) hij (-c) c,
+      neg_add_cancel, Matrix.transvection_zero, Matrix.one_mul,
+      Matrix.one_mulVec] at h'
+    exact h'
+  · intro h
+    rw [← Matrix.mulVec_mulVec, h]
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+We add one more piece of notation, the \emph{augmented matrix}
+\[
+  [\,A\mid\mathbf{b}\,]
+   =\begin{pmatrix}
+      a_{11}&\cdots&a_{1n}&b_1\\
+      \vdots&\ddots&\vdots&\vdots\\
+      a_{m1}&\cdots&a_{mn}&b_m
+    \end{pmatrix}.
+\]
+It contains all the information of the system. The elementary operations
+on equations become \emph{elementary row operations} on this matrix:
+\begin{enumerate}[label=(\roman*)]
+  \item interchange two rows;
+  \item multiply every entry of a row by a nonzero scalar;
+  \item add a scalar multiple of one row to another row.
+\end{enumerate}
+We write $A\sim B$ when one matrix is obtained from the other by row
+operations. This is not equality of matrices; it only says that the row
+spaces have the same reduced form.
+
+\begin{example}
+\label{ex:1.21}
+We repeat Example \ref{ex:1.20} with an augmented matrix:
+\[
+  \left(\begin{array}{cccc|c}
+    3&-2&2&9&4\\
+    2&2&-2&-4&6
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cccc|c}
+    2&2&-2&-4&6\\
+    3&-2&2&9&4
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cccc|c}
+    1&1&-1&-2&3\\
+    3&-2&2&9&4
+  \end{array}\right)
+\]
+\[
+  \sim
+  \left(\begin{array}{cccc|c}
+    1&1&-1&-2&3\\
+    0&-5&5&15&-5
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cccc|c}
+    1&1&-1&-2&3\\
+    0&1&-1&-3&1
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cccc|c}
+    1&0&0&1&2\\
+    0&1&-1&-3&1
+  \end{array}\right).
+\]
+The last matrix gives the equations $x_1+x_4=2$ and
+$x_2-x_3-3x_4=1$. This is the same reduced system as in
+Example \ref{ex:1.20}.
+\end{example}
+
+We next define the final form that makes the solutions easy to read.
+
+\begin{definition}
+\label{def:1.12}
+The first nonzero entry of a row, read from left to right, is its
+\emph{leading entry}. A matrix is in \emph{echelon form} when:
+\begin{enumerate}[label=(\arabic*)]
+  \item the leading entries move to the right in successive rows;
+  \item every entry below a leading entry is zero;
+  \item all zero rows are at the bottom.
+\end{enumerate}
+It is in \emph{reduced echelon form} when it is in echelon form and also:
+\begin{enumerate}[label=(\arabic*),start=4]
+  \item every leading entry is $1$;
+  \item every entry above a leading entry is zero.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}
+\label{def:1.13}
+In a matrix in echelon form, a leading entry of a nonzero row is a
+\emph{pivot}. The columns containing pivots are \emph{pivot columns}. The
+corresponding variables of the system are \emph{pivot variables}. The
+other variables are \emph{free variables}.
+\end{definition}
+
+\begin{example}
+\label{ex:1.22}
+Consider the three systems
+\[
+  \begin{aligned}
+    x_1+2x_2-x_4&=1, & x_3+2x_4&=2;\\
+    x_1+2x_2+x_3+x_4&=3, & x_3+2x_4&=2;\\
+    x_1+2x_2&=3, & x_1-x_3&=2.
+  \end{aligned}
+\]
+Their augmented matrices are
+\[
+  \left(\begin{array}{cccc|c}
+    1&2&0&-1&1\\
+    0&0&1&2&2
+  \end{array}\right),\quad
+  \left(\begin{array}{cccc|c}
+    1&2&1&1&3\\
+    0&0&1&2&1
+  \end{array}\right),\quad
+  \left(\begin{array}{ccc|c}
+    1&2&0&3\\
+    1&0&-1&2
+  \end{array}\right).
+\]
+The first matrix is in reduced echelon form. The pivots are $x_1$ and
+$x_3$; the free variables are $x_2$ and $x_4$. The general solution is
+\[
+  \mathbf{x}
+   =(1,\,0,\,2,\,0)+x_2(-2,1,0,0)+x_4(1,0,-2,1).
+\]
+The second matrix is in echelon form but not reduced echelon form. To read
+the solutions, subtract the second equation from the first. This gives
+the first system. The third matrix is in neither form, because the leading
+entries do not move to the right. We first subtract the first equation
+from the second to make the pivot columns clear.
+\end{example}
+
+When a system is in reduced echelon form, each pivot variable is a
+particular number plus a combination of the free variables. We write the
+answer in a standard way.
+
+\begin{definition}
+\label{def:1.14}
+The general solution is in \emph{standard form} when it is written as a
+particular solution plus a linear combination of one vector for each free
+variable. The particular solution comes from setting every free variable
+to $0$. The vector for a free variable $x_j$ comes from setting $x_j=1$
+and all other free variables to $0$.
+\end{definition}
+
+\begin{example}
+\label{ex:1.23}
+The matrix
+\[
+  \begin{pmatrix}
+    0&2&1&1&4\\
+    0&0&3&0&2\\
+    0&0&0&-1&1
+  \end{pmatrix}
+\]
+is in echelon form. The pivot variables are $x_2,x_3,x_4$. The free
+variables are $x_1,x_5$. The matrix
+\[
+  \begin{pmatrix}
+    1&2&-1\\
+    0&0&0\\
+    0&0&3
+  \end{pmatrix}
+\]
+is not in echelon form, because the zero row is not at the bottom. The
+matrix
+\[
+  \begin{pmatrix}
+    1&2&1&1&4\\
+    0&0&3&0&2\\
+    0&0&1&-1&1
+  \end{pmatrix}
+\]
+is not in echelon form, because there is a nonzero entry below the second
+pivot. The matrix
+\[
+  \begin{pmatrix}
+    0&1&1\\
+    1&0&2\\
+    0&0&3
+  \end{pmatrix}
+\]
+is not in echelon form, because the first leading entry of row $2$ lies to
+the left of the first leading entry of row $1$.
+\end{example}
+
+\begin{example}
+\label{ex:1.24}
+The augmented matrix
+\[
+  \left(\begin{array}{ccccc|c}
+    1&2&0&0&4&1\\
+    0&0&1&0&-2&2\\
+    0&0&0&1&1&1
+  \end{array}\right)
+\]
+is in reduced echelon form. The equations are
+\[
+  x_1+2x_2+4x_5=1,\qquad
+  x_3-2x_5=2,\qquad
+  x_4+x_5=1.
+\]
+So the pivot variables $x_1,x_3,x_4$ are given by the free variables
+$x_2,x_5$:
+\[
+  x_1=1-2x_2-4x_5,\quad
+  x_3=2+2x_5,\quad
+  x_4=1-x_5.
+\]
+The solution in standard form is
+\[
+  \mathbf{x}
+   =(1,0,2,1,0)+x_2(-2,1,0,0,0)+x_5(-4,0,2,-1,1).
+\]
+\end{example}
+
+Now we can state the algorithm. The \emph{Gaussian elimination} procedure
+puts the augmented matrix into echelon form.
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=*]
+  \item Find the first column from the left that is not all zero.
+        Choose a nonzero entry in this column and move its row to the top.
+        This entry is the first pivot.
+  \item Add suitable multiples of the pivot row to every row below it.
+        This makes all entries below the pivot zero.
+  \item Repeat the process on the remaining rows and columns. Stop when
+        no more pivots exist. The result is in echelon form.
+  \item To reach reduced echelon form, clear the entries above each pivot
+        from right to left. Then divide each pivot row by its pivot.
+\end{enumerate}
+The choices are not unique. The number of nonzero rows in the final
+echelon form is always the same.
+
+For example, start with
+\[
+  A=\begin{pmatrix}
+    3&-1&2&7\\
+    2&1&3&3\\
+    2&2&4&2
+  \end{pmatrix}.
+\]
+Interchange the first and third rows to avoid fractions. Then clear the
+first column:
+\[
+  A\sim
+  \begin{pmatrix}
+    2&2&4&2\\
+    0&-1&-1&1\\
+    0&-4&-4&4
+  \end{pmatrix}.
+\]
+Clear the second column below the second pivot:
+\[
+  A\sim
+  \begin{pmatrix}
+    2&2&4&2\\
+    0&-1&-1&1\\
+    0&0&0&0
+  \end{pmatrix}.
+\]
+This is in echelon form. Now clear above the pivots and divide by the
+pivots:
+\[
+  A\sim
+  \begin{pmatrix}
+    1&1&2&1\\
+    0&1&1&-1\\
+    0&0&0&0
+  \end{pmatrix}
+  \sim
+  \begin{pmatrix}
+    1&0&1&2\\
+    0&1&1&-1\\
+    0&0&0&0
+  \end{pmatrix}.
+\]
+This last matrix is the reduced echelon form of $A$.
+
+\begin{proposition}
+\label{prop:1.9}
+All echelon forms of a fixed $m\times n$ matrix $A$ have the same number
+of nonzero rows.
+\end{proposition}
+
+\begin{proof}
+Let $B$ and $C$ be two echelon forms of $A$. Suppose that $C$ has more
+zero rows than $B$. Then $C$ has fewer pivots than $B$. So some pivot
+variable of $B$ is a free variable of $C$. Call it $x_j$.
+
+Since $x_j$ is free for $C$, there is a solution $\mathbf{v}$ of
+$C\mathbf{x}=\mathbf{0}$ with $v_j=1$. To find $\mathbf{v}$, set $x_j=1$
+and all other free variables of $C$ to $0$. Then solve for the pivot
+variables of $C$. The entries after position $j$ in $\mathbf{v}$ are all
+$0$. To see this, note that every later free variable is $0$. Every later
+pivot variable depends only on free variables and on later pivot
+variables. So its value is also $0$.
+
+Now $x_j$ is a pivot variable for $B$. Suppose it is the pivot in row
+$\ell$ of $B$. Then the first nonzero entry of row $\ell$ of $B$ is in
+column $j$. The entry $v_j=1$ gives the $\ell$th entry of $B\mathbf{v}$ as
+$1$. On the other hand, $C\mathbf{v}=\mathbf{0}$. By Theorem
+\ref{thm:1.1}, the echelon forms come from row operations on the same
+matrix, so they have the same solution set. Thus $B\mathbf{v}=\mathbf{0}$.
+This is a contradiction. So $C$ cannot have more zero rows than $B$.
+Reversing the roles gives the opposite inequality. Hence both echelon
+forms have the same number of nonzero rows.
+\end{proof}
+
+\begin{theorem}
+\label{thm:1.2}
+Each matrix has a unique reduced echelon form.
+\end{theorem}
+
+\begin{proof}
+Let $B$ and $C$ be two reduced echelon forms of $A$. By the proof of
+Proposition \ref{prop:1.9}, they have the same pivot columns. If column
+$j$ is a pivot column, let its pivot in $B$ be in row $i$. Since the
+matrix is in reduced echelon form, row $i$ of $B$ has entry $1$ in column
+$j$, entry $0$ in every other pivot column, and some entries $b_{ik}$ in
+free columns.
+
+Write the solutions of $B\mathbf{x}=\mathbf{0}$ in standard form. For
+each free variable $x_k$, the corresponding vector has entry $1$ in
+position $k$. Its entry in the pivot position $j$ is $-b_{ik}$. Indeed,
+the equation of row $i$ says
+$x_j+\sum_{k\text{ free}}b_{ik}x_k=0$, so $x_j=-b_{ik}$ when $x_k=1$
+and the other free variables are $0$. The same statement holds for the
+reduced echelon form $C$. Since $B$ and $C$ have the same solution set,
+the standard-form vectors agree. So the free entries of row $i$ agree in
+$B$ and $C$. Thus every row of $B$ equals the corresponding row of $C$.
+Therefore $B=C$.
+\end{proof}
+
+\begin{example}
+\label{ex:1.25}
+Solve
+\[
+  \begin{aligned}
+    x_1+x_2+3x_3-x_4&=0,\\
+    -x_1+x_2+x_3+x_4+2x_5&=-4,\\
+    x_2+2x_3+2x_4-x_5&=0,\\
+    2x_1-x_2+x_4-6x_5&=9.
+  \end{aligned}
+\]
+Put the augmented matrix in reduced echelon form:
+\[
+  \left(\begin{array}{ccccc|c}
+    1&1&3&-1&0&0\\
+    -1&1&1&1&2&-4\\
+    0&1&2&2&-1&0\\
+    2&-1&0&1&-6&9
+  \end{array}\right)
+  \sim\cdots\sim
+  \left(\begin{array}{ccccc|c}
+    1&0&1&0&-2&3\\
+    0&1&2&0&1&-2\\
+    0&0&0&1&-1&1\\
+    0&0&0&0&0&0
+  \end{array}\right).
+\]
+The equations are
+\[
+  x_1+x_3-2x_5=3,\quad
+  x_2+2x_3+x_5=-2,\quad
+  x_4-x_5=1.
+\]
+So the general solution is
+\[
+  \mathbf{x}=(3,-2,0,1,0)+x_3(-1,-2,1,0,0)+x_5(2,-1,0,1,1).
+\]
+\end{example}
+
+\begin{example}
+\label{ex:1.26}
+Find a normal vector to the hyperplane in $\mathbb{R}^4$ spanned by
+$\mathbf{v}_1=(1,0,1,0)$, $\mathbf{v}_2=(0,1,0,1)$, and
+$\mathbf{v}_3=(1,2,3,4)$. We need $\mathbf{x}$ with
+$\mathbf{v}_i\cdot\mathbf{x}=0$ for $i=1,2,3$. The system is
+\[
+  x_1+x_3=0,\qquad x_2+x_4=0,\qquad
+  x_1+2x_2+3x_3+4x_4=0.
+\]
+Reducing gives
+\[
+  \left(\begin{array}{cccc|c}
+    1&0&1&0&0\\
+    0&1&0&1&0\\
+    1&2&3&4&0
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cccc|c}
+    1&0&0&-1&0\\
+    0&1&0&1&0\\
+    0&0&1&1&0
+  \end{array}\right).
+\]
+So $x_1=x_4$, $x_2=-x_4$, $x_3=-x_4$, and $x_4$ is free. Hence a normal
+vector is $(1,-1,-1,1)$. The reader should check that its dot product with
+each $\mathbf{v}_i$ is zero.
+\end{example}
+
+\begin{example}
+\label{ex:1.27}
+Find the intersection of the three hyperplanes in $\mathbb{R}^4$:
+\[
+  x_1-x_2+2x_3+3x_4=2,\quad
+  2x_1+x_2+x_3=1,\quad
+  x_1+2x_2-x_3-3x_4=7.
+\]
+Put the augmented matrix in echelon form:
+\[
+  \left(\begin{array}{cccc|c}
+    1&-1&2&3&2\\
+    2&1&1&0&1\\
+    1&2&-1&-3&7
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cccc|c}
+    1&-1&2&3&2\\
+    0&3&-3&-6&-3\\
+    0&3&-3&-6&5
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cccc|c}
+    1&-1&2&3&2\\
+    0&3&-3&-6&-3\\
+    0&0&0&0&8
+  \end{array}\right).
+\]
+The last row gives the equation $0=8$. This is impossible. So the three
+hyperplanes have no point in common. Such a system is called
+\emph{inconsistent}. We study consistency in the next section.
+\end{example}
+
+\section*{Exercises 1.4}
+\label{sec:1.4.ex}
+
+\begin{exercise}
+\label{exr:1.4.1}
+Use elementary operations to find the general solution of each system.
+\begin{enumerate}[label=(\alph*)]
+  \item $x_1+x_2=1$, $x_1+2x_2+x_3=1$, $x_2+2x_3=1$.
+  \item $x_1+2x_2+3x_3=1$, $2x_1+4x_2+5x_3=1$, $x_1+2x_2+2x_3=0$.
+  \item $3x_1-6x_2-x_3+x_4=6$,
+        $-x_1+2x_2+2x_3+3x_4=3$,
+        $4x_1-8x_2-3x_3-2x_4=3$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.2}
+Decide whether each matrix is in echelon form, in reduced echelon form,
+or in neither form.
+(a) $\begin{pmatrix}0&1\\2&3\end{pmatrix}$;
+(b) $\begin{pmatrix}2&1&3\\0&1&-1\end{pmatrix}$;
+(c) $\begin{pmatrix}1&0&2\\0&1&-1\end{pmatrix}$;
+(d) $\begin{pmatrix}1&1&0\\0&0&2\end{pmatrix}$;
+(e) $\begin{pmatrix}1&1&0\\0&0&0\\0&0&1\end{pmatrix}$;
+(f) $\begin{pmatrix}1&1&0&-1\\0&2&1&0\\0&0&0&1\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.3}
+For each matrix $A$, find its reduced echelon form and give the general
+solution of $A\mathbf{x}=\mathbf{0}$ in standard form.
+(a) $A=\begin{pmatrix}1&0&-1\\-2&3&-1\\3&-3&0\end{pmatrix}$;
+(b) $A=\begin{pmatrix}2&-2&4\\-1&1&-2\\3&-3&6\end{pmatrix}$;
+(c) $A=\begin{pmatrix}1&2&-1\\1&3&1\\2&4&3\\-1&1&6\end{pmatrix}$;
+(d) $A=\begin{pmatrix}1&1&1&1\\1&2&1&2\\1&3&2&4\\1&2&2&3\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.4}
+Give the general solution of $A\mathbf{x}=\mathbf{b}$ in standard form.
+(a) $A=\begin{pmatrix}2&1&-1\\1&2&1\\-1&1&2\end{pmatrix}$ and
+$\mathbf{b}=(3,0,-3)$;
+(b) $A=\begin{pmatrix}2&-1\\2&1\\-1&1\end{pmatrix}$ and
+$\mathbf{b}=(-4,0,3)$;
+(c) $A=\begin{pmatrix}2&-1&1\\2&1&3\\1&1&2\end{pmatrix}$ and
+$\mathbf{b}=(-4,0,3)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.5}
+For each matrix $A$, give the general solution of
+$A\mathbf{x}=\mathbf{x}$ in standard form. (Rewrite the equation as
+$B\mathbf{x}=\mathbf{0}$.)
+(a) $A=\begin{pmatrix}10&-6\\18&-11\end{pmatrix}$;
+(b) $A=\begin{pmatrix}1&0&0\\-2&1&2\\-2&0&3\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.6}
+Find all unit vectors $\mathbf{x}\in\mathbb{R}^3$ that make an angle
+$\pi/3$ with both $(1,0,-1)$ and $(0,1,1)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.7}
+Find a normal vector to the hyperplane in $\mathbb{R}^4$ spanned by
+$(1,1,1,1)$, $(1,2,1,2)$, and $(1,3,2,4)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.8}
+Find all vectors $\mathbf{x}\in\mathbb{R}^4$ that are orthogonal to both
+$(1,0,1,1)$ and $(0,1,-1,2)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.9}
+Let $A$ be an $m\times n$ matrix, let
+$\mathbf{x},\mathbf{y}\in\mathbb{R}^n$, and let $c$ be a scalar. Show
+that $A(c\mathbf{x})=c(A\mathbf{x})$ and
+$A(\mathbf{x}+\mathbf{y})=A\mathbf{x}+A\mathbf{y}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.10}
+Let $A$ be an $m\times n$ matrix and let $\mathbf{b}\in\mathbb{R}^m$.
+Show that if $\mathbf{u}$ and $\mathbf{v}$ are solutions of
+$A\mathbf{x}=\mathbf{b}$, then $\mathbf{u}-\mathbf{v}$ is a solution of
+$A\mathbf{x}=\mathbf{0}$. Show also that if $\mathbf{u}$ solves
+$A\mathbf{x}=\mathbf{0}$ and $\mathbf{p}$ solves $A\mathbf{x}=\mathbf{b}$,
+then $\mathbf{u}+\mathbf{p}$ solves $A\mathbf{x}=\mathbf{b}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.11}
+Prove or give a counterexample. If $A$ is an $m\times n$ matrix and
+$A\mathbf{x}=\mathbf{0}$ for every $\mathbf{x}\in\mathbb{R}^n$, then
+every entry of $A$ is zero.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.4.12}
+Prove that the reduced echelon form of a matrix is unique. Use the proof
+of Proposition \ref{prop:1.9} and compare the solutions in standard form.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:1.4.1}: (a) Solve the three equations to get
+        $x_2=-1$, $x_3=1$, and $x_1=2$. The system has the unique
+        solution $\mathbf{x}=(2,-1,1)$.
+        (b) Subtract the third equation from the first to get $x_3=1$.
+        Then $x_1+2x_2=-2$. So
+        $\mathbf{x}=(-2,0,1)+x_2(-2,1,0)$.
+  \item \ref{exr:1.4.2}: (b) Echelon only. (c) Reduced echelon. (d) Echelon
+        only. (e) Neither. (f) Echelon only.
+  \item \ref{exr:1.4.3}: (a) The reduced form is the identity, so
+        $\mathbf{x}=\mathbf{0}$. (b) The reduced form is
+        $\begin{pmatrix}1&-1&2\\0&0&0\\0&0&0\end{pmatrix}$, so
+        $\mathbf{x}=x_2(1,1,0)+x_3(-2,0,1)$.
+  \item \ref{exr:1.4.4}: (a) Row reduction gives
+        $x_2+x_3=-1$ and $x_1+2x_2+x_3=0$. Thus $x_2=-1-x_3$ and
+        $x_1=2+x_3$. The solution is
+        $\mathbf{x}=(2,-1,0)+x_3(1,-1,1)$.
+  \item \ref{exr:1.4.6}: Solving the dot product equations gives a family
+        of solutions. Normalize the resulting vector to length $1$.
+  \item \ref{exr:1.4.9}: Write the $i$th entry of $A\mathbf{x}$ as
+        $A_i\cdot\mathbf{x}$. Use the linear properties of the dot
+        product from Proposition \ref{prop:1.3}.
+  \item \ref{exr:1.4.10}: Use the distributive law
+        $A(\mathbf{u}-\mathbf{v})=A\mathbf{u}-A\mathbf{v}$ and
+        $A(\mathbf{u}+\mathbf{p})=A\mathbf{u}+A\mathbf{p}$.
+  \item \ref{exr:1.4.11}: True. Choose $\mathbf{x}=\mathbf{e}_j$ for each
+        $j$. The $i$th entry of $A\mathbf{e}_j$ is $a_{ij}$, so $a_{ij}=0$
+        for all $i,j$.
+\end{itemize}
+
+\section{The Theory of Linear Systems}
+\label{sec:1.5}
+
+We developed Gaussian elimination as a way to find the solutions of a
+system of linear equations. Now we use the same method in the other
+direction. Given vectors $\mathbf{v}_1,\dots,\mathbf{v}_k\in\mathbb{R}^n$,
+we want equations whose solution set is
+$\operatorname{Span}(\mathbf{v}_1,\dots,\mathbf{v}_k)$. We also describe
+the solutions of a general system in a more abstract way.
+
+\subsection{Existence, constraint equations, and rank}
+
+Let $A$ be an $m\times n$ matrix. The system $A\mathbf{x}=\mathbf{b}$ has
+two useful readings. The first reading uses the rows. Let
+$A_1,\dots,A_m$ be the row vectors of $A$. A vector $\mathbf{c}$ solves
+the system exactly when
+\[
+  A_1\cdot\mathbf{c}=b_1,\quad\dots,\quad A_m\cdot\mathbf{c}=b_m.
+\]
+Geometrically, $\mathbf{c}$ lies in the intersection of all the
+hyperplanes defined by the equations.
+
+The second reading uses the columns. Let
+\[
+  \mathbf{a}_j=\begin{pmatrix}a_{1j}\\ \vdots\\ a_{mj}\end{pmatrix}
+  \in\mathbb{R}^m,\qquad j=1,\dots,n
+\]
+be the column vectors of $A$. Then
+\[
+  A\mathbf{x}
+   =\begin{pmatrix}
+      a_{11}x_1+\cdots+a_{1n}x_n\\
+      \vdots\\
+      a_{m1}x_1+\cdots+a_{mn}x_n
+    \end{pmatrix}
+   =x_1\mathbf{a}_1+x_2\mathbf{a}_2+\cdots+x_n\mathbf{a}_n.
+\]
+So a solution $\mathbf{c}=(c_1,\dots,c_n)$ gives a way to write
+$\mathbf{b}$ as a linear combination of the columns:
+\[
+  \mathbf{b}=c_1\mathbf{a}_1+\cdots+c_n\mathbf{a}_n.
+\]
+Thus the system is solvable exactly when $\mathbf{b}$ lies in the span of
+the columns of $A$.
+
+\begin{example}
+\label{ex:1.28}
+Let
+\[
+  \mathbf{b}=\begin{pmatrix}4\\3\\1\\2\end{pmatrix},\quad
+  \mathbf{v}_1=\begin{pmatrix}1\\0\\1\\2\end{pmatrix},\quad
+  \mathbf{v}_2=\begin{pmatrix}1\\1\\1\\1\end{pmatrix},\quad
+  \mathbf{v}_3=\begin{pmatrix}2\\1\\1\\2\end{pmatrix}.
+\]
+We want to write $\mathbf{b}=x_1\mathbf{v}_1+x_2\mathbf{v}_2+x_3\mathbf{v}_3$.
+This gives the system
+\[
+  x_1+x_2+2x_3=4,\quad
+  x_2+x_3=3,\quad
+  x_1+x_2+x_3=1,\quad
+  2x_1+x_2+2x_3=2.
+\]
+The coefficient matrix $A$ has columns $\mathbf{v}_1,\mathbf{v}_2,\mathbf{v}_3$.
+Reduce the augmented matrix:
+\[
+  [\,A\mid\mathbf{b}\,]
+  =\left(\begin{array}{ccc|c}
+    1&1&2&4\\
+    0&1&1&3\\
+    1&1&1&1\\
+    2&1&2&2
+  \end{array}\right)
+  \sim\cdots\sim
+  \left(\begin{array}{ccc|c}
+    1&0&0&-2\\
+    0&1&0&0\\
+    0&0&1&3\\
+    0&0&0&0
+  \end{array}\right).
+\]
+Thus $x_1=-2$, $x_2=0$, and $x_3=3$. The required expression is
+\[
+  \mathbf{b}=-2\mathbf{v}_1+0\mathbf{v}_2+3\mathbf{v}_3.
+\]
+The reader can check that this is correct.
+\end{example}
+
+\begin{example}
+\label{ex:1.29}
+Take the same vectors $\mathbf{v}_1,\mathbf{v}_2,\mathbf{v}_3$ but now
+let $\mathbf{b}'=(1,1,0,1)^T$. The system is
+\[
+  x_1+x_2+2x_3=1,\quad
+  x_2+x_3=1,\quad
+  x_1+x_2+x_3=0,\quad
+  2x_1+x_2+2x_3=1.
+\]
+The augmented matrix reduces to
+\[
+  \left(\begin{array}{ccc|c}
+    1&1&2&1\\
+    0&1&1&1\\
+    0&0&1&1\\
+    0&0&0&1
+  \end{array}\right).
+\]
+The last row is $0x_1+0x_2+0x_3=1$. This equation has no solution. So
+$\mathbf{b}'$ cannot be written as a linear combination of
+$\mathbf{v}_1,\mathbf{v}_2,\mathbf{v}_3$.
+\end{example}
+
+\begin{definition}
+\label{def:1.15}
+A system $A\mathbf{x}=\mathbf{b}$ is \emph{consistent} when it has at
+least one solution. It is \emph{inconsistent} when it has no solution.
+\end{definition}
+
+A system is inconsistent exactly when the echelon form of its augmented
+matrix has a row of the form
+\[
+  0\;\cdots\;0\mid c\qquad\text{with }c\ne0.
+\]
+More briefly, let $[\,U\mid\mathbf{c}\,]$ be an echelon form of
+$[\,A\mid\mathbf{b}\,]$. Then $A\mathbf{x}=\mathbf{b}$ is consistent
+exactly when every zero row of $U$ has a zero entry in $\mathbf{c}$.
+Geometrically, the system is consistent when the intersection of the
+hyperplanes $A_i\cdot\mathbf{x}=b_i$ is not empty. It is also consistent
+when $\mathbf{b}\in\operatorname{Span}(\mathbf{a}_1,\dots,\mathbf{a}_n)$.
+
+\begin{example}
+\label{ex:1.30}
+For which vectors $\mathbf{b}=(b_1,b_2,b_3,b_4)^T$ does
+\[
+  x_1+x_2+2x_3=b_1,\quad
+  x_2+x_3=b_2,\quad
+  x_1+x_2+x_3=b_3,\quad
+  2x_1+x_2+2x_3=b_4
+\]
+have a solution? Reduce the augmented matrix:
+\[
+  [\,A\mid\mathbf{b}\,]
+  \sim\cdots\sim
+  \left(\begin{array}{ccc|c}
+    1&1&2&b_1\\
+    0&1&1&b_2\\
+    0&0&1&b_1-b_3\\
+    0&0&0&-b_1+b_2-b_3+b_4
+  \end{array}\right).
+\]
+The system is consistent exactly when
+\[
+  -b_1+b_2-b_3+b_4=0.
+\]
+So $\mathbf{b}\in\operatorname{Span}(\mathbf{v}_1,\mathbf{v}_2,\mathbf{v}_3)$
+exactly when this equation holds. Renaming $b_i$ as $x_i$, the hyperplane
+spanned by $\mathbf{v}_1,\mathbf{v}_2,\mathbf{v}_3$ has equation
+$-x_1+x_2-x_3+x_4=0$.
+\end{example}
+
+\begin{example}
+\label{ex:1.31}
+Take
+\[
+  A=\begin{pmatrix}
+    1&-1&1\\
+    3&2&-1\\
+    1&4&-3\\
+    3&-3&3
+  \end{pmatrix}.
+\]
+We look for equations that a vector $\mathbf{b}\in\mathbb{R}^4$ must
+satisfy so that $A\mathbf{x}=\mathbf{b}$ is consistent. Reduce the
+augmented matrix:
+\[
+  [\,A\mid\mathbf{b}\,]
+  \sim
+  \left(\begin{array}{ccc|c}
+    1&-1&1&b_1\\
+    0&5&-4&b_2-3b_1\\
+    0&0&0&b_3-b_2+2b_1\\
+    0&0&0&b_4-3b_1
+  \end{array}\right).
+\]
+There are two zero rows. So the system is consistent exactly when
+\[
+  2b_1-b_2+b_3=0,\qquad -3b_1+b_4=0.
+\]
+These two equations describe the intersection of two hyperplanes through
+the origin in $\mathbb{R}^4$. Their normal vectors are $(2,-1,1,0)$ and
+$(-3,0,0,1)$.
+\end{example}
+
+\begin{example}
+\label{ex:1.32}
+Find a Cartesian equation of the plane in $\mathbb{R}^3$ given by
+\[
+  \mathbf{x}=(1,2,1)+s(1,0,1)+t(2,1,1).
+\]
+We need to know when a vector $\mathbf{b}$ can be written in this form.
+This gives
+\[
+  \begin{pmatrix}1&2\\0&1\\1&1\end{pmatrix}
+  \begin{pmatrix}s\\t\end{pmatrix}
+  =\begin{pmatrix}b_1-1\\b_2-2\\b_3-1\end{pmatrix}.
+\]
+Reduce the augmented matrix:
+\[
+  \left(\begin{array}{cc|c}
+    1&2&b_1-1\\
+    0&1&b_2-2\\
+    1&1&b_3-1
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cc|c}
+    1&2&b_1-1\\
+    0&1&b_2-2\\
+    0&0&b_3-b_1+b_2-2
+  \end{array}\right).
+\]
+Thus the constraint is $-b_1+b_2+b_3-2=0$. A Cartesian equation is
+$x_1-x_2-x_3=-2$.
+\end{example}
+
+In general, each zero row of the echelon form of $A$ gives one constraint
+equation on $\mathbf{b}$. This motivates the next definition.
+
+\begin{definition}
+\label{def:1.16}
+The \emph{rank} of a matrix $A$ is the number of nonzero rows, that is,
+the number of pivots, in any echelon form of $A$. We write $\operatorname{rank}A$
+or $r$.
+\end{definition}
+
+Proposition \ref{prop:1.9} shows that the rank is well defined. If $A$ has
+$m$ rows and rank $r$, then its echelon form has $m-r$ zero rows. So a
+vector $\mathbf{b}$ must satisfy $m-r$ constraint equations for
+$A\mathbf{x}=\mathbf{b}$ to be consistent.
+
+\begin{proposition}
+\label{prop:1.10}
+The system $A\mathbf{x}=\mathbf{b}$ is consistent if and only if
+\[
+  \operatorname{rank}[\,A\mid\mathbf{b}\,]=\operatorname{rank}A.
+\]
+In particular, if $\operatorname{rank}A=m$, then $A\mathbf{x}=\mathbf{b}$
+is consistent for every $\mathbf{b}\in\mathbb{R}^m$.
+\end{proposition}
+
+\begin{proof}
+Let $[\,U\mid\mathbf{c}\,]$ be an echelon form of
+$[\,A\mid\mathbf{b}\,]$. We know that the system is consistent exactly
+when every zero row of $U$ corresponds to a zero entry of $\mathbf{c}$.
+This holds exactly when the number of nonzero rows of
+$[\,U\mid\mathbf{c}\,]$ equals the number of nonzero rows of $U$. That
+number is $\operatorname{rank}A$. So the first claim follows.
+
+If $r=m$, then $U$ has no zero row. So there is no row that can produce
+an equation $0=c$ with $c\ne0$. Hence every $\mathbf{b}$ gives a
+consistent system.
+\end{proof}
+
+\subsection{Uniqueness and nonuniqueness of solutions}
+
+We now ask how many solutions a consistent system has.
+
+\begin{definition}
+\label{def:1.17}
+A system $A\mathbf{x}=\mathbf{b}$ is \emph{inhomogeneous} when
+$\mathbf{b}\ne\mathbf{0}$. The system $A\mathbf{x}=\mathbf{0}$ is the
+associated \emph{homogeneous} system.
+\end{definition}
+
+To compare the solutions, we need a basic algebraic property.
+
+\begin{proposition}
+\label{prop:1.11}
+Let $A$ be an $m\times n$ matrix and let
+$\mathbf{x},\mathbf{y}\in\mathbb{R}^n$. Then
+\[
+  A(\mathbf{x}+\mathbf{y})=A\mathbf{x}+A\mathbf{y}.
+\]
+\end{proposition}
+
+\begin{proof}
+The $i$th entry of $A\mathbf{x}$ is the dot product
+$A_i\cdot\mathbf{x}$. The distributive property of the dot product from
+Proposition \ref{prop:1.3} gives
+\[
+  A_i\cdot(\mathbf{x}+\mathbf{y})
+   =A_i\cdot\mathbf{x}+A_i\cdot\mathbf{y}.
+\]
+So the $i$th entry of $A(\mathbf{x}+\mathbf{y})$ equals the $i$th entry
+of $A\mathbf{x}+A\mathbf{y}$. This holds for every $i$, so the two
+vectors are equal.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter1.mulVec_add_smul}
+\leancaption{Lean proof of Proposition~\ref{prop:1.11} (matrix distributivity)}
+\begin{leancode}
+-- Lean proof of Proposition 5.2 (matrix distributivity).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem mulVec_add_smul {m n : Type*} [Fintype n] (A : Matrix m n ℝ)
+    (x y : n → ℝ) (c : ℝ) :
+    A.mulVec (x + y) = A.mulVec x + A.mulVec y ∧
+    A.mulVec (c • x) = c • A.mulVec x := by
+  exact ⟨Matrix.mulVec_add A x y, Matrix.mulVec_smul A c x⟩
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\begin{theorem}
+\label{thm:1.3}
+Suppose the system $A\mathbf{x}=\mathbf{b}$ is consistent, and let
+$\mathbf{u}_1$ be one solution. Then every solution has the form
+\[
+  \mathbf{u}=\mathbf{u}_1+\mathbf{v}
+\]
+where $\mathbf{v}$ solves the homogeneous system
+$A\mathbf{v}=\mathbf{0}$. Conversely, every vector of this form solves
+$A\mathbf{x}=\mathbf{b}$.
+\end{theorem}
+
+\begin{proof}
+First take any solution $\mathbf{v}$ of $A\mathbf{v}=\mathbf{0}$ and set
+$\mathbf{u}=\mathbf{u}_1+\mathbf{v}$. By Proposition \ref{prop:1.11},
+\[
+  A\mathbf{u}=A(\mathbf{u}_1+\mathbf{v})
+   =A\mathbf{u}_1+A\mathbf{v}
+   =\mathbf{b}+\mathbf{0}=\mathbf{b}.
+\]
+So $\mathbf{u}$ is a solution.
+
+Conversely, let $\mathbf{u}$ be any solution of
+$A\mathbf{x}=\mathbf{b}$. Then
+\[
+  A(\mathbf{u}-\mathbf{u}_1)
+   =A\mathbf{u}-A\mathbf{u}_1
+   =\mathbf{b}-\mathbf{b}=\mathbf{0}.
+\]
+So $\mathbf{v}=\mathbf{u}-\mathbf{u}_1$ solves the homogeneous system,
+and $\mathbf{u}=\mathbf{u}_1+\mathbf{v}$.
+\end{proof}
+
+\lean{LinearAlgebraBook.Chapter1.inhomogeneous_solution_iff}
+\leancaption{Lean proof of Theorem~\ref{thm:1.3} (translating solutions)}
+\begin{leancode}
+-- Lean proof of Theorem 5.3 (translating solutions).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem inhomogeneous_solution_iff {m n : Type*} [Fintype n]
+    (A : Matrix m n ℝ) (b : m → ℝ) (u₁ u : n → ℝ)
+    (hu₁ : A.mulVec u₁ = b) :
+    (∃ v, A.mulVec v = 0 ∧ u = u₁ + v) ↔ A.mulVec u = b := by
+  constructor
+  · rintro ⟨v, hv, rfl⟩
+    rw [Matrix.mulVec_add, hu₁, hv, add_zero]
+  · intro hu
+    refine ⟨u - u₁, ?_, by abel⟩
+    rw [Matrix.mulVec_sub, hu, hu₁, sub_self]
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+Geometrically, the solutions of $A\mathbf{x}=\mathbf{b}$ form a
+translate of the solution set of $A\mathbf{x}=\mathbf{0}$ by the vector
+$\mathbf{u}_1$. Each hyperplane $A_i\cdot\mathbf{x}=b_i$ is the translate
+by $\mathbf{u}_1$ of the hyperplane $A_i\cdot\mathbf{x}=0$. So the
+intersection of the inhomogeneous hyperplanes is the translate of the
+intersection of the homogeneous hyperplanes.
+
+The homogeneous system $A\mathbf{x}=\mathbf{0}$ always has the trivial
+solution $\mathbf{x}=\mathbf{0}$. If $\operatorname{rank}A=r$, then there
+are $r$ pivot variables and $n-r$ free variables. If $r=n$, then
+$\mathbf{x}=\mathbf{0}$ is the only solution. There are at most $n$
+pivots, so $r\le n$. There are also at most $m$ pivots, so when $n>m$
+the homogeneous system has at least one free variable and therefore
+infinitely many solutions.
+
+\begin{definition}
+\label{def:1.18}
+A system $A\mathbf{x}=\mathbf{b}$ has a \emph{unique solution} when it
+has exactly one solution.
+\end{definition}
+
+\begin{proposition}
+\label{prop:1.12}
+Suppose the system $A\mathbf{x}=\mathbf{b}$ is consistent. Then it has a
+unique solution if and only if the homogeneous system
+$A\mathbf{x}=\mathbf{0}$ has only the trivial solution. This holds exactly
+when $r=n$.
+\end{proposition}
+
+\begin{proof}
+By Theorem \ref{thm:1.3}, the solutions of $A\mathbf{x}=\mathbf{b}$ are
+$\mathbf{u}_1+\mathbf{v}$, where $\mathbf{v}$ ranges over the solutions
+of $A\mathbf{v}=\mathbf{0}$. This set has one element exactly when
+$\mathbf{v}=\mathbf{0}$ is the only solution of the homogeneous system.
+The homogeneous system has $n-r$ free variables. It has no free variable
+exactly when $r=n$.
+\end{proof}
+
+\begin{definition}
+\label{def:1.19}
+An $n\times n$ matrix $A$ is \emph{nonsingular} when its rank is $n$. It
+is \emph{singular} when its rank is less than $n$.
+\end{definition}
+
+An $n\times n$ matrix is nonsingular exactly when every row and every
+column of its echelon form contains a pivot. So its reduced echelon form
+is the identity matrix $I_n$. We can now collect several conditions.
+
+\begin{proposition}
+\label{prop:1.13}
+Let $A$ be an $n\times n$ matrix. The following statements are equivalent.
+\begin{enumerate}[label=(\arabic*)]
+  \item $A$ is nonsingular.
+  \item $A\mathbf{x}=\mathbf{0}$ has only the trivial solution.
+  \item For every $\mathbf{b}\in\mathbb{R}^n$, the system
+        $A\mathbf{x}=\mathbf{b}$ has a solution.
+\end{enumerate}
+When these hold, the solution in (3) is unique.
+\end{proposition}
+
+\begin{proof}
+Statement (1) means that $\operatorname{rank}A=n$. By the discussion
+before Definition \ref{def:1.19}, this means that there are no free
+variables. So $A\mathbf{x}=\mathbf{0}$ has only the zero solution. This
+gives (1) $\Rightarrow$ (2). Conversely, if there is no free variable,
+then every column is a pivot column. So $r=n$ and $A$ is nonsingular. This
+gives (2) $\Rightarrow$ (1).
+
+Now assume (1). Then $r=m=n$. Proposition \ref{prop:1.10} says that
+$A\mathbf{x}=\mathbf{b}$ is consistent for every $\mathbf{b}$, because
+$r=m$. This gives (3). If (3) holds, then in particular every
+$\mathbf{b}$ is in the column span of $A$. The system has $n$ columns,
+so the span has dimension at most $n$. For the case $n$ columns span
+$\mathbb{R}^n$ there must be $n$ pivots, so $r=n$. This gives (1). The
+uniqueness in (3) follows from Proposition \ref{prop:1.12}.
+\end{proof}
+
+We formalize the equivalence of the first two statements.
+
+\lean{LinearAlgebraBook.Chapter1.nonsingular_iff_trivial_kernel}
+\leancaption{Lean proof of Proposition~\ref{prop:1.13}, parts (1) and (2)}
+\begin{leancode}
+-- Lean proof of Proposition 5.5, parts (1) and (2).
+import Mathlib
+
+open scoped BigOperators
+
+namespace LinearAlgebraBook.Chapter1
+
+theorem nonsingular_iff_trivial_kernel {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) :
+    IsUnit A.det ↔ ∀ x, A.mulVec x = 0 → x = 0 := by
+  constructor
+  · intro h x hx
+    by_contra hx0
+    have hdet : A.det = 0 :=
+      (Matrix.exists_mulVec_eq_zero_iff).mp ⟨x, hx0, hx⟩
+    exact (isUnit_iff_ne_zero.mp h) hdet
+  · intro h
+    rw [isUnit_iff_ne_zero]
+    intro hdet
+    obtain ⟨v, hv, hv0⟩ := (Matrix.exists_mulVec_eq_zero_iff).mpr hdet
+    exact hv (h v hv0)
+
+end LinearAlgebraBook.Chapter1
+\end{leancode}
+
+\section*{Exercises 1.5}
+\label{sec:1.5.ex}
+
+\begin{exercise}
+\label{exr:1.5.1}
+By solving a system, find the linear combination of
+$\mathbf{v}_1=(1,0,2)$, $\mathbf{v}_2=(0,1,1)$, and $\mathbf{v}_3=(2,1,1)$
+that gives $\mathbf{b}=(3,0,-2)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.5.2}
+Decide whether each vector is a linear combination of
+$\mathbf{v}_1=(1,0,1,-2)$, $\mathbf{v}_2=(0,-1,0,1)$, and
+$\mathbf{v}_3=(1,-2,1,0)$.
+(a) $(1,1,1,1)$; (b) $(1,-1,1,-1)$; (c) $(1,1,0,-2)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.5.3}
+Find constraint equations that $\mathbf{b}$ must satisfy for
+$A\mathbf{x}=\mathbf{b}$ to be consistent.
+(a) $A=\begin{pmatrix}3&-1\\6&-2\\-9&3\end{pmatrix}$;
+(b) $A=\begin{pmatrix}1&1&1\\-1&1&2\\1&3&4\end{pmatrix}$;
+(c) $A=\begin{pmatrix}0&1&1\\1&2&1\\2&1&-1\end{pmatrix}$;
+(d) $A=\begin{pmatrix}1&1&2\\2&-1&2\\1&-2&1\end{pmatrix}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.5.4}
+Find constraint equations that $\mathbf{b}$ must satisfy to lie in the
+given span.
+\begin{enumerate}[label=(\alph*)]
+  \item $\operatorname{Span}((-1,2,1),(2,-4,-2))$.
+  \item $\operatorname{Span}((1,0,1,1),(0,1,1,2),(1,1,1,0))$.
+  \item $\operatorname{Span}((1,0,1,1),(0,1,1,2),(2,-1,1,0))$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.5.5}
+By finding constraint equations, give a Cartesian equation of each plane.
+(a) $\mathbf{x}=s(1,-2,-2)+t(2,0,-1)$;
+(b) $\mathbf{x}=(1,2,3)+s(1,-2,-2)+t(2,0,-1)$;
+(c) $\mathbf{x}=(4,2,1)+s(1,0,1)+t(1,2,-1)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.5.6}
+Let $A$ be a $3\times4$ matrix with
+$A(1,2,-1,4)^T=(0,2,3)^T$ and $A(1,1,3,1)^T=(1,2,-2)^T$. Find a vector
+$\mathbf{x}\in\mathbb{R}^4$ with $A\mathbf{x}=(1,0,1)^T$. Explain your
+reasoning. (Hint: Check the two right side vectors.)
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.5.7}
+Let $A$ be an $m\times n$ matrix. Prove or give a counterexample: if
+$A\mathbf{x}=\mathbf{0}$ has only the trivial solution, then
+$A\mathbf{x}=\mathbf{b}$ always has a unique solution.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.5.8}
+Let $A$ and $B$ be $m\times n$ matrices. Prove or give a counterexample:
+if $A\mathbf{x}=\mathbf{0}$ and $B\mathbf{x}=\mathbf{0}$ have the same
+solutions, then the vectors $\mathbf{b}$ for which $A\mathbf{x}=\mathbf{b}$
+is consistent form the same set as those for $B\mathbf{x}=\mathbf{b}$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.5.9}
+In each case, give positive integers $m$ and $n$ and an $m\times n$
+matrix $A$ with the stated property, or explain why none exists.
+(a) $A\mathbf{x}=\mathbf{b}$ is inconsistent for every $\mathbf{b}$.
+(b) $A\mathbf{x}=\mathbf{b}$ has one solution for every $\mathbf{b}$.
+(c) $A\mathbf{x}=\mathbf{b}$ has infinitely many solutions for every
+$\mathbf{b}$.
+(d) $A\mathbf{x}=\mathbf{b}$ is inconsistent for some $\mathbf{b}$ and
+has infinitely many solutions whenever it is consistent.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.5.10}
+Let $A$ be an $m\times n$ matrix with row vectors $A_1,\dots,A_m$.
+Suppose $c_1A_1+\cdots+c_mA_m=\mathbf{0}$ for some scalars $c_i$ that are
+not all zero. Show that $\operatorname{rank}(A)<m$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.5.11}
+Let $A$ be an $m\times n$ matrix with column vectors
+$\mathbf{a}_1,\dots,\mathbf{a}_n$. Suppose
+$c_1\mathbf{a}_1+\cdots+c_n\mathbf{a}_n=\mathbf{0}$ for some scalars
+$c_i$ that are not all zero. Show that $\operatorname{rank}(A)<n$.
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:1.5.1}: Solve $x_1+2x_3=3$, $x_2+x_3=0$,
+        $2x_1+x_2+x_3=-2$. Then $x_2=-x_3$ and $x_1=3-2x_3$. Substitute
+        into the third equation: $6-4x_3-x_3+x_3=-2$, so $x_3=2$,
+        $x_2=-2$, $x_1=-1$. The combination is
+        $-\mathbf{v}_1-2\mathbf{v}_2+2\mathbf{v}_3$.
+  \item \ref{exr:1.5.2}: (a) Put
+        $\mathbf{b}=a\mathbf{v}_1+b\mathbf{v}_2+c\mathbf{v}_3$. The
+        first and third coordinates both give $a+c=1$. The second and
+        fourth give $-b-2c=1$ and $-2a+b=1$. These equations are
+        inconsistent, so $(1,1,1,1)$ is not in the span.
+        (b) The same equations with right side $(1,-1,1,-1)$ give
+        $a+c=1$, $b+2c=1$, and $2a-b=1$. Taking $c=0$ gives $a=1$,
+        $b=1$. So $\mathbf{b}=\mathbf{v}_1+\mathbf{v}_2$.
+        (c) The first and third coordinates give $a+c=1$ and $a+c=0$.
+        This is impossible, so $(1,1,0,-2)$ is not in the span.
+  \item \ref{exr:1.5.3}: (a) The second row is twice the first and the
+        third is minus three times the first. The rank is $1$, so there
+        are two constraints: $b_2=2b_1$ and $b_3=-3b_1$.
+        (b) The rank is $2$. A vector $(1,-3,2)$ is orthogonal to both
+        rows, so the constraint is $b_1-3b_2+2b_3=0$.
+  \item \ref{exr:1.5.5}: (a) A normal vector is orthogonal to
+        $(1,-2,-2)$ and $(2,0,-1)$. Solving the two dot product equations
+        gives $\mathbf{a}=(2,-3,4)$, so $2x_1-3x_2+4x_3=0$. For (b),
+        the right side is $(2,-3,4)\cdot(1,2,3)=8$, so the equation is
+        $2x_1-3x_2+4x_3=8$.
+  \item \ref{exr:1.5.7}: False. Take $A=\begin{pmatrix}1\\0\end{pmatrix}$.
+        Then $A\mathbf{x}=\mathbf{0}$ has only $x_1=0$, but
+        $A\mathbf{x}=(0,1)^T$ has no solution. The system is consistent
+        only for $\mathbf{b}$ in the column span.
+  \item \ref{exr:1.5.10}: The given linear relation between the rows
+        means that one row is a combination of the others. Row operations
+        do not change the row span. In an echelon form one row must become
+        zero, so the number of nonzero rows is at most $m-1$.
+  \item \ref{exr:1.5.11}: If the columns are dependent, take the
+        coefficients $c_i$ from the relation and let $\mathbf{c}$ be the
+        vector with entries $c_i$. Then $A\mathbf{c}=\mathbf{0}$ and
+        $\mathbf{c}\ne\mathbf{0}$. So the homogeneous system has a
+        nontrivial solution and there is at least one free variable. Thus
+        $r<n$.
+\end{itemize}
+
+\section{Some Applications}
+\label{sec:1.6}
+
+We end the chapter with simple applications of linear systems. Later
+chapters treat matrices as functions and give more applications.
+
+\subsection{Curve fitting}
+
+\begin{example}
+\label{ex:1.33}
+We want the equation of the line through the points $(1,1)$, $(2,5)$,
+and $(-2,-11)$. Write the line as $y=mx+b$. Substituting the three
+points gives
+\[
+  m+b=1,\qquad 2m+b=5,\qquad -2m+b=-11.
+\]
+The augmented matrix reduces as follows:
+\[
+  \left(\begin{array}{cc|c}
+    1&1&1\\
+    2&1&5\\
+    -2&1&-11
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cc|c}
+    1&1&1\\
+    0&-1&3\\
+    0&3&-9
+  \end{array}\right)
+  \sim
+  \left(\begin{array}{cc|c}
+    1&0&4\\
+    0&1&-3\\
+    0&0&0
+  \end{array}\right).
+\]
+Thus $m=4$ and $b=-3$. The line is $y=4x-3$. All three points lie on
+this line.
+\end{example}
+
+In general, three points may not lie on a line. Then the system may be
+inconsistent. Chapter 4 shows how to find the line that gives the best
+fit in that case. For three points that do not lie on one line, there is
+a quadratic curve $y=ax^2+bx+c$ through them, provided no two points have the
+same $x$-coordinate.
+
+\begin{example}
+\label{ex:1.34}
+Find the quadratic curve $y=ax^2+bx+c$ through $(0,3)$, $(2,-5)$, and $(7,10)$.
+Substituting the points gives
+\[
+  c=3,\qquad 4a+2b+c=-5,\qquad 49a+7b+c=10.
+\]
+Put $c=3$. The remaining equations are
+\[
+  2a+b=-4,\qquad 7a+b=1.
+\]
+Subtract to get $5a=5$, so $a=1$. Then $b=-6$. Thus the quadratic curve is
+\[
+  y=x^2-6x+3.
+\]
+\end{example}
+
+More generally, $n+1$ points in the plane with distinct $x$-coordinates
+determine a polynomial of degree at most $n$. We prove this in Chapter 3
+with the Lagrange interpolation formula.
+
+\subsection{Balancing chemical equations}
+
+\begin{example}
+\label{ex:1.35}
+Consider the chemical equation
+\[
+  a\,\mathrm{H}_2\mathrm{O}+b\,\mathrm{Fe}
+  \;\longrightarrow\;
+  c\,\mathrm{Fe(OH)}_3+d\,\mathrm{H}_2.
+\]
+We want the smallest positive integers $a,b,c,d$ for which the numbers of
+atoms of each element agree on both sides. Counting H, O, and Fe atoms
+gives
+\[
+  2a=3c+2d,\qquad a=3c,\qquad b=c.
+\]
+Rewrite this as a homogeneous system:
+\[
+  2a-3c-2d=0,\qquad a-3c=0,\qquad b-c=0.
+\]
+The coefficient matrix reduces to
+\[
+  \begin{pmatrix}
+    2&0&-3&-2\\
+    1&0&-3&0\\
+    0&1&-1&0
+  \end{pmatrix}
+  \sim
+  \begin{pmatrix}
+    1&0&0&-2\\
+    0&1&0&-\frac32\\
+    0&0&1&-\frac32
+  \end{pmatrix}.
+\]
+So $a=2d$, $b=\frac32d$, and $c=\frac32d$. The smallest positive integer
+solution comes from $d=3$. Then $a=6$ and $b=c=2$. The balanced equation
+is
+\[
+  6\,\mathrm{H}_2\mathrm{O}+2\,\mathrm{Fe}
+  \;\longrightarrow\;
+  2\,\mathrm{Fe(OH)}_3+3\,\mathrm{H}_2.
+\]
+\end{example}
+
+\subsection{Electric circuits}
+
+The basic relation in a circuit is Ohm's Law:
+\[
+  V=IR,
+\]
+where $V$ is the voltage drop in volts, $I$ is the current in amps, and
+$R$ is the resistance in ohms. For example, a $12$-volt battery creates
+a current of $6$ amps in a wire with a $2$-ohm resistor.
+
+For a network of wires, Kirchhoff's laws give linear equations. The first
+law says that the total current entering a node equals the total current
+leaving the node. The second law says that the sum of the voltage drops
+around any loop is zero. Each wire with resistance $R_j$ and current $I_j$
+contributes $I_jR_j$ to the sum.
+
+\begin{example}
+\label{ex:1.36}
+In a network with three nodes, Kirchhoff's first law gives
+\[
+  I_1-I_2-I_3=0,\quad
+  I_3-I_4-I_5=0,\quad
+  -I_1+I_2+I_4+I_5=0.
+\]
+The third equation is the sum of the first two with a sign change, so it
+contains no new information. There are fewer equations than unknowns, so
+the system has infinitely many solutions. A second set of equations from
+three loops gives
+\[
+  R_1I_1+R_3I_3+R_5I_5=V,\quad
+  R_2I_2-R_3I_3-R_4I_4=0,\quad
+  R_4I_4-R_5I_5=0.
+\]
+Together these five equations determine the five currents.
+\end{example}
+
+\begin{example}
+\label{ex:1.37}
+Take $R_1=R_3=R_4=2$, $R_2=R_5=4$, and $V=210$. The system is
+\[
+  \begin{aligned}
+    I_1-I_2-I_3&=0,\\
+    I_3-I_4-I_5&=0,\\
+    2I_1+2I_3+4I_5&=210,\\
+    4I_2-2I_3-2I_4&=0,\\
+    2I_4-4I_5&=0.
+  \end{aligned}
+\]
+Gaussian elimination gives
+\[
+  I_1=55,\quad I_2=25,\quad I_3=30,\quad I_4=20,\quad I_5=10.
+\]
+For example, the last equation gives $I_4=2I_5$. Substituting into the
+fourth gives $4I_2=2I_3+4I_5$. The reader can check the rest by
+back-substitution.
+\end{example}
+
+The same method applies to water pipes, trucking networks, and many other
+systems where a quantity is conserved along a network.
+
+\subsection{Difference equations and discrete dynamical systems}
+
+A difference equation relates a sequence at time $k$ to the same
+sequence at time $k+1$.
+
+\begin{example}
+\label{ex:1.38}
+Let $x_k$ be the population on day $k$. If the increase from day $k$ to
+day $k+1$ is $\alpha x_k$, then
+\[
+  x_{k+1}-x_k=\alpha x_k,
+  \qquad\text{or}\qquad
+  x_{k+1}=(1+\alpha)x_k.
+\]
+If the starting value is $x_0$, then $x_k=(1+\alpha)^k x_0$.
+
+Now let $c_k$ and $m_k$ be the numbers of cats and mice in month $k$.
+Suppose that
+\[
+  c_{k+1}=0.7c_k+0.2m_k,\qquad
+  m_{k+1}=-0.6c_k+1.4m_k.
+\]
+Let
+\[
+  \mathbf{x}_k=\begin{pmatrix}c_k\\m_k\end{pmatrix}.
+\]
+Then
+\[
+  \mathbf{x}_{k+1}
+   =\begin{pmatrix}0.7&0.2\\-0.6&1.4\end{pmatrix}\mathbf{x}_k.
+\]
+Starting from $(10,25)^T$, the populations grow. Starting from $(60,87)^T$,
+the mice become negative after about $25$ months. This example is
+facetious, but similar models describe real ecological systems. We study
+it fully in Chapter 6.
+\end{example}
+
+A single species with a longer life span also leads to a matrix model.
+Divide the population into age groups $p_1,\dots,p_5$. Let $b_i$ be the
+birth rate for group $i$ and $r_i$ the fraction that moves from group $i$
+to group $i+1$. Then
+\[
+  \begin{aligned}
+    p_1(k+1)&=b_1p_1(k)+b_2p_2(k)+\cdots+b_5p_5(k),\\
+    p_2(k+1)&=r_1p_1(k),\\
+    p_3(k+1)&=r_2p_2(k),\\
+    p_4(k+1)&=r_3p_3(k),\\
+    p_5(k+1)&=r_4p_4(k).
+  \end{aligned}
+\]
+In matrix form, $\mathbf{x}_{k+1}=A\mathbf{x}_k$, where
+\[
+  A=\begin{pmatrix}
+    b_1&b_2&b_3&b_4&b_5\\
+    r_1&0&0&0&0\\
+    0&r_2&0&0&0\\
+    0&0&r_3&0&0\\
+    0&0&0&r_4&0
+  \end{pmatrix}.
+\]
+This is a \emph{Leslie matrix}, named after P. H. Leslie.
+
+\begin{example}
+\label{ex:1.39}
+A flour beetle passes through three stages: larva, pupa, and adult. Let
+$L(k)$, $P(k)$, and $A(k)$ be the populations of the three stages after
+$2k$ weeks. Then
+\[
+  \begin{pmatrix}L(k+1)\\P(k+1)\\A(k+1)\end{pmatrix}
+  =
+  \begin{pmatrix}
+    0&0&b\\
+    r_1&0&0\\
+    0&r_2&s
+  \end{pmatrix}
+  \begin{pmatrix}L(k)\\P(k)\\A(k)\end{pmatrix}.
+\]
+Here $b$ is the birth rate, $r_1$ and $r_2$ are the rates of leaving the
+larva and pupa stages, and $s$ is the adult survival rate. Take
+$b=0.9$, $r_1=0.9$, $r_2=0.8$, $s=0.4$, and start with
+$L(0)=P(0)=0$, $A(0)=100$. After $50$ periods the populations are about
+$(114,100,129)$. If we lower $r_1$ to $0.6$, the populations stay small.
+So a treatment that reduces $r_1$ can control this pest.
+\end{example}
+
+\begin{example}
+\label{ex:1.40}
+Fred and Barney play a long series of games. When Fred wins a game, he
+wins the next game with probability $0.60$. When Barney wins a game, he
+wins the next game with probability $0.55$. Let $p_k$ be the probability
+that Fred wins game $k$ and let $q_k=1-p_k$ be the probability that
+Barney wins game $k$. Then
+\[
+  p_{k+1}=0.60p_k+0.45q_k,\qquad
+  q_{k+1}=0.40p_k+0.55q_k.
+\]
+In matrix form,
+\[
+  \begin{pmatrix}p_{k+1}\\q_{k+1}\end{pmatrix}
+   =\begin{pmatrix}0.60&0.45\\0.40&0.55\end{pmatrix}
+    \begin{pmatrix}p_k\\q_k\end{pmatrix}.
+\]
+If Fred wins the first game, then $(p_1,q_1)=(1,0)$. The first few
+vectors are
+\[
+  \mathbf{x}_2=(0.60,0.40)^T,\quad
+  \mathbf{x}_3=(0.540,0.460)^T,\quad
+  \mathbf{x}_4=(0.531,0.469)^T.
+\]
+After $10$ games the vector is about $(0.52941,0.47059)^T$. If Barney
+wins the first game, then $\mathbf{x}_1=(0,1)^T$, and after $10$ games
+the vector is again about $(0.52941,0.47059)^T$. Thus the first game has
+little effect in the long run. The limiting vector $\mathbf{x}_\infty$
+satisfies $A\mathbf{x}_\infty=\mathbf{x}_\infty$. Such a vector is
+called an eigenvector. We study eigenvectors in Chapter 6.
+\end{example}
+
+\begin{example}
+\label{ex:1.41}
+The Fibonacci sequence starts
+\[
+  1,1,2,3,5,8,13,21,34,55,89,144,\dots
+\]
+Each term from the third one is the sum of the previous two. Form vectors
+from consecutive terms:
+\[
+  \mathbf{x}_k=\begin{pmatrix}a_k\\a_{k+1}\end{pmatrix}.
+\]
+Since $a_{k+2}=a_k+a_{k+1}$,
+\[
+  \mathbf{x}_{k+1}
+   =\begin{pmatrix}a_{k+1}\\a_{k+2}\end{pmatrix}
+   =\begin{pmatrix}0&1\\1&1\end{pmatrix}
+     \begin{pmatrix}a_k\\a_{k+1}\end{pmatrix}
+   =\begin{pmatrix}0&1\\1&1\end{pmatrix}\mathbf{x}_k.
+\]
+So repeated multiplication by this fixed matrix produces the sequence.
+Chapter 6 gives a closed formula for $a_k$.
+\end{example}
+
+\section*{Exercises 1.6}
+\label{sec:1.6.ex}
+
+\begin{exercise}
+\label{exr:1.6.1}
+A and B are alloys of silver and copper. A mixture of $5$ parts A and
+$3$ parts B is $52\%$ silver. A mixture of $5$ parts A and $11$ parts B
+is $42\%$ silver. Find the percentage of silver in A and in B.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.6.2}
+Two containers A and B hold mixtures of alcohol and water. A mixture of
+$3$ parts from A and $2$ parts from B is $40\%$ alcohol. A mixture of
+$1$ part from A and $2$ parts from B is $32\%$ alcohol. Find the
+percentage of alcohol in A and in B.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.6.3}
+Find the quadratic curve $y=ax^2+bx+c$ through $(-1,9)$, $(1,-1)$, and
+$(2,3)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.6.4}
+Find the quadratic curve $y=ax^2+bx+c$ through $(-2,-6)$, $(1,6)$, and
+$(3,4)$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.6.5}
+Let $P_i=(x_i,y_i)$ for $i=1,2,3$ with $x_1,x_2,x_3$ distinct. Show that
+the equation
+\[
+  \begin{pmatrix}
+    x_1^2&x_1&1\\
+    x_2^2&x_2&1\\
+    x_3^2&x_3&1
+  \end{pmatrix}
+  \begin{pmatrix}a\\b\\c\end{pmatrix}
+  =\begin{pmatrix}y_1\\y_2\\y_3\end{pmatrix}
+\]
+has a unique solution.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.6.6}
+Use Gaussian elimination to balance the chemical equation
+\[
+  a\,\mathrm{Cl}_2+b\,\mathrm{KOH}
+  \;\longrightarrow\;
+  c\,\mathrm{KCl}+d\,\mathrm{KClO}_3+e\,\mathrm{H}_2\mathrm{O}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.6.7}
+A circuit has three loops with currents $I_1,I_2,I_3$ and resistances
+$2,4,6$ ohms. The equations are
+\[
+  I_1+I_2+I_3=0,\quad
+  2I_1+4I_2=9,\quad
+  4I_2-6I_3=0.
+\]
+Find the currents.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.6.8}
+Suppose a population satisfies
+\[
+  \mathbf{x}_{k+1}
+   =\begin{pmatrix}0.8&0.3\\0.2&0.7\end{pmatrix}\mathbf{x}_k
+\]
+with $\mathbf{x}_0=(100,50)^T$. Find $\mathbf{x}_1$ and
+$\mathbf{x}_2$.
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.6.9}
+Find a stable age distribution $\mathbf{x}$ with $A\mathbf{x}=\mathbf{x}$
+for the Leslie matrix
+\[
+  A=\begin{pmatrix}
+    0&0&8\\
+    2&0&0\\
+    0&1&0
+  \end{pmatrix}.
+\]
+\end{exercise}
+
+\begin{exercise}
+\label{exr:1.6.10}
+Find numbers $a,b,c,d,e,f$ so that the five points $(0,2)$, $(-3,0)$,
+$(1,5)$, $(1,1)$, and $(-1,1)$ lie on the curve
+\[
+  ax^2+bxy+cy^2+dx+ey+f=0.
+\]
+\end{exercise}
+
+\subsection*{Selected answers}
+
+\begin{itemize}
+  \item \ref{exr:1.6.1}: Let $x$ and $y$ be the silver fractions in A
+        and B. Then $5x+3y=8(0.52)=4.16$ and
+        $5x+11y=16(0.42)=6.72$. Subtract to get $8y=2.56$, so
+        $y=0.32$. Then $5x=4.16-0.96=3.20$, so $x=0.64$. Thus A is
+        $64\%$ silver and B is $32\%$ silver.
+  \item \ref{exr:1.6.3}: Substituting the three points gives
+        $a-b+c=9$, $a+b+c=-1$, $4a+2b+c=3$. Subtracting the first two
+        gives $2b=-10$, so $b=-5$. Then $a+c=4$ and $4a+c=13$. Thus
+        $3a=9$, $a=3$, $c=1$. The quadratic curve is $y=3x^2-5x+1$.
+  \item \ref{exr:1.6.5}: The determinant of the coefficient matrix is
+        the Vandermonde determinant
+        $(x_2-x_1)(x_3-x_1)(x_3-x_2)$. Since the $x_i$ are distinct, this
+        determinant is not zero. So the matrix is nonsingular and the
+        system has a unique solution.
+  \item \ref{exr:1.6.6}: Comparing atoms gives
+        $2a=c+d$ for Cl, $b=c+d$ for K, $b=3d+e$ for O, and $b=2e$
+        for H. From the last two equations, $e=3d$ and $b=6d$. Then
+        $c=5d$ and $a=3d$. Taking $d=1$ gives the smallest positive
+        integers $a=3$, $b=6$, $c=5$, $d=1$, $e=3$.
+  \item \ref{exr:1.6.7}: From the third equation, $2I_2=3I_3$, so
+        $I_2=\frac32I_3$. Substitute into the first and second equations.
+        Then $I_1=-\frac52I_3$ and $-5I_3+6I_3=9$, so $I_3=9$,
+        $I_2=\frac{27}{2}$, $I_1=-\frac{45}{2}$.
+  \item \ref{exr:1.6.8}: $\mathbf{x}_1=(95,55)^T$ and
+        $\mathbf{x}_2=(92.5,57.5)^T$.
+  \item \ref{exr:1.6.9}: Solve $(A-I)\mathbf{x}=\mathbf{0}$. The
+        equations are $8x_3=x_1$, $2x_1=x_2$, and $x_2=x_3$. The last two
+        give $x_3=x_2=2x_1=16x_3$, so $15x_3=0$. Thus only the zero vector
+        works. The matrix has no nonzero stable age distribution with
+        eigenvalue $1$.
+\end{itemize}
+
+\section*{Historical notes}
+\label{sec:1.7}
+
+The idea of a vector as a quantity with size and direction came from the
+study of forces. Isaac Newton described forces in this way in his
+\emph{Principia} (1687). Earlier, René Descartes and Pierre de Fermat
+developed analytic geometry. Lagrange and Poinsot later used arrows to
+study mechanics.
+
+Systems of linear equations are older. The \emph{Nine Chapters of the
+Mathematical Art}, written in China around $200$--$100$ BCE, contains a
+method for solving a system of three equations by elimination. The
+problem asks for the sizes of bundles of three kinds of corn. The
+solution uses a rectangular array of numbers and column operations, which
+is close to modern matrix methods. Carl Friedrich Gauss developed the
+algorithm now called Gaussian elimination while studying the orbits of
+asteroids. Wilhelm Jordan extended it in 1888 to clear entries above the
+pivots as well. Today computers use related methods to solve very large
+systems.
