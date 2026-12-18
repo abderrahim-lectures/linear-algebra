@@ -637,6 +637,34 @@ which is spanned by $(1,1)$. This space has dimension $1$. Thus there is no
 basis of eigenvectors, and $A$ is not diagonalizable.
 \end{example}
 
+Figure~\ref{fig:ch6-defective} shows the single eigenline of $A$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.15,>=stealth]
+  \draw[->] (-1.6,0) -- (2.8,0) node[right] {$x_1$};
+  \draw[->] (0,-1.9) -- (0,2.9) node[above] {$x_2$};
+  \draw[dashed,blue!60!black] (-1.4,-1.4) -- (2.5,2.5)
+    node[right] {$E(2)$};
+  \draw[->,very thick,red!70!black] (0,0) -- (1,1)
+    node[above left] {$\mathbf{v}_1=(1,1)$};
+  \draw[->,thick,red!70!black] (0,0) -- (2,2)
+    node[above right] {$2\mathbf{v}_1$};
+  \draw[->,thick,blue!60!black] (0,0) -- (1,0)
+    node[above] {$\mathbf{v}_2=(1,0)$};
+  \draw[->,very thick,green!45!black] (0,0) -- (1,-1)
+    node[below] {$A\mathbf{v}_2$};
+  \draw[dashed,gray] (0,0) -- (2,0);
+  \draw[dashed,gray] (2,0) -- (1,-1) node[midway,right] {$-\mathbf{v}_1$};
+\end{tikzpicture}
+\caption{The matrix $A=\begin{pmatrix}1&1\\-1&3\end{pmatrix}$ of
+Example~\ref{ex:6.22} has one eigenline
+$E(2)=\operatorname{span}(1,1)$. For $\mathbf{v}_2=(1,0)$,
+$A\mathbf{v}_2=(1,-1)=2\mathbf{v}_2-\mathbf{v}_1$, so no basis of
+eigenvectors exists.}
+\label{fig:ch6-defective}
+\end{figure}
+
 \begin{example}
 \label{ex:6.23}
 Let
@@ -1351,6 +1379,44 @@ orthogonal. After dividing by their lengths, we get the orthonormal basis
 With $Q=(\mathbf{q}_1\ \mathbf{q}_2)$ we have $Q^{\top}AQ=\operatorname{diag}(2,-3)$.
 \end{example}
 
+Figure~\ref{fig:ch6-spectral} shows how $A$ sends the unit circle to an
+ellipse with axes along $\mathbf{q}_1$ and $\mathbf{q}_2$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.5cm, height=8.5cm,
+  axis equal image,
+  axis lines=middle,
+  xmin=-3.8, xmax=3.8, ymin=-3.8, ymax=3.8,
+  xlabel={$x_1$}, ylabel={$x_2$},
+  grid=both, grid style={gray!15},
+  tick label style={font=\small},
+  label style={font=\small},
+]
+  \addplot[domain=0:360, samples=120, dashed, gray, thick]
+    ({cos(x)},{sin(x)});
+  \addplot[domain=0:360, samples=120, thick, blue!70!black]
+    ({cos(x)+2*sin(x)},{2*cos(x)-2*sin(x)});
+  \addplot[domain=-2.4:2.4, samples=2, dashed, gray]
+    ({0.8944*x},{0.4472*x});
+  \addplot[domain=-2.4:2.4, samples=2, dashed, gray]
+    ({-0.4472*x},{0.8944*x});
+  \draw[->,thick,red!70!black] (axis cs:0,0) -- (axis cs:1.7889,0.8944)
+    node[above right] {$2\mathbf{q}_1$};
+  \draw[->,thick,orange!80!black] (axis cs:0,0) -- (axis cs:1.3416,-2.6833)
+    node[below right] {$-3\mathbf{q}_2$};
+\end{axis}
+\end{tikzpicture}
+\caption{The symmetric matrix $A=\begin{pmatrix}1&2\\2&-2\end{pmatrix}$
+of Example~\ref{ex:6.37} maps the unit circle (dashed) to an ellipse.
+The semi-axes have lengths $2$ and $3$ along the orthogonal
+eigenvectors $\mathbf{q}_1$ and $\mathbf{q}_2$
+(Theorem~\ref{thm:6.38}).}
+\label{fig:ch6-spectral}
+\end{figure}
+
 The next result extends this calculation to every dimension. Its name
 comes from the word \emph{spectrum}, which describes the decomposition of
 light into its colors.
@@ -1543,6 +1609,44 @@ This is a hyperbolic curve in the $y_1y_2$-coordinates. Those coordinates use
 the columns of $Q$ as basis vectors. To draw this curve in the original
 coordinates, draw the axes along $\mathbf{q}_1$ and $\mathbf{q}_2$.
 \end{example}
+
+Figure~\ref{fig:ch6-hyperbola} draws this hyperbola and its rotated axes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.5cm, height=8.5cm,
+  axis equal image,
+  axis lines=middle,
+  xmin=-4.2, xmax=4.2, ymin=-4.2, ymax=4.2,
+  xlabel={$x_1$}, ylabel={$x_2$},
+  grid=both, grid style={gray!15},
+  tick label style={font=\small},
+  label style={font=\small},
+]
+  \addplot[domain=-2.4:2.4, samples=90, thick, blue!70!black]
+    ({(2*sqrt(3+1.5*x^2)-x)/sqrt(5)},
+     {(sqrt(3+1.5*x^2)+2*x)/sqrt(5)});
+  \addplot[domain=-2.4:2.4, samples=90, thick, blue!70!black]
+    ({(-2*sqrt(3+1.5*x^2)-x)/sqrt(5)},
+     {(-sqrt(3+1.5*x^2)+2*x)/sqrt(5)});
+  \addplot[domain=-2.2:2.2, samples=2, dashed, gray]
+    ({(2*sqrt(1.5)*x-x)/sqrt(5)},{(sqrt(1.5)*x+2*x)/sqrt(5)});
+  \addplot[domain=-2.2:2.2, samples=2, dashed, gray]
+    ({(-2*sqrt(1.5)*x-x)/sqrt(5)},{(-sqrt(1.5)*x+2*x)/sqrt(5)});
+  \draw[->,thick,red!70!black] (axis cs:0,0) -- (axis cs:2.6833,1.3416)
+    node[right] {$\mathbf{q}_1$};
+  \draw[->,thick,orange!80!black] (axis cs:0,0) -- (axis cs:-1.3416,2.6833)
+    node[above left] {$\mathbf{q}_2$};
+\end{axis}
+\end{tikzpicture}
+\caption{The hyperbola $x_1^2+4x_1x_2-2x_2^2=6$ of Example~\ref{ex:6.41}
+in the original coordinates. Its axes are the eigenvectors
+$\mathbf{q}_1$ and $\mathbf{q}_2$ of $A$. The dashed lines are the
+asymptotes of $y_1^2/3-y_2^2/2=1$.}
+\label{fig:ch6-hyperbola}
+\end{figure}
 
 In general, a quadratic equation in two variables has the form
 \[

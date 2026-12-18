@@ -110,6 +110,52 @@ Each set below fails at least one criterion.
 \end{enumerate}
 \end{example}
 
+Figure~\ref{fig:ch3-non-subspaces} draws the three sets of
+Example~\ref{ex:3.3}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.72,>=stealth]
+  \draw[->] (-1.6,0) -- (1.6,0) node[right] {$x_1$};
+  \draw[->] (0,-0.7) -- (0,2.4) node[above] {$x_2$};
+  \draw[thick,blue!60!black] (-1.2,-1.4) -- (0.7,2.4);
+  \node[above right] at (0.45,2.1) {$x_2=2x_1+1$};
+  \fill (0,0) circle (1.5pt) node[below left] {$0$};
+  \node[below] at (0,-2.2) {(a)};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=0.72,>=stealth]
+  \draw[thick,blue!60!black] (-1.8,0) -- (1.8,0);
+  \draw[thick,blue!60!black] (0,-1.8) -- (0,1.8);
+  \draw[->,thick,red!70!black] (0,0) -- (1.2,0)
+    node[below] {$v=(1,0)$};
+  \draw[->,thick,red!70!black] (0,0) -- (0,1.2)
+    node[left] {$w=(0,1)$};
+  \draw[->,dashed,thick,green!45!black] (0,0) -- (1.2,1.2);
+  \fill (1.2,1.2) circle (2pt);
+  \node[right] at (1.25,1.2) {$v+w$};
+  \node[below] at (0,-2.2) {(b)};
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}[scale=0.72,>=stealth]
+  \fill[blue!8] (-1.8,0) rectangle (1.8,1.8);
+  \draw[->] (-1.9,0) -- (1.9,0) node[right] {$x_1$};
+  \draw[->] (0,-1.9) -- (0,1.9) node[above] {$x_2$};
+  \draw[thick,blue!60!black] (-1.8,0) -- (1.8,0);
+  \draw[->,thick,red!70!black] (0,0) -- (0,1.2)
+    node[left] {$v=(0,1)$};
+  \draw[->,thick,orange!80!black] (0,0) -- (0,-1.2)
+    node[left] {$(-2)v$};
+  \node at (1.1,1.55) {$x_2\geq0$};
+  \node[below] at (0,-2.2) {(c)};
+\end{tikzpicture}
+\caption{Three sets from Example~\ref{ex:3.3} that are not subspaces.
+(a) The line $x_2=2x_1+1$ misses the origin.
+(b) The axes contain $(1,0)$ and $(0,1)$ but not their sum.
+(c) The half-plane $x_2\geq0$ contains $(0,1)$ but not $(-2)(0,1)$.}
+\label{fig:ch3-non-subspaces}
+\end{figure}
+
 \begin{proposition}[The nullspace is a subspace]
 \label{prop:3.5}
 Let $A$ be an $m\times n$ matrix, and let
@@ -1176,6 +1222,38 @@ $v=c_1v_1+\cdots+c_kv_k$, the scalars $c_1,\dots,c_k$ are the
 \emph{coordinates} of $v$ with respect to the ordered basis.
 \end{definition}
 
+Figure~\ref{fig:ch3-coordinates} shows the coordinates $c_1,c_2$ of a
+vector in a basis $\{v_1,v_2\}$ of $\mathbb{R}^2$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.25,>=stealth]
+  \draw[->] (-0.3,0) -- (3.3,0) node[right] {$x_1$};
+  \draw[->] (0,-0.3) -- (0,2.4) node[above] {$x_2$};
+  \coordinate (O) at (0,0);
+  \coordinate (V1) at (1.7,0.4);
+  \coordinate (V2) at (0.5,1.5);
+  \coordinate (C1) at (2.21,0.52);
+  \coordinate (C2) at (0.4,1.2);
+  \coordinate (X) at (2.61,1.72);
+  \draw[thick,blue!60!black,->] (O) -- (V1)
+    node[above left] {$\mathbf{v}_1$};
+  \draw[thick,blue!60!black,->] (O) -- (V2)
+    node[above left] {$\mathbf{v}_2$};
+  \draw[dashed] (C1) -- (X) -- (C2);
+  \draw[->,thick,red!70!black] (O) -- (C1)
+    node[below] {$c_1\mathbf{v}_1$};
+  \draw[->,thick,orange!80!black] (O) -- (C2)
+    node[left] {$c_2\mathbf{v}_2$};
+  \draw[->,very thick,green!45!black] (O) -- (X)
+    node[above right] {$\mathbf{x}$};
+\end{tikzpicture}
+\caption{Coordinates of a vector in a basis (Definition~\ref{def:3.44}).
+Here $\mathbf{x}=c_1\mathbf{v}_1+c_2\mathbf{v}_2$. The dashed
+parallelogram shows the two coordinate steps.}
+\label{fig:ch3-coordinates}
+\end{figure}
+
 \begin{example}[Computing coordinates]
 \label{ex:3.45}
 Let
@@ -1787,6 +1865,46 @@ one basis vector for each free variable. There are $n-r$ free variables,
 so $\dim\operatorname{N}(A)=n-r$. Finally, an echelon form has $m-r$
 zero rows, so the basis of Theorem~\ref{thm:3.59}(4) has $m-r$ vectors.
 \end{proof}
+
+Figure~\ref{fig:ch3-four-subspaces} summarizes the four fundamental
+subspaces, their dimensions and their orthogonality.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.9,>=stealth]
+  \fill[blue!10] (0,3) rectangle (4.6,6);
+  \fill[orange!12] (0,0) rectangle (4.6,3);
+  \fill[blue!10] (7.6,3) rectangle (12.2,6);
+  \fill[orange!12] (7.6,0) rectangle (12.2,3);
+  \draw[thick] (0,0) rectangle (4.6,6);
+  \draw[thick] (7.6,0) rectangle (12.2,6);
+  \draw[dashed] (0,3) -- (4.6,3);
+  \draw[dashed] (7.6,3) -- (12.2,3);
+  \node at (2.3,4.75) {$\operatorname{R}(A)$};
+  \node at (2.3,4.15) {$\dim = r$};
+  \node at (2.3,2.0) {$\operatorname{N}(A)$};
+  \node at (2.3,1.35) {$\dim = n-r$};
+  \node at (9.9,4.75) {$\operatorname{C}(A)$};
+  \node at (9.9,4.15) {$\dim = r$};
+  \node at (9.9,2.0) {$\operatorname{N}(A^\top)$};
+  \node at (9.9,1.35) {$\dim = m-r$};
+  \node[below] at (2.3,-0.15) {$\mathbb{R}^n$};
+  \node[below] at (9.9,-0.15) {$\mathbb{R}^m$};
+  \draw[->,thick] (4.75,4.55) -- (7.35,4.55) node[midway,above] {$A$};
+  \draw[->,thick] (4.75,1.5) -- (6.2,1.5) node[right] {$0$};
+  \node[anchor=east] at (4.52,3.25) {$\perp$};
+  \node[anchor=west] at (7.68,3.25) {$\perp$};
+\end{tikzpicture}
+\caption{The four fundamental subspaces of an $m\times n$ matrix $A$ of
+rank $r$ (Theorem~\ref{thm:3.61}). In $\mathbb{R}^n$,
+$\operatorname{R}(A)$ and $\operatorname{N}(A)$ are orthogonal
+complements of dimensions $r$ and $n-r$. In $\mathbb{R}^m$,
+$\operatorname{C}(A)$ and $\operatorname{N}(A^\top)$ are orthogonal
+complements of dimensions $r$ and $m-r$. The map $A$ sends
+$\operatorname{R}(A)$ onto $\operatorname{C}(A)$ and sends
+$\operatorname{N}(A)$ to $0$.}
+\label{fig:ch3-four-subspaces}
+\end{figure}
 
 \begin{corollary}[Nullity-rank theorem]
 \label{cor:3.62}

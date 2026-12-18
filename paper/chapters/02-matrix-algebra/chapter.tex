@@ -152,6 +152,40 @@ vectors $\mathbf{b}_1,\dots,\mathbf{b}_p$, then the $j$th column of $AB$
 is $A\mathbf{b}_j$. This connects the new definition with the product of
 a matrix and a vector from Chapter 1.
 
+Figure~\ref{fig:ch2-matrix-product} shows the entry $(AB)_{ij}$ as the
+dot product of row $i$ of $A$ and column $j$ of $B$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0,>=stealth]
+  \fill[blue!15] (0,0.62) rectangle (1.86,1.24);
+  \fill[orange!20] (3.22,0) rectangle (3.84,1.86);
+  \fill[green!20] (5.22,0.62) rectangle (5.84,1.24);
+  \draw (0,0) grid[step=0.62] (1.86,1.24);
+  \draw (2.6,0) grid[step=0.62] (3.84,1.86);
+  \draw (4.6,0) grid[step=0.62] (5.84,1.24);
+  \foreach \i/\y in {1/0.93,2/0.31}
+    \foreach \j/\x in {1/0.31,2/0.93,3/1.55}
+      \node[font=\scriptsize] at (\x,\y) {$a_{\i\j}$};
+  \foreach \i/\y in {1/1.55,2/0.93,3/0.31}
+    \foreach \j/\x in {1/2.91,2/3.53}
+      \node[font=\scriptsize] at (\x,\y) {$b_{\i\j}$};
+  \foreach \i/\y in {1/0.93,2/0.31}
+    \foreach \j/\x in {1/4.91,2/5.53}
+      \node[font=\scriptsize] at (\x,\y) {$c_{\i\j}$};
+  \node[below] at (0.93,-0.1) {$A$};
+  \node[below] at (3.22,-0.1) {$B$};
+  \node[below] at (5.22,-0.1) {$AB$};
+  \node[left] at (-0.08,0.93) {row $i$};
+  \node[above] at (3.53,1.96) {column $j$};
+  \node[above] at (5.53,1.34) {$c_{ij}$};
+\end{tikzpicture}
+\caption{Matrix multiplication (Definition~\ref{def:2.2}). The entry
+$(AB)_{ij}$ is the dot product of row $i$ of $A$ and column $j$ of $B$.
+In the picture, $i=1$ and $j=2$.}
+\label{fig:ch2-matrix-product}
+\end{figure}
+
 \begin{example}
 \label{ex:2.2}
 Let
@@ -964,6 +998,38 @@ two triangles are congruent. Hence
 $T_\theta(\mathbf{x}+\mathbf{y})=T_\theta(\mathbf{x})+T_\theta(\mathbf{y})$.
 The scalar property is clear. So $T_\theta$ is linear.
 \end{example}
+
+Figure~\ref{fig:ch2-rotation} shows the rotation $A_\theta$ acting on the
+standard basis and on the unit square.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.75,>=stealth]
+  \draw[->] (-1.2,0) -- (1.6,0) node[right] {$x_1$};
+  \draw[->] (0,-0.3) -- (0,1.6) node[above] {$x_2$};
+  \draw[gray,dashed,fill=gray!8] (0,0) -- (1,0) -- (1,1) -- (0,1)
+    -- cycle;
+  \draw[thick,blue!60!black,fill=blue!10,fill opacity=0.55]
+    (0,0) -- (0.5,0.866) -- (1.366,1.366) -- (-0.866,0.5) -- cycle;
+  \draw[->,thick,gray!70!black] (0,0) -- (1,0)
+    node[below] {$\mathbf{e}_1$};
+  \draw[->,thick,gray!70!black] (0,0) -- (0,1)
+    node[left] {$\mathbf{e}_2$};
+  \draw[->,very thick,red!70!black] (0,0) -- (0.5,0.866)
+    node[above right] {$A_\theta\mathbf{e}_1$};
+  \draw[->,very thick,orange!80!black] (0,0) -- (-0.866,0.5)
+    node[above left] {$A_\theta\mathbf{e}_2$};
+  \draw (0.38,0) arc (0:60:0.38);
+  \node at (0.52,0.16) {$\theta$};
+  \draw (0,0.38) arc (90:150:0.38);
+  \node at (-0.2,0.48) {$\theta$};
+\end{tikzpicture}
+\caption{The rotation matrix $A_\theta$ of Example~\ref{ex:2.11} sends
+$\mathbf{e}_1$ and $\mathbf{e}_2$ to $(\cos\theta,\sin\theta)$ and
+$(-\sin\theta,\cos\theta)$. The unit square turns through the angle
+$\theta$.}
+\label{fig:ch2-rotation}
+\end{figure}
 
 \begin{example}
 \label{ex:2.12}
@@ -2151,6 +2217,34 @@ $a_{ji}$. Thus the $i$th row of $A^T$ is the $i$th column of $A$. A
 square matrix $A$ is \emph{symmetric} when $A^T=A$. It is
 \emph{skew-symmetric} when $A^T=-A$.
 \end{definition}
+
+Figure~\ref{fig:ch2-transpose} shows how the transpose turns rows into
+columns.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0,>=stealth]
+  \fill[blue!15] (0,0.62) rectangle (1.86,1.24);
+  \fill[orange!20] (0.62,0) rectangle (1.24,1.24);
+  \fill[blue!15] (2.8,1.24) rectangle (3.42,1.86);
+  \fill[orange!20] (2.8,0.62) rectangle (4.04,1.24);
+  \draw (0,0) grid[step=0.62] (1.86,1.24);
+  \draw (2.8,0) grid[step=0.62] (4.04,1.86);
+  \foreach \i/\y in {1/0.93,2/0.31}
+    \foreach \j/\x in {1/0.31,2/0.93,3/1.55}
+      \node[font=\scriptsize] at (\x,\y) {$a_{\i\j}$};
+  \foreach \i/\y in {1/1.55,2/0.93,3/0.31}
+    \foreach \j/\x in {1/3.11,2/3.73}
+      \node[font=\scriptsize] at (\x,\y) {$a_{\j\i}$};
+  \draw[->,thick] (2.05,0.93) -- (2.62,0.93) node[midway,above] {$T$};
+  \node[below] at (0.93,-0.1) {$A$};
+  \node[below] at (3.42,-0.1) {$A^T$};
+\end{tikzpicture}
+\caption{The transpose of a $2\times3$ matrix. Row 1 of $A$ becomes
+column 1 of $A^T$ (blue). Column 2 of $A$ becomes row 2 of $A^T$
+(orange) (Definition~\ref{def:2.8}).}
+\label{fig:ch2-transpose}
+\end{figure}
 
 \begin{example}
 \label{ex:2.25}

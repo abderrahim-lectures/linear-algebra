@@ -138,6 +138,33 @@ $\mathbf{x}-\mathbf{y}=\mathbf{x}+(-\mathbf{y})$. If $A$ and $B$ are
 points and $O$ is the origin, then
 $\overrightarrow{AB}=\overrightarrow{OB}-\overrightarrow{OA}$.
 
+Figure~\ref{fig:ch1-vector-sum} shows the Parallelogram Law and the
+arrow for $\mathbf{x}-\mathbf{y}$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,>=stealth]
+  \coordinate (O) at (0,0);
+  \coordinate (X) at (2.4,0.5);
+  \coordinate (Y) at (0.9,1.6);
+  \coordinate (S) at (3.3,2.1);
+  \draw[gray,dashed] (X) -- (S) -- (Y);
+  \draw[->,thick,blue!60!black] (O) -- (X)
+    node[below right] {$\mathbf{x}$};
+  \draw[->,thick,blue!60!black] (O) -- (Y)
+    node[above left] {$\mathbf{y}$};
+  \draw[->,very thick,green!45!black] (O) -- (S)
+    node[above right] {$\mathbf{x}+\mathbf{y}$};
+  \draw[->,thick,red!70!black] (Y) -- (X)
+    node[below right] {$\mathbf{x}-\mathbf{y}$};
+\end{tikzpicture}
+\caption{The Parallelogram Law for addition. The arrows $\mathbf{x}$ and
+$\mathbf{y}$ from the origin add to the diagonal $\mathbf{x}+\mathbf{y}$.
+The arrow from the head of $\mathbf{y}$ to the head of $\mathbf{x}$ is
+$\mathbf{x}-\mathbf{y}$.}
+\label{fig:ch1-vector-sum}
+\end{figure}
+
 \begin{example}
 \label{ex:1.2}
 Let $A$ and $B$ be points in the plane. The midpoint $M$ of the segment
@@ -1030,6 +1057,37 @@ The \emph{projection} of $\mathbf{x}$ onto $\mathbf{y}$ is
 Write $\mathbf{x}_\parallel=\operatorname{proj}_{\mathbf{y}}\mathbf{x}$
 and $\mathbf{x}_\perp=\mathbf{x}-\mathbf{x}_\parallel$.
 \end{definition}
+
+Figure~\ref{fig:ch1-projection-angle} shows the two components and the
+angle $\theta$ between $\mathbf{x}$ and $\mathbf{y}$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0,>=stealth]
+  \draw[->] (-0.3,0) -- (4.3,0) node[right] {$x_1$};
+  \draw[->] (0,-0.3) -- (0,3.2) node[above] {$x_2$};
+  \coordinate (O) at (0,0);
+  \coordinate (Y) at (3.8,0);
+  \coordinate (X) at (2.2,2.4);
+  \coordinate (P) at (2.2,0);
+  \draw[->,very thick,green!45!black] (O) -- (Y)
+    node[below] {$\mathbf{y}$};
+  \draw[->,thick,blue!60!black] (O) -- (X)
+    node[above right] {$\mathbf{x}$};
+  \draw[->,very thick,red!70!black] (O) -- (P)
+    node[below] {$\mathbf{x}_\parallel=\operatorname{proj}_{\mathbf{y}}\mathbf{x}$};
+  \draw[->,thick,orange!80!black] (P) -- (X)
+    node[midway,right] {$\mathbf{x}_\perp$};
+  \draw (1.95,0) -- (1.95,0.25) -- (2.2,0.25);
+  \draw (0.9,0) arc (0:47.5:0.9);
+  \node at (1.22,0.32) {$\theta$};
+\end{tikzpicture}
+\caption{The projection of $\mathbf{x}$ onto $\mathbf{y}$ (Definition~\ref{def:1.8}).
+The vector $\mathbf{x}_\parallel$ is parallel to $\mathbf{y}$, and
+$\mathbf{x}_\perp$ is orthogonal to $\mathbf{y}$. The angle between
+$\mathbf{x}$ and $\mathbf{y}$ is $\theta$.}
+\label{fig:ch1-projection-angle}
+\end{figure}
 
 \begin{example}
 \label{ex:1.13}
@@ -2123,6 +2181,33 @@ So the solution sets are equal. Geometrically, if the two hyperplanes are
 the covers of a book, then their intersection is the spine. The equation
 $(\mathbf{a}+c\mathbf{b})\cdot\mathbf{x}=0$ describes a page. That page
 meets each cover in the same spine.
+
+Figure~\ref{fig:ch1-row-pages} shows a cross-section of the two covers
+and the page through the same spine.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.15,>=stealth]
+  \coordinate (O) at (0,0);
+  \draw[thick,blue!60!black] (-2.2,-1.27) -- (2.2,1.27);
+  \draw[thick,red!70!black] (-2.2,1.27) -- (2.2,-1.27);
+  \draw[thick,dashed,green!45!black] (0,-1.9) -- (0,1.9);
+  \fill (O) circle (2pt);
+  \draw[fill=white] (O) circle (4.5pt);
+  \fill (O) circle (1.2pt);
+  \node[below right] at (0.05,-0.05) {spine};
+  \node[right] at (2.15,1.35) {cover $\mathbf{a}\cdot\mathbf{x}=0$};
+  \node[right] at (2.15,-1.35) {cover $\mathbf{b}\cdot\mathbf{x}=0$};
+  \node[above] at (0,1.92)
+    {page $(\mathbf{a}+c\mathbf{b})\cdot\mathbf{x}=0$};
+\end{tikzpicture}
+\caption{A cross-section perpendicular to the spine. The two covers are
+the hyperplanes $\mathbf{a}\cdot\mathbf{x}=0$ and
+$\mathbf{b}\cdot\mathbf{x}=0$. The page
+$(\mathbf{a}+c\mathbf{b})\cdot\mathbf{x}=0$ passes through the same
+spine, so the intersection does not change.}
+\label{fig:ch1-row-pages}
+\end{figure}
 
 \begin{theorem}
 \label{thm:1.1}
@@ -3491,6 +3576,35 @@ Subtract to get $5a=5$, so $a=1$. Then $b=-6$. Thus the quadratic curve is
   y=x^2-6x+3.
 \]
 \end{example}
+
+Figure~\ref{fig:ch1-curve-fit} shows this quadratic curve and the three
+given points.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=9cm, height=7cm,
+  axis lines=middle,
+  xmin=-0.6, xmax=8.2, ymin=-7, ymax=13,
+  xlabel={$x$}, ylabel={$y$},
+  grid=both, grid style={gray!20},
+  tick label style={font=\small},
+  label style={font=\small},
+]
+  \addplot[domain=-0.3:7.3, samples=100, thick, blue!70!black]
+    {x^2-6*x+3};
+  \addplot[only marks, mark=*, mark size=2pt, red!80!black]
+    coordinates {(0,3) (2,-5) (7,10)};
+  \node[anchor=south west, font=\small] at (axis cs:0,3) {$(0,3)$};
+  \node[anchor=north east, font=\small] at (axis cs:2,-5) {$(2,-5)$};
+  \node[anchor=south west, font=\small] at (axis cs:7,10) {$(7,10)$};
+\end{axis}
+\end{tikzpicture}
+\caption{The quadratic curve $y=x^2-6x+3$ of Example~\ref{ex:1.34}
+through the points $(0,3)$, $(2,-5)$ and $(7,10)$.}
+\label{fig:ch1-curve-fit}
+\end{figure}
 
 More generally, $n+1$ points in the plane with distinct $x$-coordinates
 determine a polynomial of degree at most $n$. We prove this in Chapter 3

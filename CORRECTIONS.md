@@ -18,3 +18,13 @@ in Shifrin's book.
 - Chapter 1, Section 1.6: the selected answer for Exercise 1.6.5 now shows
   nonsingularity by row reduction, so the determinant is not used before
   Chapter 5.
+
+The v0.3 revision fixed one more error in the rewrite itself. It is not
+in Shifrin's book.
+
+- Chapter 7, Example 7.19: the product
+  $B=P\Lambda P^{-1}$ for the rotation through $\pi/3$ about $(1,0)$
+  has top-right entry $\tfrac12$, not $1$. The translation vector in the
+  display is $(\tfrac12,-\tfrac{\sqrt3}{2})$, not
+  $(1,-\sqrt3/2)$. With these entries $B(1,0,1)^\top=(1,0,1)^\top$, so
+  the point $(1,0)$ is fixed as the example states.

@@ -92,6 +92,9 @@ spanning
 submatrix
 submatrices
 subspace
+parallelograms
+eigenline
+hyperbola
 subspaces
 surjective
 surjection

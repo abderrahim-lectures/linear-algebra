@@ -335,6 +335,35 @@ In the basis $\{\mathbf{v}_1,\mathbf{v}_2\}$ the matrix is
 \]
 \end{example}
 
+Figure~\ref{fig:ch7-jordan} shows the basis
+$\{\mathbf{v}_1,\mathbf{v}_2\}$ and the action of $A$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,>=stealth]
+  \draw[->] (-0.4,0) -- (3.2,0) node[right] {$x_1$};
+  \draw[->] (0,-0.4) -- (0,4.7) node[above] {$x_2$};
+  \draw[dashed,blue!60!black] (0,0) -- (2.4,4.8);
+  \node[right] at (1.6,2.8) {$E(2)$};
+  \draw[->,very thick,red!70!black] (0,0) -- (1,2)
+    node[above left] {$\mathbf{v}_1=(1,2)$};
+  \draw[->,thick,red!70!black] (0,0) -- (2,4)
+    node[above right] {$2\mathbf{v}_1$};
+  \draw[->,thick,blue!60!black] (0,0) -- (0,1)
+    node[left] {$\mathbf{v}_2=(0,1)$};
+  \draw[->,very thick,green!45!black] (0,0) -- (1,4)
+    node[left] {$A\mathbf{v}_2=(1,4)$};
+  \draw[dashed,gray] (0,2) -- (1,4);
+  \draw[dashed,gray] (0,2) -- (0,0);
+  \draw[dashed,gray] (1,2) -- (1,4);
+\end{tikzpicture}
+\caption{The matrix $A=\begin{pmatrix}0&1\\-4&4\end{pmatrix}$ of
+Example~\ref{ex:7.12}. The vector $\mathbf{v}_1=(1,2)$ is an eigenvector
+with $A\mathbf{v}_1=2\mathbf{v}_1$. The vector $\mathbf{v}_2=(0,1)$
+satisfies $A\mathbf{v}_2=\mathbf{v}_1+2\mathbf{v}_2$.}
+\label{fig:ch7-jordan}
+\end{figure}
+
 The matrix $J$ in Example \ref{ex:7.12} is the simplest non-diagonal
 matrix. We give it a name.
 
@@ -794,13 +823,13 @@ origin. Then rotate through $\pi/3$. Then translate back. The product is
   \begin{pmatrix}1&0&-1\\0&1&0\\0&0&1\end{pmatrix}
   =
   \begin{pmatrix}
-    \tfrac12&-\tfrac{\sqrt3}{2}&1\\
+    \tfrac12&-\tfrac{\sqrt3}{2}&\tfrac12\\
     \tfrac{\sqrt3}{2}&\tfrac12&-\tfrac{\sqrt3}{2}\\
     0&0&1
   \end{pmatrix}.
 \]
 The last matrix is a rotation about the origin followed by a translation
-by $\mathbf{a}=(1,-\sqrt3/2)$.
+by $\mathbf{a}=(\tfrac12,-\tfrac{\sqrt3}{2})$.
 
 This product looks like the change-of-basis formula in $\mathbb{R}^3$. Let
 \[
@@ -1073,6 +1102,35 @@ Then
 \]
 This map is not linear, and it is undefined when $x_3=0$.
 \end{example}
+
+Figure~\ref{fig:ch7-perspective} shows this projection in a slice with
+$x_2=0$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.15,>=stealth]
+  \draw[->] (-0.5,0) -- (3.9,0) node[right] {$x_1$};
+  \draw[->] (0,-0.3) -- (0,3.3) node[above] {$x_3$};
+  \fill[blue!8] (-0.45,0.95) rectangle (3.65,1.05);
+  \draw[thick,blue!60!black] (-0.45,1) -- (3.65,1);
+  \node[above] at (3.0,1.05) {plane $x_3=1$};
+  \coordinate (O) at (0,0);
+  \coordinate (P) at (1.8,2.7);
+  \coordinate (Q) at (0.6667,1);
+  \draw[thick] (O) -- (2.1,3.15);
+  \fill (O) circle (2pt) node[below left] {eye};
+  \fill (P) circle (2pt) node[above right] {$\mathbf{x}=(1.8,2.7)$};
+  \fill (Q) circle (2pt);
+  \node[above left] at (Q) {$Q=(\tfrac23,1)$};
+  \draw[dashed,gray] (P) -- (1.8,0);
+  \draw[dashed,gray] (Q) -- (0.6667,0);
+\end{tikzpicture}
+\caption{Perspective projection from the eye at the origin onto the plane
+$x_3=1$ (Example~\ref{ex:7.29}). The ray from the origin through
+$\mathbf{x}=(x_1,x_2,x_3)$ meets the plane at
+$(x_1/x_3,x_2/x_3,1)$. The picture shows the slice $x_2=0$.}
+\label{fig:ch7-perspective}
+\end{figure}
 
 We can still represent this map by a linear map in one dimension higher.
 
@@ -1676,6 +1734,60 @@ The normal modes are
 The solution curves are spirals that move away from the origin as
 $t\to\infty$.
 \end{example}
+
+Figure~\ref{fig:ch7-phase} compares the circular orbits of
+Example~\ref{ex:7.41} with the outward spirals of Example~\ref{ex:7.42}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  title={(a)},
+  width=5.6cm, height=5.6cm,
+  axis equal image,
+  axis lines=middle,
+  xmin=-2.7, xmax=2.7, ymin=-2.7, ymax=2.7,
+  xlabel={$x_1$}, ylabel={$x_2$},
+  tick label style={font=\scriptsize},
+  label style={font=\small},
+  title style={font=\small},
+]
+  \addplot[domain=0:360, samples=80, thick, blue!70!black]
+    ({0.8*cos(x)},{0.8*sin(x)});
+  \addplot[domain=0:360, samples=80, thick, blue!70!black]
+    ({1.6*cos(x)},{1.6*sin(x)});
+  \addplot[domain=0:360, samples=100, thick, blue!70!black]
+    ({2.4*cos(x)},{2.4*sin(x)});
+  \draw[->,thick,blue!70!black] (axis cs:2.4,0) -- (axis cs:2.4,0.5);
+\end{axis}
+\end{tikzpicture}
+\hfill
+\begin{tikzpicture}
+\begin{axis}[
+  title={(b)},
+  width=5.6cm, height=5.6cm,
+  axis equal image,
+  axis lines=middle,
+  trig format plots=rad,
+  xmin=-3.2, xmax=3.2, ymin=-3.2, ymax=3.2,
+  xlabel={$x_1$}, ylabel={$x_2$},
+  tick label style={font=\scriptsize},
+  label style={font=\small},
+  title style={font=\small},
+]
+  \addplot[domain=-2.2:0.95, samples=100, thick, red!70!black]
+    ({exp(x)*cos(2*x)},{-exp(x)*sin(2*x)});
+  \addplot[domain=-2.2:0.95, samples=100, thick, orange!80!black]
+    ({exp(x)*sin(2*x)},{exp(x)*cos(2*x)});
+\end{axis}
+\end{tikzpicture}
+\caption{Phase portraits of two linear systems.
+(a) $A=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ gives closed circles
+(Example~\ref{ex:7.41}).
+(b) $A=\begin{pmatrix}1&2\\-2&1\end{pmatrix}$ gives spirals that move
+away from the origin (Example~\ref{ex:7.42}).}
+\label{fig:ch7-phase}
+\end{figure}
 
 \begin{example}
 \label{ex:7.43}
