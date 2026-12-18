@@ -52,8 +52,9 @@ $\overrightarrow{CD}$ are equal when
 \[
   (b_1-a_1,b_2-a_2)=(d_1-c_1,d_2-c_2).
 \]
-This rule defines an equivalence relation on directed segments. A vector
-may be viewed as one class of equal directed segments.
+This rule defines an equivalence relation on directed segments (see the
+Prerequisites section of the Notation chapter). A vector may be viewed as
+one class of equal directed segments.
 
 \paragraph{Scalar multiplication.}
 Let $c$ be a real number and let $\mathbf{x}=(x_1,x_2)$. We define
@@ -1643,6 +1644,30 @@ to the origin. The distance from the origin to the line is
   \left\|\frac{c}{\|\mathbf{a}\|^2}\mathbf{a}\right\|
    =\frac{|c|}{\|\mathbf{a}\|}.
 \]
+Figure~\ref{fig:ch1-line-normal} shows the line of Example \ref{ex:1.15}
+and its closest point to the origin.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.85,>=stealth]
+  \draw[->] (-0.6,0) -- (3.5,0) node[right] {$x_1$};
+  \draw[->] (0,-0.9) -- (0,8.4) node[above] {$x_2$};
+  \draw[thick,blue!60!black] (-0.4,8.2) -- (2.8,-1.4)
+    node[below right] {$3x_1+x_2=7$};
+  \draw[->,thick,red!70!black] (0,0) -- (2.1,0.7);
+  \node at (0.85,0.8) {$\mathbf{a}=(3,1)$};
+  \fill (2.1,0.7) circle (1.7pt)
+    node[below right] {$P=(\tfrac{21}{10},\tfrac{7}{10})$};
+  \fill (2,1) circle (1.7pt)
+    node[above right] {$\mathbf{x}_0=(2,1)$};
+  \draw (2.1,0.7) -- (1.863,0.621) -- (1.942,0.384) -- (2.179,0.463)
+    -- cycle;
+\end{tikzpicture}
+\caption{The line $3x_1+x_2=7$ of Example~\ref{ex:1.15} with normal
+direction $\mathbf{a}=(3,1)$. The point $P=(21/10,7/10)$ is the point
+of the line closest to the origin.}
+\label{fig:ch1-line-normal}
+\end{figure}
 
 \begin{example}
 \label{ex:1.16}
@@ -2041,11 +2066,19 @@ In vector form,
 This is a plane in $\mathbb{R}^4$.
 \end{example}
 
+\begin{definitionstar}
+A \emph{matrix} is a rectangular array of real numbers. An $m\times n$
+matrix has $m$ rows and $n$ columns. The numbers in the array are its
+\emph{entries}. The entry in row $i$ and column $j$ is written $a_{ij}$.
+Two matrices are equal when they have the same shape and the same entries
+\cite[Section~1.3]{HoffmanKunze1971}.
+\end{definitionstar}
+
 To shorten the notation, write the system as
 \[
   A\mathbf{x}=\mathbf{b},
 \]
-where the coefficient matrix $A$ is $m\times n$:
+where the \emph{coefficient matrix} $A$ is $m\times n$:
 \[
   A=\begin{pmatrix}
     a_{11}&\cdots&a_{1n}\\
@@ -2057,16 +2090,15 @@ where the coefficient matrix $A$ is $m\times n$:
   \qquad
   \mathbf{b}=\begin{pmatrix}b_1\\ \vdots\\ b_m\end{pmatrix}.
 \]
-The entry in row $i$ and column $j$ of $A$ is $a_{ij}$. Two matrices are
-equal when they have the same shape and the same entries. We write
-$\mu_A(\mathbf{x})=A\mathbf{x}$ for the product of $A$ and the column
-vector $\mathbf{x}$:
+The column matrices $\mathbf{x}$ and $\mathbf{b}$ are called
+\emph{column vectors}. The $i$th row of $A$ gives the row vector
+$A_i=(a_{i1},\dots,a_{in})$. We write $\mu_A(\mathbf{x})=A\mathbf{x}$
+for the product of $A$ and the column vector $\mathbf{x}$:
 \[
   (A\mathbf{x})_i=A_i\cdot\mathbf{x}
    =a_{i1}x_1+\cdots+a_{in}x_n.
 \]
-Here $A_1,\dots,A_m$ are the row vectors of $A$. So the system describes
-an intersection of $m$ hyperplanes.
+So the system describes an intersection of $m$ hyperplanes.
 
 The first two operations leave the set of hyperplanes unchanged. The third
 changes one hyperplane without changing the intersection. To see this,
@@ -2207,7 +2239,9 @@ theorem transvection_solution_set {m n : Type*} [Fintype m] [DecidableEq m]
 end LinearAlgebraBook.Chapter1
 \end{leancode}
 
-We add one more piece of notation, the \emph{augmented matrix}
+\begin{definitionstar}
+Let $A$ be an $m\times n$ matrix and let $\mathbf{b}\in\mathbb{R}^m$. The
+\emph{augmented matrix} is
 \[
   [\,A\mid\mathbf{b}\,]
    =\begin{pmatrix}
@@ -2216,13 +2250,17 @@ We add one more piece of notation, the \emph{augmented matrix}
       a_{m1}&\cdots&a_{mn}&b_m
     \end{pmatrix}.
 \]
-It contains all the information of the system. The elementary operations
-on equations become \emph{elementary row operations} on this matrix:
+It contains all the information of the system. The three
+\emph{elementary row operations} on a matrix are:
 \begin{enumerate}[label=(\roman*)]
   \item interchange two rows;
   \item multiply every entry of a row by a nonzero scalar;
   \item add a scalar multiple of one row to another row.
 \end{enumerate}
+These operations come from the three operations on equations
+\cite[Section~1.3]{HoffmanKunze1971}.
+\end{definitionstar}
+
 We write $A\sim B$ when one matrix is obtained from the other by row
 operations. This is not equality of matrices; it only says that the row
 spaces have the same reduced form.
@@ -3815,10 +3853,10 @@ $(1,5)$, $(1,1)$, and $(-1,1)$ lie on the curve
         $a-b+c=9$, $a+b+c=-1$, $4a+2b+c=3$. Subtracting the first two
         gives $2b=-10$, so $b=-5$. Then $a+c=4$ and $4a+c=13$. Thus
         $3a=9$, $a=3$, $c=1$. The quadratic curve is $y=3x^2-5x+1$.
-  \item \ref{exr:1.6.5}: The determinant of the coefficient matrix is
-        the Vandermonde determinant
-        $(x_2-x_1)(x_3-x_1)(x_3-x_2)$. Since the $x_i$ are distinct, this
-        determinant is not zero. So the matrix is nonsingular and the
+  \item \ref{exr:1.6.5}: The coefficient matrix has entries $x_i^{j-1}$.
+        Subtract row $1$ from rows $2$ and $3$. The pivots are $1$,
+        $x_2-x_1$, and then $(x_3-x_1)(x_3-x_2)$. Since the $x_i$ are
+        distinct, no pivot is zero. So the matrix is nonsingular and the
         system has a unique solution.
   \item \ref{exr:1.6.6}: Comparing atoms gives
         $2a=c+d$ for Cl, $b=c+d$ for K, $b=3d+e$ for O, and $b=2e$

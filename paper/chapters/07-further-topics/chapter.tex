@@ -63,7 +63,31 @@ In polar form we have
 $\sqrt3+i=2(\cos\frac\pi6+i\sin\frac\pi6)$ and
 $2+2\sqrt3\,i=4(\cos\frac\pi3+i\sin\frac\pi3)$. The product has modulus
 $8$ and angle $\frac\pi6+\frac\pi3=\frac\pi2$. So it is purely imaginary.
+Figure~\ref{fig:ch7-complex-product} shows this product in the complex
+plane.
 \end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.7,>=stealth]
+  \draw[->] (-1,0) -- (5,0) node[right] {$\operatorname{Re}$};
+  \draw[->] (0,-0.8) -- (0,8.8) node[above] {$\operatorname{Im}$};
+  \draw[->,thick,red!70!black] (0,0) -- (1.732,1);
+  \node at (2.65,1.0) {$z=\sqrt3+i$};
+  \draw[->,thick,blue!70!black] (0,0) -- (2,3.464)
+    node[above left] {$w=2+2\sqrt3\,i$};
+  \draw[->,thick,green!45!black] (0,0) -- (0,8)
+    node[right] {$zw=8i$};
+  \draw (1.4,0) arc (0:30:1.4);
+  \node at (1.75,0.32) {$\pi/6$};
+  \draw (2.2,0) arc (0:60:2.2);
+  \node at (1.45,1.4) {$\pi/3$};
+\end{tikzpicture}
+\caption{The product of $z=\sqrt3+i$ and $w=2+2\sqrt3\,i$ in
+Example~\ref{ex:7.3}. The moduli multiply, $2\cdot4=8$, and the angles
+add, $\pi/6+\pi/3=\pi/2$ (Proposition~\ref{prop:7.4}).}
+\label{fig:ch7-complex-product}
+\end{figure}
 
 \begin{proposition}
 \label{prop:7.4}
@@ -119,9 +143,11 @@ We now allow complex scalars in a vector space.
 
 \begin{definition}
 \label{def:7.5}
-A \emph{complex vector space} $V$ is a set with two operations, vector
-addition and multiplication by complex scalars, that satisfy the following
-rules:
+A \emph{complex vector space} is a set $V$ together with two functions.
+The first is addition $V\times V\to V$, written $(u,v)\mapsto u+v$.
+The second is scalar multiplication $\mathbb{C}\times V\to V$, written
+$(c,u)\mapsto cu$. They satisfy the following rules
+\cite[Definition~9.1]{LiesenMehrmann2015}:
 \begin{enumerate}[label=(\arabic*), leftmargin=2em]
   \item $u+v=v+u$ for all $u,v\in V$;
   \item $(u+v)+w=u+(v+w)$ for all $u,v,w\in V$;
@@ -206,7 +232,8 @@ Thus $\mu_A$ is a rotation by $\pi/2$ about the axis through
 $\mathbf{v}_3$.
 \end{example}
 
-The proof of Theorem \ref{thm:6.17} works over any field. Hence we have the
+The proof of Theorem \ref{thm:6.17} works over any field
+\cite[Definition~3.12]{LiesenMehrmann2015}. Hence we have the
 complex version of Corollary \ref{cor:6.19}.
 
 \begin{proposition}
@@ -1068,8 +1095,9 @@ $T\colon\mathbb{R}^{n+1}\to\mathbb{R}^{n+1}$ act on
 $\mathbb{R}^n$. If $X$ is a homogeneous coordinate vector for
 $\mathbf{x}$, we declare $T(X)$ to be a homogeneous coordinate vector for
 $f(\mathbf{x})$. This works when the last entry of $T(X)$ is nonzero.
-When $T$ is nonsingular, $f$ is a projective transformation. It may not
-be defined everywhere.
+When $T$ is nonsingular, $f$ is called a \emph{projective
+transformation} \cite[Section~7.2]{linear-algebra}. It may not be
+defined everywhere.
 
 \begin{example}
 \label{ex:7.31}
@@ -1305,6 +1333,16 @@ $\mathbf{x}_0\in\mathbb{R}^n$, we want all solutions of
   \frac{d\mathbf{x}}{dt}=A\mathbf{x}(t),\qquad \mathbf{x}(0)=\mathbf{x}_0. \tag{$\ast$}
 \]
 
+\begin{definitionstar}
+A vector function $\mathbf{x}(t)=(x_1(t),\dots,x_n(t))$ is \emph{smooth}
+when each coordinate $x_i(t)$ has derivatives of all orders
+\cite[Chapter~10]{Tao2023a}. Its \emph{derivative} $\mathbf{x}'(t)$ is
+the vector of the coordinate derivatives. A \emph{differential equation}
+is an equation that relates a function to its derivatives. A
+\emph{solution} on an interval is a function that satisfies the equation
+there \cite[Section~17.2]{LiesenMehrmann2015}.
+\end{definitionstar}
+
 \begin{example}
 \label{ex:7.33}
 Suppose that $n=1$, so $A=[a]$ for a real number $a$. The equation is
@@ -1350,6 +1388,15 @@ $x$,
 \]
 Here $0!=1$ and $k!=1\cdot2\cdots k$.
 
+\begin{definitionstar}
+Let $A_0,A_1,\dots$ be matrices of the same size. For $N\ge0$ put
+$S_N=A_0+A_1+\cdots+A_N$. We say that the series
+$\sum_{k=0}^{\infty}A_k$ \emph{converges} when the sequence
+$S_0,S_1,\dots$ converges entrywise to a matrix $S$
+\cite[Definition~7.2.2]{Tao2023a}. In this case we write
+$S=\sum_{k=0}^{\infty}A_k$.
+\end{definitionstar}
+
 \begin{definition}
 \label{def:7.35}
 Let $A$ be an $n\times n$ matrix. The \emph{exponential} of $A$ is the
@@ -1360,9 +1407,11 @@ matrix
 \]
 \end{definition}
 
-The series converges for every matrix $A$. This is a theorem from
-analysis, and Exercise \ref{exer:7.3.12} outlines a proof. Computing the
-series directly is usually hard. For a diagonal matrix it is easy.
+The same definition appears in \cite[Lemma~17.5]{LiesenMehrmann2015}
+and \cite[(20.2)]{Dym2023}. The series converges for every matrix $A$
+\cite[Chapter~7]{Tao2023a}. Exercise \ref{exer:7.3.12} outlines a proof.
+Computing the series directly is usually hard. For a diagonal matrix it
+is easy.
 
 If $A=\operatorname{diag}(\lambda_1,\dots,\lambda_n)$, then
 $\Lambda^k=\operatorname{diag}(\lambda_1^k,\dots,\lambda_n^k)$. Thus the

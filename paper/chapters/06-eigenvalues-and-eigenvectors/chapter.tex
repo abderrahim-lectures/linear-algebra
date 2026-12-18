@@ -86,12 +86,35 @@ has columns $\lambda_i\mathbf{e}_i$, and this matrix is diagonal.
 
 \begin{example}
 \label{ex:6.4}
-In Example 8 of Section 3 of Chapter 4 we studied a linear transformation
+In Example \ref{ex:4.29} we studied a linear transformation
 with eigenvectors $\mathbf{v}_1$ and $\mathbf{v}_2$. A direct calculation
 gave $T(\mathbf{v}_1)=4\mathbf{v}_1$ and $T(\mathbf{v}_2)=\mathbf{v}_2$.
 Thus $\mathbf{v}_1$ and $\mathbf{v}_2$ are eigenvectors with eigenvalues
-$4$ and $1$.
+$4$ and $1$. Figure~\ref{fig:ch6-eigenvectors} shows the two eigenlines.
 \end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.65,>=stealth]
+  \draw[->] (-2.2,0) -- (4.6,0) node[right] {$x_1$};
+  \draw[->] (0,-1.2) -- (0,4.8) node[above] {$x_2$};
+  \draw[gray,dashed] (-1.4,-1.4) -- (4.4,4.4);
+  \draw[gray,dashed] (1.6,-3.2) -- (-2.2,4.4);
+  \draw[->,thick,red!70!black] (0,0) -- (1,1)
+    node[below right] {$\mathbf{v}_1=(1,1)$};
+  \draw[->,thick,red!70!black] (0,0) -- (4,4)
+    node[above left] {$A\mathbf{v}_1=4\mathbf{v}_1$};
+  \draw[->,thick,blue!70!black] (0,0) -- (-1,2)
+    node[above left] {$\mathbf{v}_2=(-1,2)$};
+  \draw[->,thick,blue!70!black] (0,0) -- (-0.5,1)
+    node[below left] {$A\mathbf{v}_2=\mathbf{v}_2$};
+\end{tikzpicture}
+\caption{The eigenvectors $\mathbf{v}_1=(1,1)$ and $\mathbf{v}_2=(-1,2)$
+of the matrix $A=\begin{pmatrix}3&1\\2&2\end{pmatrix}$ from
+Example~\ref{ex:4.29}. Here $A\mathbf{v}_1=4\mathbf{v}_1$ and
+$A\mathbf{v}_2=\mathbf{v}_2$ (Example~\ref{ex:6.4}).}
+\label{fig:ch6-eigenvectors}
+\end{figure}
 
 To find eigenvectors, it helps to fix an eigenvalue and collect all its
 eigenvectors.
@@ -246,7 +269,8 @@ $\mathbf{x}$. It is therefore not a scalar multiple of $\mathbf{x}$. Over
 the complex numbers, the eigenvalues are $\pm i$.
 \end{example}
 
-The eigenvalues of a matrix $A$ are the roots of a polynomial.
+The eigenvalues of a matrix $A$ are the roots of a polynomial
+\cite[Section~15.1]{LiesenMehrmann2015}.
 
 \begin{definition}
 \label{def:6.10}
@@ -637,8 +661,8 @@ We need names for these two counts.
 \label{def:6.24}
 Let $\lambda$ be an eigenvalue of a linear transformation. The
 \emph{algebraic multiplicity} of $\lambda$ is its multiplicity as a root of
-the characteristic polynomial. The \emph{geometric multiplicity} of
-$\lambda$ is $\dim E(\lambda)$.
+the characteristic polynomial \cite[Definition~15.6]{LiesenMehrmann2015}.
+The \emph{geometric multiplicity} of $\lambda$ is $\dim E(\lambda)$.
 \end{definition}
 
 \begin{example}
@@ -957,6 +981,16 @@ $P^{-1}\mathbf{x}_0=(c_1,\dots,c_n)$, then
 \]
 This formula contains all the information about the sequence.
 
+\begin{definitionstar}
+Let $\mathbf{x}_1,\mathbf{x}_2,\dots$ be a sequence of vectors in
+$\mathbb{R}^n$ and let $\mathbf{x}\in\mathbb{R}^n$. We say that
+$\mathbf{x}_k$ \emph{converges} to $\mathbf{x}$, written
+$\lim_{k\to\infty}\mathbf{x}_k=\mathbf{x}$, when for every $\epsilon>0$
+there is an integer $N$ with $\|\mathbf{x}_k-\mathbf{x}\|<\epsilon$ for
+all $k\ge N$ \cite[Definition~6.1.8]{Tao2023a}. A sequence of matrices
+converges when every entry converges as a sequence of real numbers.
+\end{definitionstar}
+
 \begin{example}[The Fibonacci Sequence]
 \label{ex:6.30}
 The Fibonacci numbers satisfy $a_{k+2}=a_k+a_{k+1}$ with $a_0=a_1=1$. Set
@@ -1031,7 +1065,7 @@ A vector $\mathbf{x}\in\mathbb{R}^n$ is a \emph{probability vector} if
 $x_i\geq0$ for all $i$ and $\sum_{i=1}^n x_i=1$. A square matrix $A$ is a
 \emph{stochastic matrix} if each column is a probability vector. A
 stochastic matrix $A$ is \emph{regular} if all entries of $A^r$ are positive
-for some $r\geq1$.
+for some $r\geq1$\ \cite[Section~8.3]{LiesenMehrmann2015}.
 \end{definition}
 
 \begin{lemma}
@@ -1477,7 +1511,12 @@ the eigenspaces, with weights equal to the eigenvalues.
 
 \subsection{Conics and Quadric Surfaces}
 
-We can use the Spectral Theorem to study quadratic equations.
+A \emph{quadratic form} on $\mathbb{R}^n$ is a function
+$Q(\mathbf{x})=\mathbf{x}^{\top}A\mathbf{x}$, where $A$ is a symmetric
+$n\times n$ matrix \cite[Section~10.2]{HoffmanKunze1971}. An equation of
+degree two in two variables describes a \emph{conic}. An equation of
+degree two in three variables describes a \emph{quadric surface}. We can
+use the Spectral Theorem to study these equations.
 
 \begin{example}
 \label{ex:6.41}

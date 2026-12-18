@@ -312,7 +312,9 @@ Let $U,V\subset\mathbb{R}^n$ be subspaces. Define
 Then $U+V$ is a subspace. Indeed, $0=0+0\in U+V$. If $x=u+v\in U+V$
 and $c\in\mathbb{R}$, then $cx=(cu)+(cv)\in U+V$. If $x=u+v$ and
 $y=u'+v'$ lie in $U+V$, then $x+y=(u+u')+(v+v')\in U+V$. Moreover,
-$U+V$ is the smallest subspace containing both $U$ and $V$.
+$U+V$ is the smallest subspace containing both $U$ and $V$. When
+$U\cap V=\{0\}$, we write $U\oplus V$ for $U+V$ and call it the
+\emph{direct sum} of $U$ and $V$.
 \end{example}
 
 \begin{definition}[Orthogonal complement]
@@ -2082,9 +2084,12 @@ $\operatorname{rank}(AB)\le\operatorname{rank}(B)$.
 \label{sec:3.5}
 
 The four fundamental subspaces have a natural meaning in graph theory.
-Let $G$ be a directed graph with $m$ edges and $n$ nodes. Each edge starts
-at one node and ends at another node. Edges meet only at nodes. We number
-the edges $1,\dots,m$ and the nodes $1,\dots,n$.
+Recall from Chapter 2 that a directed graph consists of finitely many
+nodes and directed edges. Each edge starts at one node and ends at another
+node. We number the edges $1,\dots,m$ and the nodes $1,\dots,n$. A path
+is a list of edges in which each edge ends where the next edge starts. A
+graph is connected when there is a path between every pair of nodes
+\cite[Section~3.5]{linear-algebra}.
 
 \begin{definition}[Incidence matrix]
 \label{def:3.68}
@@ -2100,13 +2105,50 @@ matrix with entries
 \end{definition}
 
 Each row of $A$ has one $+1$, one $-1$, and all other entries zero.
-For the triangle with edges $1:1\to2$, $2:2\to3$, $3:3\to1$, the
-incidence matrix is
+For the triangle with edges $1:1\to2$, $2:2\to3$, $3:3\to1$ in
+Figure~\ref{fig:ch3-incidence}, the incidence matrix is
 \[
   A=\begin{bmatrix}-1&1&0\\0&-1&1\\1&0&-1\end{bmatrix}.
 \]
-For the graph with four nodes and six edges shown in the source, we get a
-$6\times4$ matrix with two nonzero entries in each row.
+For the four-node graph with six edges in the same figure, the incidence
+matrix is
+\[
+  A=\begin{bmatrix}
+    1&0&0&-1\\
+    -1&1&0&0\\
+    -1&0&1&0\\
+    0&-1&1&0\\
+    0&-1&0&1\\
+    0&0&-1&1
+  \end{bmatrix}.
+\]
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.95,>=stealth,every node/.style={font=\small}]
+  \node[circle,draw] (a1) at (0,0) {1};
+  \node[circle,draw] (a2) at (2,0) {2};
+  \node[circle,draw] (a3) at (1,1.7) {3};
+  \draw[->] (a1) -- (a2) node[midway,below] {$1$};
+  \draw[->] (a2) -- (a3) node[midway,above right] {$2$};
+  \draw[->] (a3) -- (a1) node[midway,above left] {$3$};
+  \node[circle,draw] (b1) at (4.2,0.8) {1};
+  \node[circle,draw] (b2) at (6,2.2) {2};
+  \node[circle,draw] (b3) at (6,-0.6) {3};
+  \node[circle,draw] (b4) at (7.8,0.8) {4};
+  \draw[->] (b1) -- (b2) node[midway,above left] {$2$};
+  \draw[->] (b1) -- (b3) node[midway,below left] {$3$};
+  \draw[->] (b2) -- (b3) node[midway,left] {$4$};
+  \draw[->] (b2) -- (b4) node[midway,above right] {$5$};
+  \draw[->] (b3) -- (b4) node[midway,below right] {$6$};
+  \draw[->] (b4) .. controls (7.2,-1.6) and (4.8,-1.6) .. (b1)
+    node[midway,below] {$1$};
+\end{tikzpicture}
+\caption{Two directed graphs from Shifrin, Section 3.5. The triangle has
+edges $1:1\to2$, $2:2\to3$, $3:3\to1$. The four-node graph has edges
+$1:4\to1$, $2:1\to2$, $3:1\to3$, $4:2\to3$, $5:2\to4$, $6:3\to4$.}
+\label{fig:ch3-incidence}
+\end{figure}
 
 \begin{example}[Four interpretations of $Ax=y$]
 \label{ex:3.69}
@@ -2172,10 +2214,11 @@ end LinearAlgebraBook.Chapter3
 Now consider the transpose $A^\top$. A path in the graph can be encoded
 by a vector $z=(z_1,\dots,z_m)$, where $z_i$ is the net number of times
 edge $i$ is traversed in its direction. Then $A^\top z$ records the
-starting and ending nodes of the path. For example, the path
-$1\to2\to4\to3$ in a four-node graph gives a vector $z$ with
-$A^\top z=(0,-1,1,0)^\top$. Thus the path starts at node $2$ and ends at
-node $3$.
+starting and ending nodes of the path. For example, the path $1\to2\to4\to3$
+in the four-node graph of Figure~\ref{fig:ch3-incidence} uses edges $2$
+and $5$ forward and edge $6$ backward. Its vector is
+$z=(0,1,0,0,1,-1)^\top$, and $A^\top z=(-1,0,1,0)^\top$. Thus the path
+starts at node $1$ and ends at node $3$.
 
 A path is a loop when $A^\top z=0$. Hence vectors in
 $\operatorname{N}(A^\top)$ describe loops in the graph. More generally,
@@ -2192,8 +2235,8 @@ gives the constraint
   y_1+y_2+y_3=0.
 \]
 This is Kirchhoff's second law: the net voltage drop around any loop is
-zero. For the second graph in the source, the three constraint equations
-are
+zero. For the four-node graph in Figure~\ref{fig:ch3-incidence}, the
+three constraint equations are
 \[
   y_1+y_3+y_6=0,\qquad y_2-y_3+y_4=0,\qquad y_1+y_2+y_5=0.
 \]
@@ -2245,9 +2288,11 @@ spaces of functions. We now give the general definition.
 
 \begin{definition}[Real vector space]
 \label{def:3.73}
-A \emph{real vector space} is a set $V$ with two operations, addition and
-scalar multiplication, satisfying eight properties for all $u,v,w\in V$
-and all $c,d\in\mathbb{R}$:
+A \emph{real vector space} is a set $V$ together with two functions.
+The first is addition $V\times V\to V$, written $(u,v)\mapsto u+v$.
+The second is scalar multiplication $\mathbb{R}\times V\to V$, written
+$(c,u)\mapsto cu$. They satisfy eight properties for all $u,v,w\in V$
+and all $c,d\in\mathbb{R}$ \cite[Section~2.1]{HoffmanKunze1971}:
 \begin{enumerate}[label=(\arabic*)]
   \item $u+v=v+u$;
   \item $(u+v)+w=u+(v+w)$;
@@ -2286,7 +2331,8 @@ We list several vector spaces.
 \begin{definition}[Subspace of a vector space]
 \label{def:3.75}
 Let $V$ be a vector space. A set $W\subset V$ is a \emph{subspace} if
-$0\in W$, and $W$ is closed under scalar multiplication and addition.
+$0\in W$, if $cu\in W$ for all $c\in\mathbb{R}$ and $u\in W$, and if
+$u+v\in W$ for all $u,v\in W$.
 \end{definition}
 
 \begin{proposition}
@@ -2319,10 +2365,12 @@ $(A+B)M=AM+BM=MA+MB=M(A+B)$. Thus $W$ is a subspace.
 
 \begin{example}
 \label{ex:3.79}
-Let $C^0(I)$ be the space of continuous functions on $I$. It is a
+Let $C^0(I)$ be the space of continuous functions on $I$
+\cite[Chapter~9]{Tao2023a}. It is a
 subspace of $F(I)$, because sums and scalar multiples of continuous
 functions are continuous, and the zero function is continuous. The space
-$D(I)$ of functions with a derivative is a subspace of $C^0(I)$. The
+$D(I)$ of functions with a derivative \cite[Chapter~10]{Tao2023a} is a
+subspace of $C^0(I)$. The
 spaces $C^k(I)$ of functions with $k$ continuous derivatives form a
 decreasing chain
 \[
@@ -2340,7 +2388,8 @@ $(cx)_k=0$ for $k>n$. If $x_k=0$ for $k>n$ and $y_k=0$ for $k>p$, then
 $(x+y)_k=0$ for $k>\max(n,p)$.
 \end{example}
 
-Let $P$ be the space of all polynomials in the variable $t$. Let $P_k$
+Let $P$ be the space of all polynomials in the variable $t$
+\cite[Section~15.1]{LiesenMehrmann2015}. Let $P_k$
 be the subspace of polynomials of degree at most $k$, together with the
 zero polynomial. Scalar multiplication and addition are defined in the
 usual way. Note that the sum of two polynomials of degree $k$ can have

@@ -230,6 +230,16 @@ $A^3=A^2A=AA^2$, and so on. If $\mathbf{x}_k=A\mathbf{x}_{k-1}$ for
 $k\ge1$, then $\mathbf{x}_k=A^k\mathbf{x}_0$. This is the form of the
 difference equations from Chapter 1.
 
+\begin{definitionstar}
+A \emph{directed graph} consists of a finite set of \emph{vertices}, also
+called nodes, and a finite set of \emph{directed edges}. Each edge starts
+at one vertex and ends at another vertex. Several edges may join the same
+pair in the same direction. A \emph{directed path} of length $k$ is a list
+of $k$ edges in which each edge ends where the next edge starts. A
+\emph{loop} is a directed path that starts and ends at the same vertex
+\cite[Section~3.5]{linear-algebra}.
+\end{definitionstar}
+
 \begin{example}
 \label{ex:2.5}
 Let
@@ -260,7 +270,12 @@ So there are $169$ paths of length $7$ from vertex $3$ to vertex $1$.
 \end{example}
 
 Let $I_n$ be the $n\times n$ matrix with $1$'s on the diagonal and $0$'s
-elsewhere. It is the identity matrix for multiplication.
+elsewhere. It is the identity matrix for multiplication. The
+\emph{trace} of a square matrix $A$ is the sum of its diagonal entries:
+\[
+  \operatorname{tr}A=a_{11}+a_{22}+\cdots+a_{nn}
+\]
+\cite[Section~3.5, Example~19]{HoffmanKunze1971}.
 
 \begin{proposition}
 \label{prop:2.2}
@@ -570,7 +585,7 @@ Show that the formula fails when $AB\ne BA$.
         (d) True. Multiply on the right by $B^{-1}$.
   \item \ref{exr:2.1.7}: (a) For $A^2=I$, take $a=d=1$, $b=c=0$, or
         $a=d=-1$, $b=c=0$, or many matrices with trace $0$ and
-        determinant $-1$. (b) $A^2=O$ requires
+        $a^2+bc=1$. (b) $A^2=O$ requires
         $a^2+bc=b(a+d)=c(a+d)=d^2+bc=0$. Nonzero examples include
         $\begin{pmatrix}0&1\\0&0\end{pmatrix}$.
   \item \ref{exr:2.1.8}: (a) $A^k=\begin{pmatrix}2^k&0\\0&3^k\end{pmatrix}$.
@@ -707,6 +722,30 @@ We give geometric meanings to several maps $\mu_A\colon\mathbb{R}^2\to
         reflects across the line $x_2=0$.
 \end{enumerate}
 \end{example}
+
+Figure~\ref{fig:ch2-shear} shows the shear of Example \ref{ex:2.7} acting
+on the unit square.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.5,>=stealth]
+  \draw[->] (-0.4,0) -- (2.8,0) node[right] {$x_1$};
+  \draw[->] (0,-0.4) -- (0,1.7) node[above] {$x_2$};
+  \draw[gray,dashed,fill=gray!10] (0,0) -- (1,0) -- (1,1) -- (0,1)
+    -- cycle;
+  \draw[thick,blue!60!black,fill=blue!10,fill opacity=0.5]
+    (0,0) -- (1,0) -- (2,1) -- (1,1) -- cycle;
+  \draw[->,thick,red!70!black] (0,0) -- (1,0)
+    node[below] {$\mathbf{e}_1=A\mathbf{e}_1$};
+  \draw[->,thick,red!70!black] (0,0) -- (1,1)
+    node[above left] {$\mathbf{e}_2$};
+  \node[below] at (1.5,0.5) {$A\mathbf{e}_2$};
+\end{tikzpicture}
+\caption{The shear $A(x_1,x_2)=(x_1+x_2,x_2)$ of Example~\ref{ex:2.7}
+sends the unit square (dashed) to the parallelogram with vertices
+$(0,0)$, $(1,0)$, $(2,1)$ and $(1,1)$.}
+\label{fig:ch2-shear}
+\end{figure}
 
 \begin{example}
 \label{ex:2.8}

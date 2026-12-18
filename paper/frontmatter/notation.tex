@@ -6,6 +6,51 @@ where it first appears, and this list serves as an index for the reader. The
 book follows the notation of Shifrin, with a few additions that are marked
 below.
 
+\section*{Prerequisites and conventions}
+\label{sec:prerequisites}
+
+The book assumes only a small amount of background. The reader should know
+the integers $\mathbb{Z}$ and the real numbers $\mathbb{R}$ with their
+usual arithmetic. They should also know sets and functions: membership,
+subsets, ordered pairs, and the domain and range of a map
+\cite[Appendix]{HoffmanKunze1971}. A \emph{binary operation} on a set $S$
+is a function from $S\times S$ to $S$. For example, addition on
+$\mathbb{R}$ is a binary operation \cite[Section~3.3]{Tao2023a}.
+
+A \emph{relation} on a set $X$ is a rule that says, for each pair
+$x,y\in X$, whether $x$ is related to $y$. An \emph{equivalence relation}
+on $X$ is a relation $\sim$ with three properties: $x\sim x$ for every
+$x$; $x\sim y$ implies $y\sim x$; and $x\sim y$ with $y\sim z$ implies
+$x\sim z$ \cite[Section~A.3]{HoffmanKunze1971}. We write
+$\lim_{k\to\infty}x_k=x$ when the real numbers $x_k$ approach $x$
+\cite[Definition~6.1.8]{Tao2023a}.
+
+A \emph{polynomial} in the variable $t$ is a function
+$p(t)=a_0+a_1t+\cdots+a_nt^n$ with real numbers $a_0,\dots,a_n$. The
+\emph{degree} of a nonzero polynomial is the largest $k$ with $a_k\ne0$.
+The zero polynomial has no degree. A \emph{root} of $p$ is a number $c$
+with $p(c)=0$. A root $c$ has \emph{multiplicity} $m$ when
+$p(t)=(t-c)^m q(t)$ for a polynomial $q$ with $q(c)\ne0$
+\cite[Section~15.1]{LiesenMehrmann2015}.
+
+A \emph{field} is a set with two binary operations, addition and
+multiplication, that obey the usual rules of arithmetic. Both operations
+are commutative and associative. Multiplication distributes over addition.
+Every nonzero element has a multiplicative inverse, and $0\ne1$
+\cite[Definition~3.12]{LiesenMehrmann2015}; see also
+\cite[Part~2]{Roman2008}. The real numbers $\mathbb{R}$
+are a field, and so are the complex numbers
+$\mathbb{C}=\{a+bi:a,b\in\mathbb{R}\}$ with $i^2=-1$
+\cite[Section~3.2]{LiesenMehrmann2015}. Chapter~7 reviews complex
+arithmetic.
+
+A few passages use ideas from calculus. Limits and series are defined in
+\cite[Chapters~6 and~7]{Tao2023a}. Continuous functions, derivatives and
+integrals are defined in \cite[Chapters~9, 10 and~11]{Tao2023a}. Power
+series, the exponential function and the trigonometric functions are
+defined in \cite[Chapter~4]{Tao2023b}. A first course in calculus is enough
+for these passages.
+
 \section*{Conventions}
 
 \begin{itemize}[leftmargin=1.5em, itemsep=2pt]
@@ -112,27 +157,22 @@ below.
         complex number $z$.
 \end{description}
 
-\section*{Standard categories}
+\section*{Standard structures}
 
 The book works with vector spaces and linear maps. The table names the
-standard categories of these structures. The book itself does not use the
-language of categories.
+sets of vectors and the maps used throughout the book. A real vector space
+is defined in Chapter~3, and a complex vector space is defined in Chapter~7.
 
 \begin{description}[leftmargin=11em, labelsep=0.5em, itemsep=1pt]
-  \item[$\mathbf{Set}$] small sets and all functions between them.
-  \item[$\mathbf{Vect}_K$] all vector spaces over a field $K$ and their
-        linear maps. The main case is $K=\mathbb{R}$, written
-        $\mathbf{Vect}_{\mathbb{R}}$; the complex case is
-        $\mathbf{Vect}_{\mathbb{C}}$.
-  \item[$\mathbf{FinVect}_K$] finite-dimensional vector spaces over $K$ and
-        their linear maps; a full subcategory of $\mathbf{Vect}_K$.
-  \item[$R\text{-}\mathbf{Mod}$] small left modules over a ring $R$ and
-        $R$-linear maps. For a field $K$, this category is
-        $\mathbf{Vect}_K$.
-  \item[$\mathbf{Mod}\text{-}R$] small right modules over a ring $R$ and
-        $R$-linear maps.
-  \item[$\mathbf{Ab}$] small abelian groups and group homomorphisms. Every
-        abelian group is a module over $\mathbb{Z}$.
+  \item[$\mathbb{R}^n$] the set of ordered $n$-tuples of real numbers. The
+        space $\mathbb{C}^n$ of $n$-tuples of complex numbers is defined in
+        the same way.
+  \item[$M_{m\times n}$] the set of all $m\times n$ matrices with real
+        entries (Chapter~2).
+  \item[$\mathbf{Vect}_{\mathbb{R}}$] the collection of all real vector
+        spaces and all linear maps between them.
+  \item[$\mathbf{Vect}_{\mathbb{C}}$] the collection of all complex vector
+        spaces and all complex linear maps between them.
 \end{description}
 
 \section*{Lean symbols}

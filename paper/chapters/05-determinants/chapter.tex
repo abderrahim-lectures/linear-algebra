@@ -1379,15 +1379,39 @@ Let $x=(4,3)$ and $y=(3,1)$. Then $x_1y_2-x_2y_1=4\cdot1-3\cdot3=-5$.
 The figure has not changed, and area cannot be negative. The reason
 is the direction of the turn. In the first case we turn
 counterclockwise from $x$ to $y$. In the second case we turn clockwise.
+Figure~\ref{fig:ch5-parallelogram} shows the first parallelogram.
 \end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.75,>=stealth]
+  \draw[->] (-0.5,0) -- (7.8,0) node[right] {$x_1$};
+  \draw[->] (0,-0.5) -- (0,4.6) node[above] {$x_2$};
+  \fill[blue!10] (0,0) -- (3,1) -- (7,4) -- (4,3) -- cycle;
+  \draw[thick,blue!60!black] (0,0) -- (3,1) -- (7,4) -- (4,3) -- cycle;
+  \draw[->,thick,red!70!black] (0,0) -- (3,1)
+    node[below right] {$x=(3,1)$};
+  \draw[->,thick,red!70!black] (0,0) -- (4,3)
+    node[above left] {$y=(4,3)$};
+  \node at (4.4,2.2) {$D(x,y)=5$};
+\end{tikzpicture}
+\caption{The parallelogram spanned by $x=(3,1)$ and $y=(4,3)$ in
+Example~\ref{ex:5.29}. Its signed area is $D(x,y)=3\cdot3-1\cdot4=5$
+(Definition~\ref{def:5.30}).}
+\label{fig:ch5-parallelogram}
+\end{figure}
 
 \begin{definition}[Signed area in $\mathbb{R}^2$]
 \label{def:5.30}
-Let $x=(x_1,x_2)$ and $y=(y_1,y_2)$ be vectors in $\mathbb{R}^2$. Let
-$P$ be the parallelogram they span in this order. The \emph{signed
+Let $x=(x_1,x_2)$ and $y=(y_1,y_2)$ be vectors in $\mathbb{R}^2$. The
+parallelogram they span is the set
+\[
+  P=\{sx+ty:0\leq s\leq1,\ 0\leq t\leq1\}.
+\]
+Its area is the usual area from coordinate geometry. The \emph{signed
 area} of $P$ is the area of $P$ when we turn counterclockwise from $x$
-to $y$. It is the negative of the area when we turn clockwise. We
-write
+to $y$. It is the negative of the area when we turn clockwise
+\cite[Section~5.3]{linear-algebra}. In symbols,
 \[
   D(x,y)=x_1y_2-x_2y_1.
 \]
@@ -1431,12 +1455,17 @@ a sign.
 
 \begin{definition}[Signed volume in $\mathbb{R}^3$]
 \label{def:5.32}
-Let $x,y,z\in\mathbb{R}^3$. Let $P$ be the parallelepiped spanned by
-$x,y,z$. We choose the sign by the right-hand rule. Line up the
-fingers of the right hand with $x$, and curl them toward $y$. If the
-thumb points to the same side of the plane of $x$ and $y$ as $z$, the
-signed volume $D(x,y,z)$ is positive. Otherwise it is negative.
-Equivalently, $D(x,y,z)=\det A$, where the rows of $A$ are $x,y,z$.
+Let $x,y,z\in\mathbb{R}^3$. The parallelepiped they span is the set
+\[
+  P=\{sx+ty+uz:0\leq s,t,u\leq1\}.
+\]
+Its volume is the usual volume from coordinate geometry. We choose the
+sign by the right-hand rule. Line up the fingers of the right hand with
+$x$, and curl them toward $y$. If the thumb points to the same side of
+the plane of $x$ and $y$ as $z$, the signed volume $D(x,y,z)$ is
+positive. Otherwise it is negative. Equivalently,
+$D(x,y,z)=\det A$, where the rows of $A$ are $x,y,z$
+\cite[Section~5.3]{linear-algebra}.
 \end{definition}
 
 The signed volume satisfies properties (1), (2), (3), and (4) of

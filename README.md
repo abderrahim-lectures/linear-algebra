@@ -5,7 +5,7 @@
 **An undergraduate rewrite of Ted Shifrin's *Linear Algebra: A Geometric Approach* (W. H. Freeman, 2010), in the style and rigor of Rotman's *An Introduction to Homological Algebra*, with a Lean 4 companion.**
 
 Author: Abderrahim Adrabi, Faculty of Sciences and Faculty of Educational Sciences, Mohammed V University in Rabat, Morocco.  
-Current version: **v0.1**.  
+Current version: **v0.2**.  
 PDF: [`LinearAlgebra-An-Undergraduate-Rewrite.pdf`](https://github.com/abderrahim-lectures/linear-algebra/blob/main/pdf/LinearAlgebra-An-Undergraduate-Rewrite.pdf)
 
 Supported by [Open Math OS](https://www.openmathmodel.org/).
@@ -41,7 +41,7 @@ Every Lean block is captioned as a Lean definition, example or proof, starts wit
   title     = {Linear Algebra: A Geometric Approach: An Undergraduate Rewrite},
   publisher = {GitHub},
   year      = {2026},
-  version   = {v0.1},
+  version   = {v0.2},
   url       = {https://github.com/abderrahim-lectures/linear-algebra}
 }
 ```
@@ -52,4 +52,4 @@ The book text, figures and covers are licensed under CC BY-SA 4.0; see [`LICENSE
 
 ## Change log
 
-- **v0.1** (2026-12-17): all chapters in Rotman style, Lean companion split into significant files, complete notation chapter and Lean symbols tables, front and back covers
+- **v0.2** (2026-12-17): all chapters in Rotman style, Lean companion split into significant files, complete notation chapter and Lean symbols tables, front and back covers

@@ -99,6 +99,29 @@ $\operatorname{proj}_{V^\perp} b=b-\operatorname{proj}_V b$, and hence
 \[
   b=\operatorname{proj}_V b+\operatorname{proj}_{V^\perp} b.
 \]
+Figure~\ref{fig:ch4-projection} shows this decomposition of $b$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.15,>=stealth]
+  \filldraw[fill=blue!6,draw=blue!50!black]
+    (-0.8,-0.4) -- (2.4,-0.9) -- (3.2,0.2) -- (0.0,0.7) -- cycle;
+  \node at (2.7,-0.25) {$V$};
+  \coordinate (O) at (0,0);
+  \coordinate (P) at (1.5,0.0);
+  \coordinate (B) at (2.0,1.9);
+  \draw[->,thick] (O) -- (B) node[above right] {$b$};
+  \draw[->,thick,red!70!black] (O) -- (P)
+    node[below] {$p=\operatorname{proj}_V b$};
+  \draw[dashed] (P) -- (B) node[midway,right] {$b-p$};
+  \draw (1.56,0.17) -- (1.75,0.22) -- (1.72,0.02);
+  \fill (P) circle (1.5pt);
+\end{tikzpicture}
+\caption{The projection $p=\operatorname{proj}_V b$ of $b$ onto a subspace
+$V$. The vector $b-p$ lies in $V^\perp$ and is orthogonal to $p$
+(Definition~\ref{def:4.2}).}
+\label{fig:ch4-projection}
+\end{figure}
 
 \lean{LinearAlgebraBook.Chapter4.existsUnique_projection}
 \leancaption{Lean proof: the projection of a vector onto a subspace exists and is unique}
@@ -1410,7 +1433,8 @@ Let $V$ and $W$ be real vector spaces. A function $T\colon V\to W$ is a
 \begin{example}
 \label{ex:4.37}
 For an interval $I\subset\mathbb{R}$, define
-$D\colon C^1(I)\to C^0(I)$ by $D(f)=f'$. Differentiation is linear:
+$D\colon C^1(I)\to C^0(I)$ by $D(f)=f'$
+\cite[Chapter~10]{Tao2023a}. Differentiation is linear:
 \[
   D(f+g)=D(f)+D(g),\qquad D(cf)=cD(f).
 \]
@@ -1424,7 +1448,7 @@ Other examples of linear maps on abstract spaces are:
 \begin{enumerate}[label=(\alph*)]
   \item $M\colon C^0(I)\to C^0(I)$, $M(f)(t)=tf(t)$;
   \item $T\colon C^0([0,1])\to C^0([0,1])$,
-        $T(f)(t)=\int_0^t f(s)\,ds$;
+        $T(f)(t)=\int_0^t f(s)\,ds$ \cite[Chapter~11]{Tao2023a};
   \item $E\colon C^0([0,4])\to\mathbb{R}^3$,
         $E(f)=(f(0),f(1),f(3))^\top$;
   \item $T\colon M_{2\times2}\to M_{2\times2}$, $T(A)=BA$, where
@@ -1586,10 +1610,24 @@ The matrix satisfies
   [T]_{\mathcal{V},\mathcal{W}}C_{\mathcal{V}}(x)
   =C_{\mathcal{W}}(T(x))
 \]
-for every $x\in V$. Composition of linear maps corresponds to matrix
+for every $x\in V$. Figure~\ref{fig:ch4-matrix-diagram} shows this
+identity as a diagram. Composition of linear maps corresponds to matrix
 multiplication. If $T\colon V\to W$ and $S\colon U\to V$, then the
 matrix of $T\circ S$ with respect to bases of $U$ and $W$ is the product
 of the matrices of $T$ and $S$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzcd}
+  V \arrow[r,"T"] \arrow[d,"C_{\mathcal{V}}"'] &
+  W \arrow[d,"C_{\mathcal{W}}"] \\
+  \mathbb{R}^n \arrow[r,"A"'] & \mathbb{R}^m
+\end{tikzcd}
+\caption{The matrix $A=[T]_{\mathcal{V},\mathcal{W}}$ makes the diagram
+commute: $C_{\mathcal{W}}(T(x))=A C_{\mathcal{V}}(x)$ for every $x\in V$
+(Definition~\ref{def:4.43}).}
+\label{fig:ch4-matrix-diagram}
+\end{figure}
 
 \begin{example}
 \label{ex:4.44}

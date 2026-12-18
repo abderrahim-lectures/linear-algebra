@@ -100,7 +100,17 @@ trace
 transpose
 transposes
 triangular
+trigonometric
 tuple
 tuples
 vector
 vectors
+parallelogram
+parallelepiped
+convergence
+converges
+conic
+conics
+eigenlines
+quadric
+quadrics
