@@ -28,3 +28,4 @@ in Shifrin's book.
   display is $(\tfrac12,-\tfrac{\sqrt3}{2})$, not
   $(1,-\sqrt3/2)$. With these entries $B(1,0,1)^\top=(1,0,1)^\top$, so
   the point $(1,0)$ is fixed as the example states.
+- v0.4 (2026-12-19): fixed LaTeX listings Unicode ordering (non-ASCII symbols adjacent to ASCII characters were moved by listings under LuaLaTeX); added a newunicodechar/literate table for all Lean code symbols in style/bookstyle.sty.
